@@ -7,34 +7,43 @@ const $ = (id) => document.getElementById(id);
 const STORE = "emkay-blocks-project";
 
 // ------------------------------------------------------- the page's language
-// ?lang=, then the one picked before (shared with emkay.ai and dev.emkay.ai),
-// then the browser's; English for any text a language lacks.
-const PAGE_LANGS = Object.keys(TEXTS);
+// The texts: texts.json, built from locale/<lang>/<key>.dialog (tools/build.js).
+// Which language: ?lang=, then the one picked before (shared with emkay.ai and
+// dev.emkay.ai), then the browser's; English for any text a language lacks.
+let TEXTS = {}, PAGE_LANGS = [], pageLang = "en-us";
+
+/** "da", "pt-BR", "en-GB" -> one of our languages ("da-dk", "pt-br", "en-us"), or null */
+function matchLang(want) {
+  if (!want) return null;
+  const w = want.toLowerCase().replace("_", "-"), base = w.split("-")[0];
+  return PAGE_LANGS.find((l) => l === w) || PAGE_LANGS.find((l) => l === `${base}-${base}`) ||
+    PAGE_LANGS.find((l) => l.split("-")[0] === base) || null;
+}
 function pickLang() {
   const q = new URLSearchParams(location.search).get("lang");
   let saved = null;
   try { saved = localStorage.getItem("emkay-site-lang"); } catch {}
   for (const want of [q, saved, ...(navigator.languages || [navigator.language])]) {
-    if (!want) continue;
-    const w = want.toLowerCase();
-    const hit = PAGE_LANGS.find((l) => l === w) || PAGE_LANGS.find((l) => l.split("-")[0] === w.split("-")[0]);
+    const hit = matchLang(want);
     if (hit) return hit;
   }
-  return "en";
+  return "en-us";
 }
-let pageLang = pickLang();
-const t = (key) => TEXTS[pageLang][key] ?? TEXTS.en[key] ?? key;
-const fmt = (key, ...args) => t(key).replace(/\{(\d)\}/g, (_, i) => args[i] ?? "");
+/** "da-dk" -> "da", "pt-br" -> "pt-br", "pt-pt" -> "pt": emkay.ai's codes, and Blockly's */
+const shortCode = (tag) => (tag === "pt-br" ? "pt-br" : tag.split("-")[0]);
+/** "da-dk" -> "da-DK": a skill's locale folder, as OpenVoiceOS skills name it */
+const skillTag = (tag) => { const [a, b] = tag.split("-"); return b ? `${a}-${b.toUpperCase()}` : a; };
+
+const t = (key) => TEXTS[pageLang]?.[key] ?? TEXTS["en-us"]?.[key] ?? key;
+const fmt = (key, vars = {}) => t(key).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
 /** "da-DK" -> "Dansk" */
-const langName = (tag) => {
-  const page = Object.keys(LOCALES).find((k) => LOCALES[k].toLowerCase() === tag.toLowerCase());
-  return (page && TEXTS[page]._name) || tag;
-};
+const langName = (tag) => TEXTS[tag.toLowerCase()]?.["ui.lang_name"] || tag;
 const sameLang = (a, b) => !!a && !!b && a.toLowerCase() === b.toLowerCase();
 
 // ------------------------------------------------------------- the project
 /** {title, author, description, langs: ["da-DK", …], lang: the one being edited} */
-let project = { title: "", author: "", description: "", langs: [LOCALES[pageLang]], lang: LOCALES[pageLang] };
+let project = { title: "", author: "", description: "", langs: ["en-US"], lang: "en-US" };
+let MANIFEST = null;
 let ws = null;
 
 function emptyWorkspace() {
@@ -72,64 +81,23 @@ const theme = Blockly.Theme.defineTheme("emkay", {
   },
 });
 
+/** The toolbox, from blocks/index.json. */
 function toolbox() {
-  const num = (n) => ({ shadow: { type: "math_number", fields: { NUM: n } } });
-  const txt = (s) => ({ shadow: { type: "text", fields: { TEXT: s } } });
-  const C = EB.COLOUR;
-  return { kind: "categoryToolbox", contents: [
-    { kind: "category", name: t("c_listen"), colour: C.when, contents: [
-      { kind: "block", type: "emkay_when_said", inputs: { SENTENCES: { block: { type: "emkay_sentence" } } } },
-      { kind: "block", type: "emkay_sentence" },
-      { kind: "block", type: "emkay_heard" },
-    ] },
-    { kind: "category", name: t("c_speak"), colour: C.speak, contents: [
-      { kind: "block", type: "emkay_say" },
-      { kind: "block", type: "emkay_say_one_of", inputs: { VARIANTS: { block: { type: "emkay_sentence", next: { block: { type: "emkay_sentence" } } } } } },
-      { kind: "block", type: "emkay_ask" },
-      { kind: "block", type: "emkay_yes" },
-      { kind: "block", type: "emkay_show_text", inputs: { VALUE: txt("") } },
-      { kind: "block", type: "emkay_show_picture" },
-    ] },
-    { kind: "category", name: t("c_time"), colour: C.time, contents: [
-      { kind: "block", type: "emkay_wait" },
-      { kind: "block", type: "emkay_days_until" },
-      { kind: "block", type: "emkay_now" },
-    ] },
-    { kind: "category", name: t("c_memory"), colour: C.memory, contents: [
-      { kind: "block", type: "emkay_remember", inputs: { VALUE: txt("") } },
-      { kind: "block", type: "emkay_recall" },
-    ] },
-    { kind: "sep" },
-    { kind: "category", name: t("c_logic"), categorystyle: "logic_category", contents: [
-      { kind: "block", type: "controls_if" },
-      { kind: "block", type: "controls_if", extraState: { hasElse: true } },
-      { kind: "block", type: "logic_compare" },
-      { kind: "block", type: "logic_operation" },
-      { kind: "block", type: "logic_negate" },
-      { kind: "block", type: "logic_boolean" },
-    ] },
-    { kind: "category", name: t("c_loops"), categorystyle: "loop_category", contents: [
-      { kind: "block", type: "controls_repeat_ext", inputs: { TIMES: num(3) } },
-      { kind: "block", type: "controls_whileUntil" },
-    ] },
-    { kind: "category", name: t("c_math"), categorystyle: "math_category", contents: [
-      { kind: "block", type: "math_number" },
-      { kind: "block", type: "math_arithmetic", inputs: { A: num(1), B: num(1) } },
-      { kind: "block", type: "math_random_int", inputs: { FROM: num(1), TO: num(10) } },
-      { kind: "block", type: "math_round" },
-      { kind: "block", type: "math_modulo", inputs: { DIVIDEND: num(10), DIVISOR: num(3) } },
-    ] },
-    { kind: "category", name: t("c_text"), categorystyle: "text_category", contents: [
-      { kind: "block", type: "text" },
-      { kind: "block", type: "text_join" },
-      { kind: "block", type: "text_length", inputs: { VALUE: txt("") } },
-    ] },
-    { kind: "category", name: t("c_vars"), categorystyle: "variable_category", custom: "VARIABLE" },
-  ] };
+  const contents = MANIFEST.categories.map((c) => {
+    if (c.sep) return { kind: "sep" };
+    const cat = { kind: "category", name: t(`ui.category.${c.id}`) };
+    if (c.colour) cat.colour = c.colour;
+    if (c.style) cat.categorystyle = c.style;
+    if (c.custom) cat.custom = c.custom;
+    else if (c.blockly) cat.contents = c.blockly;
+    else cat.contents = c.blocks.map((id) => ({ kind: "block", type: `emkay_${id}`, ...(EB.blocks.get(`emkay_${id}`)?.toolbox || {}) }));
+    return cat;
+  });
+  return { kind: "categoryToolbox", contents };
 }
 
 function inject() {
-  EB.define(Blockly, python, t);
+  EB.define(Blockly, python, t, MANIFEST);
   ws = Blockly.inject($("blockly"), {
     toolbox: toolbox(), theme, renderer: "zelos", trashcan: true, sounds: false,
     zoom: { controls: true, wheel: true, startScale: 0.85, maxScale: 2, minScale: 0.4 },
@@ -144,11 +112,11 @@ function onChange(e) {
   if (e.isUiEvent) return;
   if (e.type === Blockly.Events.BLOCK_CHANGE && e.element === "field" && e.name === "TEXT") {
     const b = ws.getBlockById(e.blockId);
-    if (b && EB.TEXT_BLOCKS.includes(b.type)) EB.setText(b, project.lang, e.newValue);
+    if (b && EB.isText(b.type)) EB.setText(b, project.lang, e.newValue);
   } else if (e.type === Blockly.Events.BLOCK_CREATE) {
     for (const id of e.ids || []) {
       const b = ws.getBlockById(id);
-      if (b && EB.TEXT_BLOCKS.includes(b.type) && !b.data) EB.setText(b, project.lang, b.getFieldValue("TEXT"));
+      if (b && EB.isText(b.type) && !b.data) EB.setText(b, project.lang, b.getFieldValue("TEXT"));
     }
   }
   if (e.type === Blockly.Events.BLOCK_CHANGE || e.type === Blockly.Events.BLOCK_CREATE ||
@@ -163,7 +131,7 @@ function showLang(lang) {
   Blockly.Events.disable();
   try {
     for (const b of ws.getAllBlocks(false)) {
-      if (!EB.TEXT_BLOCKS.includes(b.type)) continue;
+      if (!EB.isText(b.type)) continue;
       b.setFieldValue(EB.texts(b)[lang] || "", "TEXT");
     }
   } finally { Blockly.Events.enable(); }
@@ -174,18 +142,19 @@ function showLang(lang) {
 
 function marks() {
   for (const b of ws.getAllBlocks(false)) {
-    if (!EB.TEXT_BLOCKS.includes(b.type)) continue;
-    b.setWarningText(EB.texts(b)[project.lang] ? null : t("missing_here"));
+    if (!EB.isText(b.type)) continue;
+    b.setWarningText(EB.texts(b)[project.lang] ? null : t("ui.missing_here"));
   }
 }
 
 function load(p) {
   project = {
     title: p.title || "", author: p.author || project.author || "", description: p.description || "",
-    langs: p.langs && p.langs.length ? p.langs : [LOCALES[pageLang]],
+    langs: p.langs && p.langs.length ? p.langs : [skillTag(pageLang)],
   };
-  // edit in the page's language when the skill has it
-  project.lang = project.langs.find((l) => sameLang(l, LOCALES[pageLang])) || project.langs[0];
+  // edit in the page's language when the skill has it, else in English
+  project.lang = project.langs.find((l) => sameLang(l, skillTag(pageLang))) ||
+    project.langs.find((l) => sameLang(l, "en-US")) || project.langs[0];
   Blockly.Events.disable();
   try {
     ws.clear();
@@ -206,7 +175,7 @@ function renderLangs() {
     const b = document.createElement("button");
     b.className = "tab" + (lang === project.lang ? " on" : "");
     b.title = lang;
-    const missing = gen && gen.problems.some((p) => p.key === "p_missing_lang" && p.args[0] === lang);
+    const missing = gen && gen.problems.some((p) => p.key === "ui.problem.missing_lang" && p.lang === lang);
     b.innerHTML = `<span></span>${missing ? '<i class="dot" title=""></i>' : ""}${project.langs.length > 1 ? '<span class="x" aria-label="×">×</span>' : ""}`;
     b.firstChild.textContent = langName(lang);
     b.onclick = (e) => {
@@ -219,8 +188,8 @@ function renderLangs() {
   }
   const add = $("addlang");
   add.innerHTML = "";
-  add.append(new Option(t("add_lang"), ""));
-  for (const tag of Object.values(LOCALES)) if (!project.langs.some((l) => sameLang(l, tag))) add.append(new Option(langName(tag), tag));
+  add.append(new Option(t("ui.add_lang"), ""));
+  for (const tag of PAGE_LANGS.map(skillTag)) if (!project.langs.some((l) => sameLang(l, tag))) add.append(new Option(langName(tag), tag));
   add.hidden = add.options.length < 2;
   const tr = $("translate");
   tr.hidden = sameLang(project.lang, "en-US") || !project.langs.some((l) => sameLang(l, "en-US"));
@@ -237,13 +206,13 @@ $("addlang").onchange = () => {
 // by Emkay on this device (its translate op, OVOS' ovos-localize way)
 $("translate").onclick = async () => {
   const lang = project.lang, en = project.langs.find((l) => sameLang(l, "en-US"));
-  const todo = ws.getAllBlocks(false).filter((b) => EB.TEXT_BLOCKS.includes(b.type) && EB.texts(b)[en] && !EB.texts(b)[lang]);
-  if (!todo.length) return status(t("translated"), "ok");
+  const todo = ws.getAllBlocks(false).filter((b) => EB.isText(b.type) && EB.texts(b)[en] && !EB.texts(b)[lang]);
+  if (!todo.length) return status(t("ui.translated"), "ok");
   if (!EmkayBridge.started) startEmkay();
   const files = {};
   todo.forEach((b, i) => { files[`b${i}.${b.type === "emkay_sentence" ? "intent" : "dialog"}`] = EB.texts(b)[en] + "\n"; });
   $("translate").disabled = true;
-  status(t("translating"));
+  status(t("ui.translating"));
   try {
     const r = await EmkayBridge.translate(lang, files);
     if (!r || !r.ok) throw new Error((r && r.error) || "");
@@ -252,7 +221,7 @@ $("translate").onclick = async () => {
       if (text) EB.setText(b, lang, text);
     });
     showLang(lang);
-    status(t("translated"), "ok");
+    status(t("ui.translated"), "ok");
   } catch (e) {
     status(`✗ ${e.message || e}`, "bad");
   } finally { $("translate").disabled = false; }
@@ -269,8 +238,8 @@ function update() {
   project.title = $("title").value.trim();
   project.author = $("author").value.trim();
   current = G.skill(python, ws, project);
-  const shown = current.problems.filter((p) => p.key !== "p_missing_lang" || p.args[0] === project.lang);
-  $("problems").innerHTML = shown.map((p) => fmt(p.key, ...(p.args || []).map(langName))).join(" · ");
+  const shown = current.problems.filter((p) => !p.lang || p.lang === project.lang);
+  $("problems").innerHTML = shown.map((p) => fmt(p.key, { lang: p.lang ? langName(p.lang) : "" })).join(" · ");
   renderLangs();
   renderCode();
   marks();
@@ -318,7 +287,7 @@ function status(html, kind = "") {
 function startEmkay() {
   $("startcard").remove();
   EmkayBridge.start($("emkay-box"));
-  status(t("starting"));
+  status(t("ui.starting"));
 }
 $("start").onclick = startEmkay;
 
@@ -331,7 +300,7 @@ EmkayBridge.on("ready", (m) => {
 function checkLang() {
   const lang = EmkayBridge.lang;
   if (lang && !project.langs.some((l) => sameLang(l, lang))) {
-    status(t("emkay_speaks").split("{lang}").join(langName(lang)), "bad");
+    status(fmt("ui.emkay_speaks", { lang: langName(lang) }), "bad");
     return false;
   }
   return true;
@@ -341,7 +310,7 @@ async function tryIt(quiet = false) {
   if (!EmkayBridge.started) return startEmkay();
   if (!EmkayBridge.ready) return;
   update();
-  if (!quiet) status(t("trying"));
+  if (!quiet) status(t("ui.trying"));
   try {
     const r = await EmkayBridge.load(current.skillId, current.package);
     if (r.ok) {
@@ -350,13 +319,13 @@ async function tryIt(quiet = false) {
       const lang = project.langs.find((l) => sameLang(l, EmkayBridge.lang)) || project.lang;
       const say = current.intents.map((i) => i.lines[lang]?.[0]).filter(Boolean);
       const e = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
-      $("status").innerHTML = `<span class="ok">${t("tried")}</span> ` + say.map((s) => `<span class="say">“${e(s)}”</span>`).join(" · ");
+      $("status").innerHTML = `<span class="ok">${t("ui.tried")}</span> ` + say.map((s) => `<span class="say">“${e(s)}”</span>`).join(" · ");
       if (say[0]) $("said").placeholder = say[0];
     } else {
-      status(`${t("try_failed")} ${(r.problems || []).join(" · ")}`, "bad");
+      status(`${t("ui.try_failed")} ${(r.problems || []).join(" · ")}`, "bad");
     }
   } catch (err) {
-    status(`${t("try_failed")} ${err.message || err}`, "bad");
+    status(`${t("ui.try_failed")} ${err.message || err}`, "bad");
   }
 }
 $("try").onclick = () => tryIt();
@@ -376,7 +345,7 @@ EmkayBridge.on("bus", (msg) => {
 
 $("type").onsubmit = (e) => {
   e.preventDefault();
-  const text = $("said").value.trim() || ($("said").placeholder !== t("type_placeholder") ? $("said").placeholder : "");
+  const text = $("said").value.trim() || ($("said").placeholder !== t("ui.type_placeholder") ? $("said").placeholder : "");
   if (!text) return;
   $("said").value = "";
   if (!EmkayBridge.started) startEmkay();
@@ -403,8 +372,8 @@ function download(name, blob) {
 }
 
 $("new").onclick = () => {
-  if (!confirm(t("confirm_new"))) return;
-  load({ title: "", workspace: emptyWorkspace(), langs: [LOCALES[pageLang]] });
+  if (!confirm(t("ui.confirm_new"))) return;
+  load({ title: "", workspace: emptyWorkspace(), langs: [skillTag(pageLang)] });
 };
 $("save").onclick = () => {
   update();
@@ -419,7 +388,7 @@ $("file").onchange = async () => {
     const p = JSON.parse(await f.text());
     if (p.emkayBlocks !== 1) throw new Error();
     load(p);
-  } catch { alert(t("open_failed")); }
+  } catch { alert(t("ui.open_failed")); }
 };
 $("download").onclick = () => {
   update();
@@ -438,11 +407,11 @@ function renderExamples() {
   box.innerHTML = "";
   for (const ex of examples) {
     const b = document.createElement("button");
-    b.textContent = `${ex.icon || "🧩"}  ${ex.name[pageLang] ?? ex.name[pageLang.split("-")[0]] ?? ex.name.en}`;
+    b.textContent = `${ex.icon || "🧩"}  ${ex.name[shortCode(pageLang)] ?? ex.name.en}`;
     b.onclick = async () => {
       box.hidden = true;
       const json = await (await fetch(`examples/${ex.id}.json`)).json();
-      load({ ...G.example(json, pageLang), author: project.author });
+      load({ ...G.example(json, shortCode(pageLang)), author: project.author });
     };
     box.append(b);
   }
@@ -452,9 +421,9 @@ document.addEventListener("click", () => { $("examples").hidden = true; });
 
 // ------------------------------------------------------------ the page's language
 function renderTexts() {
-  document.documentElement.lang = pageLang;
-  document.title = t("title");
-  document.querySelector('meta[name="description"]').content = t("description");
+  document.documentElement.lang = skillTag(pageLang);
+  document.title = t("ui.title");
+  document.querySelector('meta[name="description"]').content = t("ui.description");
   document.querySelectorAll("[data-t]").forEach((el) => { el.innerHTML = t(el.dataset.t); });
   document.querySelectorAll("[data-t-ph]").forEach((el) => { el.placeholder = t(el.dataset.tPh); });
   renderExamples();
@@ -464,35 +433,48 @@ function renderTexts() {
 function blocklyMsg(lang) {
   return new Promise((resolve) => {
     const s = document.createElement("script");
-    s.src = `vendor/blockly/msg/${lang}.js`;
+    s.src = `vendor/blockly/msg/${shortCode(lang)}.js`;
     s.onload = s.onerror = resolve;
     document.head.append(s);
   });
 }
 
-const picker = $("pagelang");
-for (const l of PAGE_LANGS) picker.append(new Option(TEXTS[l]._name, l));
-picker.value = pageLang;
-picker.onchange = async () => {
+$("pagelang").onchange = async () => {
   const keep = projectFile();
-  pageLang = picker.value;
-  try { localStorage.setItem("emkay-site-lang", pageLang); } catch {}
+  pageLang = $("pagelang").value;
+  try { localStorage.setItem("emkay-site-lang", shortCode(pageLang)); } catch {}
   await blocklyMsg(pageLang);
   renderTexts();
-  EB.define(Blockly, python, t);
+  EB.define(Blockly, python, t, MANIFEST);
   ws.updateToolbox(toolbox());
   load(keep);
 };
 
 // ------------------------------------------------------------------- start
+/** A script, in order (the blocks register themselves with EmkayBlocks). */
+const script = (src) => new Promise((resolve, reject) => {
+  const el = document.createElement("script");
+  el.src = src;
+  el.onload = resolve;
+  el.onerror = () => reject(new Error(`${src} did not load`));
+  document.head.append(el);
+});
+
 (async () => {
-  if (pageLang !== "en") await blocklyMsg(pageLang);
+  [TEXTS, MANIFEST] = await Promise.all([fetch("texts.json").then((r) => r.json()), fetch("blocks/index.json").then((r) => r.json())]);
+  PAGE_LANGS = Object.keys(TEXTS);
+  pageLang = pickLang();
+  for (const c of MANIFEST.categories) for (const id of c.blocks || []) await script(`blocks/${c.id}/${id}.js`);
+  const picker = $("pagelang");
+  for (const l of PAGE_LANGS) picker.append(new Option(TEXTS[l]["ui.lang_name"], l));
+  picker.value = pageLang;
+  if (shortCode(pageLang) !== "en") await blocklyMsg(pageLang);
   renderTexts();
   inject();
   const p = saved();
   if (p && p.emkayBlocks === 1) load(p);
   else {
     const json = await (await fetch("examples/christmas.json")).json();
-    load(G.example(json, pageLang));
+    load(G.example(json, shortCode(pageLang)));
   }
 })();

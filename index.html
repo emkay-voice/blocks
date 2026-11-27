@@ -110,30 +110,30 @@
 <body>
 <header>
   <a class="mark" href="https://emkay.ai/" title="emkay.ai"><b>EMKAY <span>BLOCKS</span></b></a>
-  <div class="field"><label for="title" data-t="name_label"></label><input id="title" data-t-ph="name_placeholder" maxlength="60"></div>
-  <div class="field"><label for="author" data-t="author_label"></label><input id="author" class="small" maxlength="39" autocomplete="username"></div>
+  <div class="field"><label for="title" data-t="ui.name_label"></label><input id="title" data-t-ph="ui.name_placeholder" maxlength="60"></div>
+  <div class="field"><label for="author" data-t="ui.author_label"></label><input id="author" class="small" maxlength="39" autocomplete="username"></div>
   <span class="grow"></span>
-  <div class="menu"><button class="btn" id="examples-btn" data-t="b_examples"></button><div class="list" id="examples" hidden></div></div>
-  <button class="btn" id="new" data-t="b_new"></button>
-  <button class="btn" id="open" data-t="b_open"></button>
-  <button class="btn" id="save" data-t="b_save"></button>
-  <button class="btn" id="download" data-t="b_download"></button>
+  <div class="menu"><button class="btn" id="examples-btn" data-t="ui.examples"></button><div class="list" id="examples" hidden></div></div>
+  <button class="btn" id="new" data-t="ui.new"></button>
+  <button class="btn" id="open" data-t="ui.open"></button>
+  <button class="btn" id="save" data-t="ui.save"></button>
+  <button class="btn" id="download" data-t="ui.download"></button>
   <select class="btn" id="pagelang" aria-label="Language"></select>
   <input type="file" id="file" accept=".json,application/json" hidden>
 </header>
 
 <div class="langs">
-  <span class="lbl" data-t="langs_label"></span>
+  <span class="lbl" data-t="ui.langs_label"></span>
   <span id="langtabs"></span>
   <select id="addlang" aria-label="+"></select>
-  <button class="btn" id="translate" data-t="translate" hidden></button>
+  <button class="btn" id="translate" data-t="ui.translate" hidden></button>
   <span id="problems"></span>
 </div>
 
 <div class="work">
   <div id="blockly"></div>
   <aside>
-    <div class="stabs"><button id="st-emkay" class="on" data-t="tab_emkay"></button><button id="st-code" data-t="tab_code"></button></div>
+    <div class="stabs"><button id="st-emkay" class="on" data-t="ui.tab_emkay"></button><button id="st-code" data-t="ui.tab_code"></button></div>
     <div class="pane" id="pane-emkay">
       <div id="emkay-box">
         <div class="startcard" id="startcard">
@@ -141,29 +141,28 @@
             <g class="eye"><circle cx="166" cy="110" r="56" stroke="#555"/><path d="M110 110a56 56 0 0 1 112 0" stroke="#fff"/></g>
             <g class="eye"><circle cx="346" cy="110" r="56" stroke="#555"/><path d="M290 110a56 56 0 0 1 112 0" stroke="#fff"/></g>
             <path d="M186 252q70 50 140 0" stroke="#22a7f0"/></g></svg>
-          <button class="btn go" id="start" data-t="start_emkay"></button>
-          <p data-t="start_note"></p>
+          <button class="btn go" id="start" data-t="ui.start_emkay"></button>
+          <p data-t="ui.start_note"></p>
         </div>
       </div>
-      <div class="trybar"><button class="btn go" id="try" data-t="try"></button></div>
+      <div class="trybar"><button class="btn go" id="try" data-t="ui.try"></button></div>
       <div id="status"></div>
-      <form class="type" id="type"><input id="said" autocomplete="off" data-t-ph="type_placeholder"><button class="btn" data-t="send"></button></form>
+      <form class="type" id="type"><input id="said" autocomplete="off" data-t-ph="ui.type_placeholder"><button class="btn" data-t="ui.send"></button></form>
       <div id="chat" aria-live="polite"></div>
     </div>
     <div class="pane" id="pane-code" hidden>
-      <div class="code"><p data-t="code_lead"></p><div id="files"></div>
-        <p><a href="https://dev.emkay.ai/" data-t="open_in_dev"></a></p></div>
+      <div class="code"><p data-t="ui.code_lead"></p><div id="files"></div>
+        <p><a href="https://dev.emkay.ai/" data-t="ui.open_in_dev"></a></p></div>
     </div>
   </aside>
 </div>
-<footer data-t="footer"></footer>
+<footer data-t="ui.footer"></footer>
 
 <script src="vendor/blockly/blockly_compressed.js"></script>
 <script src="vendor/blockly/blocks_compressed.js"></script>
 <script src="vendor/blockly/python_compressed.js"></script>
 <script src="vendor/blockly/msg/en.js"></script>
-<script src="texts.js"></script>
-<script src="blocks.js"></script>
+<script src="blocks/core.js"></script>
 <script src="generator.js"></script>
 <script src="zip.js"></script>
 <script src="emkay.js"></script>

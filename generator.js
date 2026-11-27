@@ -4,7 +4,7 @@
 //     name, module, className, skillId,
 //     files:    {"path/in/repository": text}   the whole repository (download)
 //     package:  {"path/in/package": text}      the skill package (Emkay's "load")
-//     problems: [{key, args}]                   what is missing, for the page to say
+//     problems: [{key, lang?}]                  what is missing (a text key), for the page to say
 //   }
 //
 // project: {title, author, langs: ["da-DK", "en-US"], lang: the one being edited}
@@ -13,7 +13,7 @@
 // .intent file per language; every "say"/"ask" becomes a .dialog file per
 // language. Blocks lying loose (not in a "when someone says") are left out.
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory(require("./blocks.js"));
+  if (typeof module === "object" && module.exports) module.exports = factory(require("./blocks/core.js"));
   else root.EmkayGenerator = factory(root.EmkayBlocks);
 })(typeof self !== "undefined" ? self : this, function (EB) {
   "use strict";
@@ -62,7 +62,7 @@
     gen.init(workspace);
     const used = new Set();
     const hats = workspace.getTopBlocks(true).filter((b) => b.type === "emkay_when_said" && b.isEnabled());
-    if (!hats.length) problems.push({ key: "p_no_when" });
+    if (!hats.length) problems.push({ key: "ui.problem.no_when" });
     for (const hat of hats) {
       const sentences = EB.chain(hat, "SENTENCES");
       const lines = {};
@@ -75,7 +75,7 @@
       name = name || "intent";
       while (used.has(name)) name += "_2";
       used.add(name);
-      if (!sentences.length) problems.push({ key: "p_no_sentences" });
+      if (!sentences.length) problems.push({ key: "ui.problem.no_sentences" });
       let body = gen.statementToCode(hat, "DO");
       // variables the handler uses start as None, so reading one before it is set is not an error
       const vars = (workspace.getVariableMap ? workspace.getVariableMap().getAllVariables() : workspace.getAllVariables())
@@ -90,7 +90,7 @@
     for (const lang of langs) {
       const missing = intents.some((i) => !i.lines[lang].length) ||
         Object.values(dialogs).some((d) => !d[lang].length);
-      if (missing) problems.push({ key: "p_missing_lang", args: [lang] });
+      if (missing) problems.push({ key: "ui.problem.missing_lang", lang });
     }
 
     // imports first, then helpers; Blockly's own "x = None" for variables is not wanted at the top

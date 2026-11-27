@@ -1,42 +1,74 @@
 #!/usr/bin/env node
-// Make a skill from every example, in Node with Blockly's headless
-// workspace – the same blocks.js and generator.js as the page – and write it
-// to <out>/<example>/ so CI can compile and load the Python.
+// Make a skill from every example, with the blocks in every language of
+// locale/, in Node with Blockly's headless workspace – the same
+// blocks/, generator.js and texts as the page – and write the skills to
+// <out>/<example>.<lang>/ so tools/load_check.py can load and run them.
 //
-//   npm i blockly@13.5.0 && node tools/check.js /tmp/emkay-blocks-check
+//   npm i --no-save blockly@$(cat vendor/blockly/VERSION) && node tools/check.js /tmp/check
 const fs = require("fs");
 const path = require("path");
 const Blockly = require("blockly");
 const python = require("blockly/python");
-const EB = require("../blocks.js");
+const EB = require("../blocks/core.js");
 const G = require("../generator.js");
-const { TEXTS } = require("../texts.js");
+const { texts } = require("./build.js");
 
 const out = process.argv[2] || "/tmp/emkay-blocks-check";
 const root = path.join(__dirname, "..");
+const manifest = JSON.parse(fs.readFileSync(path.join(root, "blocks/index.json"), "utf8"));
 let bad = 0;
 
-for (const pageLang of ["en", "da"]) {
-  const t = (k) => TEXTS[pageLang][k] ?? TEXTS.en[k];
-  EB.define(Blockly, python, t);
-  for (const { id } of JSON.parse(fs.readFileSync(path.join(root, "examples/index.json"), "utf8"))) {
+// every block in the manifest has its file, and every file is in the manifest
+const listed = new Set(manifest.categories.flatMap((c) => (c.blocks || []).map((id) => `${c.id}/${id}.js`)));
+for (const f of listed) require(path.join(root, "blocks", f));
+for (const c of fs.readdirSync(path.join(root, "blocks"))) {
+  if (!fs.statSync(path.join(root, "blocks", c)).isDirectory()) continue;
+  for (const f of fs.readdirSync(path.join(root, "blocks", c))) {
+    if (!listed.has(`${c}/${f}`)) { console.log(`✗ blocks/${c}/${f} is not in blocks/index.json`); bad++; }
+  }
+}
+
+// every text a block or the page uses is in English, the fallback
+const TEXTS = texts();
+const en = TEXTS["en-us"];
+for (const b of EB.blocks.values()) {
+  const short = b.type.replace(/^emkay_/, "");
+  b.json((part) => {
+    if (!(`blocks.${short}.${part}` in en)) { console.log(`✗ no English text blocks.${short}.${part}`); bad++; }
+    return "";
+  });
+  if (!(`blocks.${short}.tip` in en)) { console.log(`✗ no English text blocks.${short}.tip`); bad++; }
+}
+
+const examples = JSON.parse(fs.readFileSync(path.join(root, "examples/index.json"), "utf8"));
+for (const lang of Object.keys(TEXTS)) {
+  const t = (k) => TEXTS[lang][k] ?? en[k] ?? k;
+  EB.define(Blockly, python, t, manifest);
+  // the blocks build in this language (their JSON is valid)
+  const ws = new Blockly.Workspace();
+  for (const type of EB.blocks.keys()) ws.newBlock(type);
+  ws.dispose();
+  // the examples become skills – once, with the page in English and in Danish
+  if (!["en-us", "da-dk"].includes(lang)) { console.log(`✓ ${lang}: the blocks build`); continue; }
+  const short = lang.split("-")[0];
+  for (const { id } of examples) {
     const ex = JSON.parse(fs.readFileSync(path.join(root, `examples/${id}.json`), "utf8"));
-    const project = G.example(ex, pageLang);
-    const ws = new Blockly.Workspace();
-    Blockly.serialization.workspaces.load(project.workspace, ws);
-    const s = G.skill(python, ws, { ...project, author: "emkay-voice", lang: project.langs[0] });
-    const dir = path.join(out, `${id}.${pageLang}`);
+    const project = G.example(ex, short);
+    const w = new Blockly.Workspace();
+    Blockly.serialization.workspaces.load(project.workspace, w);
+    const s = G.skill(python, w, { ...project, author: "emkay-voice", lang: project.langs[0] });
+    const dir = path.join(out, `${id}.${short}`);
     fs.rmSync(dir, { recursive: true, force: true });
     for (const [p, text] of Object.entries(s.files)) {
       fs.mkdirSync(path.dirname(path.join(dir, p)), { recursive: true });
       fs.writeFileSync(path.join(dir, p), text);
     }
     fs.writeFileSync(path.join(dir, "skill_id"), s.skillId);
-    const problems = s.problems.map((p) => p.key + (p.args ? ` ${p.args.join(" ")}` : ""));
-    console.log(`${problems.length ? "✗" : "✓"} ${id} (${pageLang}): ${s.skillId}, ${Object.keys(s.files).length} files` +
+    const problems = s.problems.map((p) => p.key + (p.lang ? ` ${p.lang}` : ""));
+    console.log(`${problems.length ? "✗" : "✓"} ${lang}: ${id} → ${s.skillId}, ${Object.keys(s.files).length} files` +
       (problems.length ? ` – ${problems.join(", ")}` : ""));
     if (problems.length) bad++;
-    ws.dispose();
+    w.dispose();
   }
 }
 process.exit(bad ? 1 : 0);

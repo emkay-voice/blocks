@@ -1,11 +1,13 @@
 # Emkay Blocks
 
-Make an OpenVoiceOS skill from blocks, like Scratch – and hear
-[Emkay](https://emkay.ai) answer it a second later. For kids, a school
-class, a parent and a kid making a "good morning" skill together, or anyone
-who would never open VS Code. Nothing to install.
+**[blocks.emkay.ai](https://blocks.emkay.ai)** – make an OpenVoiceOS skill
+from blocks, like Scratch, and hear [Emkay](https://emkay.ai) answer it a
+second later. For kids, a school class, a parent and a kid making a "good
+morning" skill together, or anyone who would never open VS Code. Nothing to
+install.
 
-**Early alpha** – see [emkay-voice/emkay#134](https://github.com/emkay-voice/emkay/issues/134).
+**Early alpha** – see [emkay-voice/emkay#134](https://github.com/emkay-voice/emkay/issues/134),
+and the issues here for the blocks to come.
 
 - **Blocks** – *When someone says* … *say*, *ask*, *show on the screen*,
   *days until*, *remember* … plus if, repeat, numbers, text and variables.
@@ -14,40 +16,80 @@ who would never open VS Code. Nothing to install.
   anyone else.
 - **A normal skill comes out** – not a "blocks runtime": the blocks become
   `__init__.py`, `locale/<lang>/*.intent` and `*.dialog`, `pyproject.toml`
-  and golden utterances. It runs on any OpenVoiceOS, and the store can't tell
-  it from a hand-written one. The blocks go along as `blocks.json`, so the
-  skill can be opened as blocks again.
+  and golden utterances. It runs on any OpenVoiceOS, and the store can't
+  tell it from a hand-written one. The blocks go along as `blocks.json`, so
+  the skill can be opened as blocks again.
 - **Languages the OVOS way** – what Emkay hears and says is kept per
   language and becomes `.intent`/`.dialog` files, never Python. *Translate
   from English* uses Emkay's own translation, on the device.
 - **Emkay next to the blocks** – *Try it* puts the skill into Emkay
   (app.emkay.ai with `?dev`, the same bridge as [Emkay Dev](https://dev.emkay.ai)),
   and it reloads as you change the blocks.
-- **The code** – the side's *The code* tab shows the Python as you snap
-  blocks together. Want more? Take the skill to Emkay Dev; once you change
-  the Python you've graduated, and that's fine.
+- **The code** – the *The code* tab shows the Python as you snap blocks
+  together. Want more? Take the skill to [Emkay Dev](https://dev.emkay.ai);
+  once you change the Python you've graduated, and that's fine.
 
 Emkay Blocks is its own part of the Emkay ecosystem, next to Emkay Dev, and
 shares its machinery.
 
+## How it's made
+
 | What | Where |
 |---|---|
-| The page | `index.html`, `app.js`, `texts.js` (every text by language, English as the fallback) |
-| The Emkay blocks and their Python | `blocks.js` |
+| The blocks – one file each | `blocks/<category>/<block>.js` |
+| What they share | `blocks/core.js` |
+| The toolbox: categories, their order and colours | `blocks/index.json` |
+| Every text, by language | `locale/<lang>/<key>.dialog` → `texts.json` (`tools/build.js`) |
 | Blocks → skill | `generator.js` |
-| Emkay next to the blocks | `emkay.js` (Emkay's side: `web/dev.js` in emkay-voice/emkay) |
+| The page | `index.html`, `app.js` |
+| Emkay next to the blocks | `emkay.js` (Emkay's side: `web/dev.js` in [emkay-voice/emkay](https://github.com/emkay-voice/emkay)) |
 | Download skill | `zip.js` |
 | Examples | `examples/` |
 | Checks | `tools/check.js` makes a skill from every example with the same files the page uses; `tools/load_check.py` loads it with ovos-workshop and runs it |
 
+### Adding a block
+
+1. Write `blocks/<category>/<block>.js`. It registers itself:
+
+   ```js
+   EmkayBlocks.block({
+     type: "emkay_wave",                  // emkay_<file name>
+     json: (t) => ({                      // Blockly's JSON, without colour and tooltip
+       message0: `${t("label")} %1`,
+       args0: [{ type: "field_number", name: "TIMES", value: 3 }],
+       previousStatement: null, nextStatement: null,
+     }),
+     python: (block, gen, ctx, Order) =>  // the Python it becomes
+       `self.wave(${Number(block.getFieldValue("TIMES"))})\n`,
+   });
+   ```
+
+   `t("label")` is the text `blocks.wave.label`; the tooltip is
+   `blocks.wave.tip`. A block whose TEXT field is something Emkay says or
+   hears sets `text: true` and uses `ctx.dialog(…)` – see `blocks/speak/say.js`.
+   `ctx.need(key, code)` adds an import or a helper at the top of the skill.
+2. Add it to its category in `blocks/index.json`.
+3. Add its texts: `locale/en-us/blocks.wave.label.dialog` and
+   `blocks.wave.tip.dialog`, and in the other languages you can – a missing
+   one falls back to English.
+4. `node tools/check.js` – it checks every block has its file, its texts and
+   valid JSON, and that the examples still make skills that answer.
+
+### Adding a language
+
+Add a folder `locale/<lang>/` (as in Emkay: `da-dk`, `pt-br` …) with the
+`.dialog` files; `node tools/build.js` tells what is still missing. Blockly's
+own blocks are translated by Blockly (`vendor/blockly/msg/`).
+
 ## Run it on your own computer
 
 ```sh
+node tools/build.js
 python3 -m http.server 8000
 ```
 
 and open <http://localhost:8000>. Emkay allows a page on `localhost` to
-drive it.
+drive it, so *Try it* works there too.
 
 ## License
 
