@@ -369,7 +369,7 @@ function chat(kind, text) {
   while ($("chat").children.length > 40) $("chat").lastChild.remove();
 }
 EmkayBridge.on("bus", (msg) => {
-  if (msg.type === "speak") chat("emkay", msg.data?.utterance ?? "");
+  if (msg.type === "speak" || msg.type === "ovos.utterance.speak") chat("emkay", msg.data?.utterance ?? "");
   else if (msg.type === "recognizer_loop:utterance") chat("me", (msg.data?.utterances || []).join(" / "));
   else if (msg.type === "mycroft.skill.handler.error") chat("err", `✗ ${msg.data?.name || ""}: ${msg.data?.exception || msg.data?.error || ""}`);
 });
