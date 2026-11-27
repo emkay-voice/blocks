@@ -1,0 +1,4 @@
+[
+  { "id": "christmas", "icon": "🎄", "name": { "en": "Days until Christmas Eve", "da": "Dage til juleaften" } },
+  { "id": "hello-name", "icon": "👋", "name": { "en": "Nice to meet you", "da": "Dejligt at møde dig" } }
+]

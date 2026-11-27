@@ -1,0 +1,223 @@
+// Emkay Blocks: from blocks to a normal OpenVoiceOS skill.
+//
+//   EmkayGenerator.skill(workspace, project) -> {
+//     name, module, className, skillId,
+//     files:    {"path/in/repository": text}   the whole repository (download)
+//     package:  {"path/in/package": text}      the skill package (Emkay's "load")
+//     problems: [{key, args}]                   what is missing, for the page to say
+//   }
+//
+// project: {title, author, langs: ["da-DK", "en-US"], lang: the one being edited}
+//
+// A "when someone says" block becomes an @intent_handler and its sentences a
+// .intent file per language; every "say"/"ask" becomes a .dialog file per
+// language. Blocks lying loose (not in a "when someone says") are left out.
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("./blocks.js"));
+  else root.EmkayGenerator = factory(root.EmkayBlocks);
+})(typeof self !== "undefined" ? self : this, function (EB) {
+  "use strict";
+
+  /** "Dage til jul!" -> "dage-til-jul" (ASCII, for names and files). */
+  function slug(s) {
+    return String(s || "").toLowerCase()
+      .replace(/æ/g, "ae").replace(/ø/g, "oe").replace(/å/g, "aa").replace(/ß/g, "ss")
+      .normalize("NFD").replace(/[̀-ͯ]/g, "")
+      .replace(/\{[^}]*\}/g, " ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  }
+
+  function names(project) {
+    const base = slug(project.title) || "my-skill";
+    const name = `ovos-skill-${base.replace(/^ovos-skill-/, "")}`;
+    const module = name.replace(/-/g, "_");
+    const className = base.split("-").filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join("")
+      .replace(/^[0-9]/, "S$&") + "Skill";
+    const owner = slug(project.author) || "blocks";
+    return { name, module, className, owner, skillId: `${name}.${owner}` };
+  }
+
+  /** @param {object} python Blockly's python module; @param workspace a Blockly workspace */
+  function skill(python, workspace, project) {
+    const gen = python.pythonGenerator;
+    const langs = project.langs && project.langs.length ? project.langs : ["en-US"];
+    const n = names(project);
+    const problems = [];
+    const dialogs = {};     // name -> {lang: [lines]}
+    const intents = [];     // {name, lines: {lang: [lines]}, code}
+    const counts = {};
+
+    EB.state.lang = project.lang || langs[0];
+    EB.state.langs = langs;
+    EB.state.dialog = (block, kind, lineBlocks) => {
+      counts[kind] = (counts[kind] || 0) + 1;
+      const name = `${kind}_${counts[kind]}`;
+      dialogs[name] = {};
+      for (const lang of langs) {
+        dialogs[name][lang] = lineBlocks.map((b) => (EB.texts(b)[lang] || "").trim()).filter(Boolean);
+      }
+      return name;
+    };
+
+    gen.INDENT = "    ";
+    gen.init(workspace);
+    const used = new Set();
+    const hats = workspace.getTopBlocks(true).filter((b) => b.type === "emkay_when_said" && b.isEnabled());
+    if (!hats.length) problems.push({ key: "p_no_when" });
+    for (const hat of hats) {
+      const sentences = EB.chain(hat, "SENTENCES");
+      const lines = {};
+      for (const lang of langs) lines[lang] = sentences.map((b) => (EB.texts(b)[lang] || "").trim()).filter(Boolean);
+      // named in English when there is English, as OpenVoiceOS' own skills are
+      const first = ["en-US", ...langs].map((l) => lines[l]?.[0]).find(Boolean) || "";
+      // at most 32 characters, cut between words
+      let name = slug(first).replace(/-/g, "_");
+      if (name.length > 32) name = name.slice(0, 33).replace(/_[^_]*$/, "");
+      name = name || "intent";
+      while (used.has(name)) name += "_2";
+      used.add(name);
+      if (!sentences.length) problems.push({ key: "p_no_sentences" });
+      let body = gen.statementToCode(hat, "DO");
+      // variables the handler uses start as None, so reading one before it is set is not an error
+      const vars = (workspace.getVariableMap ? workspace.getVariableMap().getAllVariables() : workspace.getAllVariables())
+        .map((v) => gen.getVariableName(v.getId()))
+        .filter((v) => new RegExp(`\\b${v}\\b`).test(body));
+      body = vars.map((v) => `${gen.INDENT}${v} = None\n`).join("") + body;
+      if (!body.trim()) body = `${gen.INDENT}pass\n`;
+      intents.push({ name, lines, code: gen.prefixLines(body, gen.INDENT) });
+    }
+
+    // what is missing in which language
+    for (const lang of langs) {
+      const missing = intents.some((i) => !i.lines[lang].length) ||
+        Object.values(dialogs).some((d) => !d[lang].length);
+      if (missing) problems.push({ key: "p_missing_lang", args: [lang] });
+    }
+
+    // imports first, then helpers; Blockly's own "x = None" for variables is not wanted at the top
+    const defs = Object.entries(gen.definitions_ || {}).filter(([k]) => k !== "variables").map(([, v]) => v);
+    const imports = defs.filter((d) => /^(import|from) /.test(d));
+    const helpers = defs.filter((d) => !/^(import|from) /.test(d));
+
+    const py = [
+      `# ${project.title || n.name} – made with Emkay Blocks (https://blocks.emkay.ai).`,
+      "# The blocks are in blocks.json in the repository; open it in Emkay Blocks to change them.",
+      ...imports.sort(),
+      "from ovos_workshop.decorators import intent_handler",
+      "from ovos_workshop.skills import OVOSSkill",
+      "",
+      ...helpers.flatMap((h) => ["", h, ""]),
+      "",
+      `class ${n.className}(OVOSSkill):`,
+      ...(intents.length ? [] : ["    pass", ""]),
+      ...intents.flatMap((i) => [
+        `    @intent_handler("${i.name}.intent")`,
+        `    def handle_${i.name}(self, message):`,
+        i.code.replace(/\n$/, ""),
+        "",
+      ]),
+    ].join("\n").replace(/\n{4,}/g, "\n\n\n");
+
+    const pkg = { "__init__.py": py };
+    for (const lang of langs) {
+      for (const i of intents) if (i.lines[lang].length) pkg[`locale/${lang}/${i.name}.intent`] = i.lines[lang].join("\n") + "\n";
+      for (const [name, d] of Object.entries(dialogs)) if (d[lang].length) pkg[`locale/${lang}/${name}.dialog`] = d[lang].join("\n") + "\n";
+      const examples = intents.map((i) => i.lines[lang][0]).filter(Boolean);
+      pkg[`locale/${lang}/skill.json`] = JSON.stringify({
+        name: project.title || n.name, description: project.description || "", examples,
+      }, null, 2) + "\n";
+    }
+
+    const files = {};
+    for (const [p, text] of Object.entries(pkg)) files[`${n.module}/${p}`] = text;
+    files["pyproject.toml"] = pyproject(n, project);
+    files["README.md"] = readme(n, project, intents, langs);
+    files[".gitignore"] = "__pycache__/\n*.egg-info/\nbuild/\ndist/\n";
+    for (const lang of langs) {
+      // golden utterances: the first two sentences of each; one with a {placeholder} can't be one
+      const rows = intents.flatMap((i) => i.lines[lang].filter((u) => !/[{}]/.test(u)).slice(0, 2).map((u) =>
+        JSON.stringify({ skill_id: n.skillId, utterance: u, lang, intent_label: `${i.name}.intent` })));
+      if (rows.length) files[`test/end2end/golden_utterances_${lang}.jsonl`] = rows.join("\n") + "\n";
+    }
+    return { ...n, files, package: pkg, problems, intents: intents.map((i) => ({ name: i.name, lines: i.lines })) };
+  }
+
+  function pyproject(n, project) {
+    const desc = JSON.stringify(project.description || `${project.title || n.name}, made with Emkay Blocks`);
+    return `[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "${n.name}"
+version = "0.1.0"
+description = ${desc}
+readme = "README.md"
+license = {text = "Apache-2.0"}
+authors = [{name = ${JSON.stringify(project.author || "")}}]
+requires-python = ">=3.10"
+keywords = ["ovos", "openvoiceos", "skill", "emkay", "emkay-blocks"]
+dependencies = [
+    "ovos-workshop>=0.0.15,<10.0.0",
+]
+
+# how OpenVoiceOS finds the skill: "<skill id>" = "<package>:<class>"
+[project.entry-points."opm.skill"]
+"${n.skillId}" = "${n.module}:${n.className}"
+
+[tool.setuptools]
+packages = ["${n.module}"]
+
+[tool.setuptools.package-data]
+${n.module} = ["locale/**/*"]
+`;
+  }
+
+  function readme(n, project, intents, langs) {
+    const lang = langs[0];
+    const say = intents.map((i) => i.lines[lang][0]).filter(Boolean).map((s) => `- “${s}”`).join("\n");
+    return `# ${project.title || n.name}
+
+${project.description || "An OpenVoiceOS skill made with blocks."}
+
+${say ? `## Say\n\n${say}\n` : ""}
+## Made with Emkay Blocks
+
+This skill was made with [Emkay Blocks](https://blocks.emkay.ai): the blocks
+are in \`blocks.json\` – open that file in Emkay Blocks to change them. The
+skill itself is a normal OpenVoiceOS skill (\`${n.module}/\`), so it runs on any
+OpenVoiceOS, not only on [Emkay](https://emkay.ai).
+
+Want to go further? Open it in [Emkay Dev](https://dev.emkay.ai) and change
+the Python – then the blocks no longer match, and that's fine.
+
+Install: \`pip install git+https://github.com/<you>/${n.name}\`
+`;
+  }
+
+  /**
+   * An example (examples/*.json) as a project in the page's language: its
+   * title, and its variables named in that language ("days" -> "dage") –
+   * with the {placeholders} in every text renamed to match.
+   */
+  function example(ex, pageLang) {
+    const pick = (o) => (typeof o === "string" ? o : (o && (o[pageLang] ?? o[pageLang.split("-")[0]] ?? o.en)) || "");
+    let ws = JSON.stringify(ex.workspace);
+    const workspace = JSON.parse(ws);
+    for (const v of workspace.variables || []) {
+      const to = pick(ex.names?.[v.name] && { en: v.name, ...ex.names[v.name] });
+      if (to && to !== v.name) {
+        const from = v.name;
+        v.name = to;
+        const walk = (b) => {
+          if (!b || typeof b !== "object") return;
+          if (typeof b.data === "string") b.data = b.data.split(`{${from}}`).join(`{${to}}`);
+          Object.values(b).forEach(walk);
+        };
+        walk(workspace.blocks);
+      }
+    }
+    return { title: pick(ex.title), description: pick(ex.description), langs: ex.langs, workspace };
+  }
+
+  return { skill, names, slug, example };
+});

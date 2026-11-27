@@ -1,0 +1,57 @@
+{
+  "emkayBlocks": 1,
+  "title": { "en": "Nice to meet you", "da": "Dejligt at møde dig" },
+  "description": { "en": "Asks your name and remembers it.", "da": "Spørger om dit navn og husker det." },
+  "langs": ["da-DK", "en-US"],
+  "names": { "name": { "da": "navn" } },
+  "workspace": {
+    "blocks": { "languageVersion": 0, "blocks": [
+      {
+        "type": "emkay_when_said", "x": 30, "y": 30,
+        "inputs": {
+          "SENTENCES": { "block": {
+            "type": "emkay_sentence", "data": "{\"da-DK\":\"hej emkay\",\"en-US\":\"hello emkay\"}",
+            "next": { "block": { "type": "emkay_sentence", "data": "{\"da-DK\":\"goddag emkay\",\"en-US\":\"hi emkay\"}" } }
+          } },
+          "DO": { "block": {
+            "type": "emkay_ask", "data": "{\"da-DK\":\"Hej! Hvad hedder du?\",\"en-US\":\"Hello! What's your name?\"}",
+            "fields": { "VAR": { "id": "v_name" } },
+            "next": { "block": {
+              "type": "emkay_say_one_of",
+              "inputs": { "VARIANTS": { "block": {
+                "type": "emkay_sentence", "data": "{\"da-DK\":\"Dejligt at møde dig, {name}!\",\"en-US\":\"Nice to meet you, {name}!\"}",
+                "next": { "block": { "type": "emkay_sentence", "data": "{\"da-DK\":\"Hej {name}, sikke et flot navn.\",\"en-US\":\"Hi {name}, what a lovely name.\"}" } }
+              } } },
+              "next": { "block": {
+                "type": "emkay_remember", "fields": { "KEY": "name" },
+                "inputs": { "VALUE": { "block": { "type": "variables_get", "fields": { "VAR": { "id": "v_name" } } } } }
+              } }
+            } }
+          } }
+        }
+      },
+      {
+        "type": "emkay_when_said", "x": 30, "y": 330,
+        "inputs": {
+          "SENTENCES": { "block": {
+            "type": "emkay_sentence", "data": "{\"da-DK\":\"hvad hedder jeg\",\"en-US\":\"what is my name\"}",
+            "next": { "block": { "type": "emkay_sentence", "data": "{\"da-DK\":\"kan du huske mit navn\",\"en-US\":\"do you remember my name\"}" } }
+          } },
+          "DO": { "block": {
+            "type": "variables_set", "fields": { "VAR": { "id": "v_name" } },
+            "inputs": { "VALUE": { "block": { "type": "emkay_recall", "fields": { "KEY": "name" } } } },
+            "next": { "block": {
+              "type": "controls_if", "extraState": { "hasElse": true },
+              "inputs": {
+                "IF0": { "block": { "type": "variables_get", "fields": { "VAR": { "id": "v_name" } } } },
+                "DO0": { "block": { "type": "emkay_say", "data": "{\"da-DK\":\"Du hedder {name}.\",\"en-US\":\"Your name is {name}.\"}" } },
+                "ELSE": { "block": { "type": "emkay_say", "data": "{\"da-DK\":\"Det ved jeg ikke endnu. Sig hej til mig!\",\"en-US\":\"I don't know yet. Say hello to me!\"}" } }
+              }
+            } }
+          } }
+        }
+      }
+    ] },
+    "variables": [{ "name": "name", "id": "v_name" }]
+  }
+}

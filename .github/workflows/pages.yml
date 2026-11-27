@@ -1,0 +1,59 @@
+# Emkay Blocks: check the examples make skills that load and answer, then
+# publish the page on GitHub Pages.
+name: Check and publish
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Blocks → skills (the same blocks.js and generator.js as the page)
+        run: |
+          npm i --no-save blockly@$(cat vendor/blockly/VERSION)
+          node tools/check.js /tmp/check
+      - name: The skills load in ovos-workshop and answer
+        run: |
+          pip install ovos-workshop
+          python tools/load_check.py /tmp/check
+
+  publish:
+    needs: check
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: The page
+        run: |
+          mkdir -p _site
+          cp index.html app.js texts.js blocks.js generator.js emkay.js zip.js icon.svg _site/
+          cp -r examples vendor _site/
+          [ -f CNAME ] && cp CNAME _site/ || true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

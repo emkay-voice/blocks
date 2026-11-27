@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emkay Blocks – snap a voice skill together</title>
+<meta name="description" content="Make an OpenVoiceOS skill from blocks, like Scratch, and hear Emkay answer it. Nothing to install.">
+<meta name="theme-color" content="#05070a">
+<meta name="robots" content="noindex">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  :root { --bg: #05070a; --card: #141b24; --card2: #0d1116; --ink: #fff; --muted: #8a96a8; --line: #232c38;
+          --accent: #22a7f0; --accent-strong: #1478c8; --soft: #c7d0dc; --good: #4cd38a; --bad: #ff6b6b; --warn: #e8c27a; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); display: flex; flex-direction: column;
+         font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  a { color: var(--accent); }
+  button, select, input { font: inherit; }
+
+  /* the bar */
+  header { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .mark { display: flex; align-items: baseline; gap: 10px; text-decoration: none; color: var(--ink); margin-right: 6px; }
+  .mark b { font-weight: 300; letter-spacing: .3em; font-size: 20px; }
+  .mark b span { color: var(--accent); }
+  .field { display: flex; flex-direction: column; }
+  .field label { font-size: 11px; color: var(--muted); padding-left: 10px; }
+  .field input { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 20px; padding: 5px 12px; width: 210px; }
+  .field input.small { width: 150px; }
+  .field input:focus { outline: none; border-color: var(--accent); }
+  .grow { flex: 1; }
+  .btn { background: #1b2430; color: var(--soft); border: 1px solid var(--line); border-radius: 20px; padding: 6px 14px; cursor: pointer; white-space: nowrap; }
+  .btn:hover { background: #253142; color: #fff; }
+  .btn.go { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.go:hover { background: var(--accent-strong); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  select.btn { appearance: none; padding-right: 14px; }
+  .menu { position: relative; }
+  .menu .list { position: absolute; top: calc(100% + 6px); left: 0; z-index: 50; background: var(--card); border: 1px solid var(--line);
+                border-radius: 12px; padding: 6px; min-width: 240px; box-shadow: 0 12px 30px rgba(0,0,0,.5); }
+  .menu .list button { display: block; width: 100%; text-align: left; background: none; border: 0; color: var(--soft); padding: 8px 10px; border-radius: 8px; cursor: pointer; }
+  .menu .list button:hover { background: #1b2430; color: #fff; }
+
+  /* the languages of the skill */
+  .langs { display: flex; align-items: center; gap: 8px; padding: 6px 14px; border-bottom: 1px solid var(--line); flex-wrap: wrap; font-size: 14px; }
+  .langs .lbl { color: var(--muted); font-size: 13px; }
+  .tab { background: none; border: 1px solid var(--line); color: var(--soft); border-radius: 20px; padding: 3px 6px 3px 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .tab.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .tab .x { opacity: .6; padding: 0 4px; border-radius: 50%; }
+  .tab .x:hover { opacity: 1; background: rgba(0,0,0,.25); }
+  .tab .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--warn); }
+  .langs select { background: var(--card); color: var(--soft); border: 1px dashed var(--line); border-radius: 20px; padding: 3px 10px; }
+  #problems { color: var(--warn); font-size: 13px; margin-left: auto; }
+  #problems b { color: #fff; font-weight: 500; }
+
+  /* blocks | Emkay */
+  .work { flex: 1; display: flex; min-height: 0; }
+  #blockly { flex: 1; min-width: 0; position: relative; }
+  aside { width: 400px; flex: none; border-left: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; background: var(--card2); }
+  .stabs { display: flex; border-bottom: 1px solid var(--line); }
+  .stabs button { flex: 1; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--muted); padding: 10px; cursor: pointer; font-size: 14px; letter-spacing: .05em; }
+  .stabs button.on { color: #fff; border-bottom-color: var(--accent); }
+  .pane { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: auto; }
+  .pane[hidden] { display: none; }
+
+  #emkay-box { position: relative; height: 330px; flex: none; background: #000; }
+  #emkay-box iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .startcard { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 20px; text-align: center; }
+  .startcard p { color: var(--muted); font-size: 13px; margin: 0; max-width: 300px; }
+  .face { width: 120px; }
+  .face .eye { transform-box: fill-box; transform-origin: center; animation: blink 5s infinite; }
+  @keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+  @media (prefers-reduced-motion: reduce) { .face .eye { animation: none; } }
+  .trybar { display: flex; gap: 8px; padding: 10px 12px 0; align-items: center; }
+  #status { padding: 8px 12px 0; font-size: 13px; color: var(--soft); }
+  #status .ok { color: var(--good); } #status .bad { color: var(--bad); }
+  #status .say { color: #fff; font-style: italic; }
+  form.type { display: flex; gap: 6px; padding: 10px 12px; }
+  form.type input { flex: 1; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 20px; padding: 7px 14px; }
+  form.type input:focus { outline: none; border-color: var(--accent); }
+  #chat { padding: 0 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+  #chat div { padding: 6px 12px; border-radius: 14px; max-width: 88%; font-size: 14px; }
+  #chat .me { align-self: flex-end; background: #1b2430; color: var(--soft); }
+  #chat .emkay { align-self: flex-start; background: #0f3550; color: #fff; }
+  #chat .err { align-self: stretch; background: #3a1418; color: #ffb3b3; font: 12px ui-monospace, Menlo, monospace; white-space: pre-wrap; }
+
+  .code { padding: 12px; }
+  .code p { color: var(--soft); font-size: 13px; margin: 0 0 12px; }
+  .file { background: #0a0d11; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 8px; overflow: hidden; }
+  .file summary { padding: 6px 10px; font: 12px ui-monospace, Menlo, monospace; color: var(--soft); cursor: pointer; background: #121821; overflow-wrap: anywhere; }
+  .file pre { margin: 0; padding: 10px; font: 12px/1.5 ui-monospace, Menlo, monospace; color: #d4d4d4; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .file pre .k { color: #569cd6; } .file pre .s { color: #ce9178; } .file pre .c { color: #6a9955; } .file pre .f { color: #dcdcaa; }
+
+  footer { color: var(--muted); font-size: 12px; text-align: center; padding: 6px; border-top: 1px solid var(--line); }
+  footer a { color: var(--muted); }
+
+  /* Blockly in Emkay's colours */
+  .blocklyToolboxCategoryLabel { font-family: system-ui, sans-serif !important; }
+  .blocklyTreeRow:hover { background: #1b2430 !important; }
+  .blocklyWidgetDiv .blocklyHtmlInput { font-family: system-ui, sans-serif; }
+
+  @media (max-width: 900px) {
+    .work { flex-direction: column; }
+    #blockly { min-height: 60vh; }
+    aside { width: auto; border-left: 0; border-top: 1px solid var(--line); }
+    .field input { width: 160px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <a class="mark" href="https://emkay.ai/" title="emkay.ai"><b>EMKAY <span>BLOCKS</span></b></a>
+  <div class="field"><label for="title" data-t="name_label"></label><input id="title" data-t-ph="name_placeholder" maxlength="60"></div>
+  <div class="field"><label for="author" data-t="author_label"></label><input id="author" class="small" maxlength="39" autocomplete="username"></div>
+  <span class="grow"></span>
+  <div class="menu"><button class="btn" id="examples-btn" data-t="b_examples"></button><div class="list" id="examples" hidden></div></div>
+  <button class="btn" id="new" data-t="b_new"></button>
+  <button class="btn" id="open" data-t="b_open"></button>
+  <button class="btn" id="save" data-t="b_save"></button>
+  <button class="btn" id="download" data-t="b_download"></button>
+  <select class="btn" id="pagelang" aria-label="Language"></select>
+  <input type="file" id="file" accept=".json,application/json" hidden>
+</header>
+
+<div class="langs">
+  <span class="lbl" data-t="langs_label"></span>
+  <span id="langtabs"></span>
+  <select id="addlang" aria-label="+"></select>
+  <button class="btn" id="translate" data-t="translate" hidden></button>
+  <span id="problems"></span>
+</div>
+
+<div class="work">
+  <div id="blockly"></div>
+  <aside>
+    <div class="stabs"><button id="st-emkay" class="on" data-t="tab_emkay"></button><button id="st-code" data-t="tab_code"></button></div>
+    <div class="pane" id="pane-emkay">
+      <div id="emkay-box">
+        <div class="startcard" id="startcard">
+          <svg class="face" viewBox="0 0 512 300" aria-hidden="true"><g fill="none" stroke-width="30" stroke-linecap="round">
+            <g class="eye"><circle cx="166" cy="110" r="56" stroke="#555"/><path d="M110 110a56 56 0 0 1 112 0" stroke="#fff"/></g>
+            <g class="eye"><circle cx="346" cy="110" r="56" stroke="#555"/><path d="M290 110a56 56 0 0 1 112 0" stroke="#fff"/></g>
+            <path d="M186 252q70 50 140 0" stroke="#22a7f0"/></g></svg>
+          <button class="btn go" id="start" data-t="start_emkay"></button>
+          <p data-t="start_note"></p>
+        </div>
+      </div>
+      <div class="trybar"><button class="btn go" id="try" data-t="try"></button></div>
+      <div id="status"></div>
+      <form class="type" id="type"><input id="said" autocomplete="off" data-t-ph="type_placeholder"><button class="btn" data-t="send"></button></form>
+      <div id="chat" aria-live="polite"></div>
+    </div>
+    <div class="pane" id="pane-code" hidden>
+      <div class="code"><p data-t="code_lead"></p><div id="files"></div>
+        <p><a href="https://dev.emkay.ai/" data-t="open_in_dev"></a></p></div>
+    </div>
+  </aside>
+</div>
+<footer data-t="footer"></footer>
+
+<script src="vendor/blockly/blockly_compressed.js"></script>
+<script src="vendor/blockly/blocks_compressed.js"></script>
+<script src="vendor/blockly/python_compressed.js"></script>
+<script src="vendor/blockly/msg/en.js"></script>
+<script src="texts.js"></script>
+<script src="blocks.js"></script>
+<script src="generator.js"></script>
+<script src="zip.js"></script>
+<script src="emkay.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

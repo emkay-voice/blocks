@@ -1,0 +1,52 @@
+{
+  "emkayBlocks": 1,
+  "title": { "en": "Days until Christmas Eve", "da": "Dage til juleaften" },
+  "description": { "en": "Counts the days until Christmas Eve.", "da": "Tæller dagene til juleaften." },
+  "langs": ["da-DK", "en-US"],
+  "names": { "days": { "da": "dage" } },
+  "workspace": {
+    "blocks": { "languageVersion": 0, "blocks": [
+      {
+        "type": "emkay_when_said", "x": 30, "y": 30,
+        "inputs": {
+          "SENTENCES": { "block": {
+            "type": "emkay_sentence", "data": "{\"da-DK\":\"hvor mange dage er der til jul\",\"en-US\":\"how many days until christmas eve\"}",
+            "next": { "block": {
+              "type": "emkay_sentence", "data": "{\"da-DK\":\"hvornår er det jul\",\"en-US\":\"when is christmas eve\"}",
+              "next": { "block": {
+                "type": "emkay_sentence", "data": "{\"da-DK\":\"hvor længe er der til juleaften\",\"en-US\":\"how long until christmas eve\"}"
+              } }
+            } }
+          } },
+          "DO": { "block": {
+            "type": "variables_set", "fields": { "VAR": { "id": "v_days" } },
+            "inputs": { "VALUE": { "block": { "type": "emkay_days_until", "fields": { "DAY": 24, "MONTH": 12 } } } },
+            "next": { "block": {
+              "type": "controls_if", "extraState": { "hasElse": true },
+              "inputs": {
+                "IF0": { "block": {
+                  "type": "logic_compare", "fields": { "OP": "EQ" },
+                  "inputs": {
+                    "A": { "block": { "type": "variables_get", "fields": { "VAR": { "id": "v_days" } } } },
+                    "B": { "block": { "type": "math_number", "fields": { "NUM": 0 } } }
+                  }
+                } },
+                "DO0": { "block": {
+                  "type": "emkay_say", "data": "{\"da-DK\":\"Det er juleaften i dag! Glædelig jul!\",\"en-US\":\"It's Christmas Eve today! Merry Christmas!\"}"
+                } },
+                "ELSE": { "block": {
+                  "type": "emkay_say", "data": "{\"da-DK\":\"Der er {days} dage til juleaften\",\"en-US\":\"There are {days} days until Christmas Eve\"}",
+                  "next": { "block": {
+                    "type": "emkay_show_text",
+                    "inputs": { "VALUE": { "block": { "type": "variables_get", "fields": { "VAR": { "id": "v_days" } } } } }
+                  } }
+                } }
+              }
+            } }
+          } }
+        }
+      }
+    ] },
+    "variables": [{ "name": "days", "id": "v_days" }]
+  }
+}
