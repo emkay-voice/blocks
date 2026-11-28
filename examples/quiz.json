@@ -1,5 +1,6 @@
 {
  "emkayBlocks": 1,
+ "skillId": "ovos-skill-number-quiz-example.emkay-voice",
  "title": {
   "en": "A quiz",
   "da": "En quiz",

@@ -1,5 +1,6 @@
 {
  "emkayBlocks": 1,
+ "skillId": "ovos-skill-did-you-mean-example.emkay-voice",
  "title": {
   "en": "Did you mean …?",
   "da": "Mente du …?",

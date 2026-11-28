@@ -1,5 +1,6 @@
 {
  "emkayBlocks": 1,
+ "skillId": "ovos-skill-dice-example.emkay-voice",
  "title": {
   "en": "Roll a dice",
   "da": "Slå med en terning",

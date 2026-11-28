@@ -1,5 +1,6 @@
 {
  "emkayBlocks": 1,
+ "skillId": "ovos-skill-own-radio-example.emkay-voice",
  "title": {
   "en": "Your own radio",
   "da": "Din egen radio",

@@ -1,5 +1,6 @@
 {
  "emkayBlocks": 1,
+ "skillId": "ovos-skill-egg-timer-example.emkay-voice",
  "title": {
   "en": "Egg timer",
   "da": "Æggeuret",

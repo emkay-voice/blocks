@@ -1,5 +1,6 @@
 {
  "emkayBlocks": 1,
+ "skillId": "ovos-skill-house-example.emkay-voice",
  "title": {
   "en": "The house",
   "da": "Huset",

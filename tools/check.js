@@ -74,6 +74,25 @@ for (const lang of Object.keys(TEXTS)) {
     console.log(`${problems.length ? "✗" : "✓"} ${lang}: ${id} → ${s.skillId}, ${Object.keys(s.files).length} files` +
       (problems.length ? ` – ${problems.join(", ")}` : ""));
     if (problems.length) bad++;
+    // an example with a repository of its own (emkay-voice/<name>): the skill as it goes there, with
+    // its blocks.json, so it opens as blocks again (CI keeps the repositories in step)
+    if (short === "en" && ex.skillId) {
+      const repo = path.join(out + "-repos", ex.skillId.split(".")[0]);
+      fs.rmSync(repo, { recursive: true, force: true });
+      const blocksJson = { emkayBlocks: 1, title: project.title, author: "emkay-voice", description: project.description,
+                           langs: project.langs, myBlocks: project.myBlocks, skillId: ex.skillId,
+                           workspace: Blockly.serialization.workspaces.save(w) };
+      const readme = s.files["README.md"].replace(/<you>/g, "emkay-voice") +
+        `\nOne of Emkay Blocks' examples – [open it as blocks](https://blocks.emkay.ai/?example=${id}), or start your own from it in\n` +
+        "Emkay Code (*Emkay: New skill…*). This repository is made from the example by Emkay Blocks' CI\n" +
+        `([emkay-voice/blocks](https://github.com/emkay-voice/blocks/blob/main/examples/${id}.json)): change it there.\n`;
+      const files = { ...s.files, "README.md": readme, "blocks.json": JSON.stringify(blocksJson, null, 1) + "\n",
+                      LICENSE: fs.readFileSync(path.join(root, "LICENSE"), "utf8") };
+      for (const [p, text] of Object.entries(files)) {
+        fs.mkdirSync(path.dirname(path.join(repo, p)), { recursive: true });
+        fs.writeFileSync(path.join(repo, p), text);
+      }
+    }
     w.dispose();
   }
   // a plan – what "make it by talking" fills in (plan.js, #12) – makes blocks that make a skill

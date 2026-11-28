@@ -1,5 +1,6 @@
 {
  "emkayBlocks": 1,
+ "skillId": "ovos-skill-counter-example.emkay-voice",
  "title": {
   "en": "Counter",
   "da": "Tælleren",

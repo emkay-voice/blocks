@@ -39,6 +39,42 @@ jobs:
           awk 1 /tmp/check/*/requirements.txt 2>/dev/null | sort -u | grep . | xargs -r pip install
           python tools/load_check.py /tmp/check
 
+  # Each example with a repository of its own (its skillId, emkay-voice/<name>):
+  # that repository is the skill the example makes, kept in step here. Needs the
+  # secret EXAMPLES_TOKEN – a token that may push to those repositories.
+  examples:
+    needs: check
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: The examples' repositories
+        env:
+          TOKEN: ${{ secrets.EXAMPLES_TOKEN }}
+        run: |
+          [ -n "$TOKEN" ] || { echo "no EXAMPLES_TOKEN: the repositories are left as they are"; exit 0; }
+          npm i --no-save blockly@$(cat vendor/blockly/VERSION)
+          node tools/build.js
+          node tools/check.js /tmp/check > /dev/null
+          git config --global user.name "Emkay Blocks"
+          git config --global user.email "emkay-blocks@users.noreply.github.com"
+          for made in /tmp/check-repos/*/; do
+            name=$(basename "$made")
+            rm -rf "/tmp/repo-$name"
+            git clone -q "https://x-access-token:$TOKEN@github.com/emkay-voice/$name" "/tmp/repo-$name" || { echo "::warning::no repository emkay-voice/$name"; continue; }
+            find "/tmp/repo-$name" -mindepth 1 -maxdepth 1 ! -name .git ! -name .github -exec rm -rf {} +
+            cp -r "$made". "/tmp/repo-$name/"
+            cd "/tmp/repo-$name"
+            git add -A
+            if git diff --cached --quiet; then echo "$name: as it is"; else
+              git commit -qm "From Emkay Blocks' example (emkay-voice/blocks@${GITHUB_SHA::7})" && git push -q && echo "$name: updated"
+            fi
+            cd - > /dev/null
+          done
+
   publish:
     needs: check
     if: github.event_name != 'pull_request'

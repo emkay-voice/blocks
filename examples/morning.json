@@ -1,5 +1,6 @@
 {
  "emkayBlocks": 1,
+ "skillId": "ovos-skill-good-morning-example.emkay-voice",
  "title": {
   "en": "Good morning",
   "da": "Godmorgen",
