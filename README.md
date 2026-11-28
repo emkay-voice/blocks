@@ -28,7 +28,13 @@ and the issues here for the blocks to come.
   a Mark 1, LED eyes – and puts its own back after (Visage, `visage.face.set`).
   ♪ notes on an instrument, 🥁 drums and 🔔 sounds play on Emkay's synth
   ([ovos-phal-plugin-midi](https://github.com/emkay-voice/ovos-phal-plugin-midi),
-  `ovos.midi.events`), so a skill carries no sound files.
+  `ovos.midi.events`), so a skill carries no sound files. 🎤 *sing* asks the
+  karaoke skill for a song (`ovos.karaoke.sing`), 🎸 *the jam band plays* starts
+  a jam of ovos-skill-jamband, and *stop the music* stops it all.
+- **Your own pictures and sounds** – *Blocks → + Picture or sound…* puts a
+  picture or a recording (up to 1 MB) into the skill itself, as
+  `media/<name>.b64`, with a block for it: *show my picture* (a `data:` URI on
+  the screen) and *play my sound*.
 - **The house and the web** – *Home Assistant: turn on the light in the
   kitchen* says a sentence to Home Assistant's Assist through Emkay's own
   connection to it (or ovos-phal-plugin-ha-link on any OpenVoiceOS), the

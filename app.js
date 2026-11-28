@@ -71,9 +71,11 @@ function autosave() {
   try { localStorage.setItem(STORE, JSON.stringify(projectFile())); } catch {}
 }
 /** What Save writes and Open reads: blocks.json in a downloaded skill too. */
-function projectFile() {
+function projectFile(withMedia = true) {
+  const media = (project.media || []).map((m) => (withMedia ? m : { name: m.name }));
   return { emkayBlocks: 1, title: project.title, author: project.author, description: project.description,
            langs: project.langs, myBlocks: project.myBlocks,
+           ...(media.length ? { media } : {}),
            ...(project.about && Object.keys(project.about).length ? { about: project.about } : {}),
            ...(String(project.readme || "").trim() ? { readme: project.readme } : {}),
            ...(project.extraFiles && Object.keys(project.extraFiles).length ? { extraFiles: project.extraFiles } : {}),
@@ -171,6 +173,8 @@ function load(p) {
     title: p.title || "", author: p.author || project.author || "", description: p.description || "",
     langs: p.langs && p.langs.length ? p.langs : [skillTag(pageLang)],
     myBlocks: Array.isArray(p.myBlocks) ? p.myBlocks : [],
+    // your own pictures and sounds (#2, #3): {name, data: base64}; in the skill as media/<name>.b64
+    media: Array.isArray(p.media) ? p.media.filter((m) => m && m.name) : [],
     extraFiles: p.extraFiles && typeof p.extraFiles === "object" ? p.extraFiles : {},
     about: p.about && typeof p.about === "object" ? p.about : {},
     readme: typeof p.readme === "string" ? p.readme : "",
@@ -602,7 +606,8 @@ function showImported(r) {
 /** The whole repository: the skill's files and its blocks. */
 function repoFiles() {
   update(false);
-  return { ...current.files, "blocks.json": JSON.stringify(projectFile(), null, 1) + "\n" };
+  // the pictures and sounds are files of their own in the skill (media/): blocks.json names them
+  return { ...current.files, "blocks.json": JSON.stringify(projectFile(false), null, 1) + "\n" };
 }
 function downloadZip() {
   const zipped = Object.fromEntries(Object.entries(repoFiles()).map(([p, text]) => [`${current.name}/${p}`, text]));

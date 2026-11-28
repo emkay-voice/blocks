@@ -20,13 +20,55 @@ function myToolbox() {
   ];
   if (project.myBlocks.length) out.push({ kind: "label", text: t("ui.my.edit_hint") });
   for (const b of project.myBlocks) out.push({ kind: "block", type: `emkay_my_${b.id}` });
+  // your own pictures and sounds (#2, #3): a block for each
+  out.push({ kind: "button", text: t("ui.my.media"), callbackKey: "my-media" });
+  for (const m of project.media || []) {
+    out.push({ kind: "block", type: isSound(m.name) ? "emkay_own_sound" : "emkay_own_picture", fields: { NAME: m.name } });
+  }
   return out;
 }
+
+const isSound = (name) => /\.(mp3|wav|ogg)$/i.test(name);
+const MEDIA_MAX = 1024 * 1024;   // a picture or a sound goes into the skill itself: keep them small
+
+/** A picture or a sound into the skill: media/<name>.b64, and its block in the toolbox. */
+$("mediafile").onchange = async () => {
+  const f = $("mediafile").files[0];
+  $("mediafile").value = "";
+  if (!f) return;
+  if (f.size > MEDIA_MAX) return alert(t("ui.my.media_big"));
+  const name = f.name.toLowerCase().replace(/[^a-z0-9._-]+/g, "_").replace(/^[._]+/, "") || "media";
+  const bytes = new Uint8Array(await f.arrayBuffer());
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  project.media = [...(project.media || []).filter((m) => m.name !== name), { name, data: btoa(bin) }];
+  ws.updateToolbox(toolbox());
+  registerMyButtons();
+  update();
+};
+
+Blockly.ContextMenuRegistry.registry.register({
+  id: "emkay_remove_media",
+  scopeType: Blockly.ContextMenuRegistry.ScopeType.BLOCK,
+  displayText: () => t("ui.my.media_remove"),
+  preconditionFn: (scope) => (["emkay_own_picture", "emkay_own_sound"].includes(scope.block.type) &&
+    (project.media || []).some((m) => m.name === scope.block.getFieldValue("NAME")) ? "enabled" : "hidden"),
+  callback: (scope) => {
+    const name = scope.block.getFieldValue("NAME");
+    if (!confirm(t("ui.my.media_remove_sure").replace("{name}", name))) return;
+    project.media = (project.media || []).filter((m) => m.name !== name);
+    ws.updateToolbox(toolbox());
+    registerMyButtons();
+    update();
+  },
+  weight: 0,
+});
 
 /** The toolbox buttons' callbacks (again after the toolbox changes). */
 function registerMyButtons() {
   ws.registerButtonCallback("my-new", () => openBlockEditor(null));
   ws.registerButtonCallback("my-import", () => $("blockfile").click());
+  ws.registerButtonCallback("my-media", () => $("mediafile").click());
   // the blocks gallery on dev.emkay.ai: blocks others share; Use in Emkay Blocks comes back here (?block=)
   ws.registerButtonCallback("my-gallery", () => open("https://dev.emkay.ai/gallery/#blocks", "_blank", "noopener"));
 }

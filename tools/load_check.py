@@ -35,6 +35,8 @@ for d in sorted(Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/emkay-blocks-ch
     # the device's sensors (#5), answered here: a full battery, charging
     bus.on("ovos.phal.sensor.get", lambda m: bus.emit(m.response({"sensors": {
         s: {"state": {"battery_percent": 80}.get(s, True), "attributes": {}} for s in (m.data.get("sensor_ids") or [])}})))
+    # the jam band (#3), answered here: one jam
+    bus.on("ovos.jamband.jams.list", lambda m: bus.emit(m.response({"jams": [{"id": "skill:blues", "name": "Blues"}]})))
     vocab = []   # something to read (#11): what it told the reading pipeline when it loaded
     bus.on("ovos.common_reading.vocabulary", lambda m: vocab.append(m.data))
     skill = cls(skill_id=skill_id, bus=bus)

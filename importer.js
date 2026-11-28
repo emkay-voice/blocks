@@ -67,6 +67,7 @@ const Importer = (() => {
     if (/(^|\/)(tests?|docs?|\.github|node_modules|build|dist)\//i.test(p)) return false;
     if (/(^|\/)(blocks\.json|pyproject\.toml|setup\.py|requirements\.txt|settingsmeta\.json)$/.test(p)) return true;
     if (p.endsWith(".py")) return true;
+    if (/(^|\/)media\/[^/]+\.b64$/.test(p)) return true;   // your own pictures and sounds (#2, #3)
     const parts = p.split("/");
     const lang = parts.slice(0, -1).find((s) => LANG_DIR.test(s));
     if (!lang || !matchLang(lang)) return false;
@@ -178,6 +179,11 @@ const Importer = (() => {
           b.code = code; b.description = description; report.updated++;
         }
       }
+    }
+    // your own pictures and sounds: blocks.json names them, media/<name>.b64 holds them
+    for (const m of Array.isArray(p.media) ? p.media : []) {
+      const b64 = files[`${pkgDir}media/${m.name}.b64`];
+      if (!m.data && b64) m.data = b64.replace(/\s+/g, "");
     }
     load(p);
     update(false);

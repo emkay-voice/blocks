@@ -227,6 +227,18 @@
     ].join("\n").replace(/\n{4,}/g, "\n\n\n");
 
     const pkg = { "__init__.py": py };
+    // a picture or a sound block names one of yours, or the skill can't find it
+    const mediaNames = new Set((project.media || []).map((m) => m.name));
+    for (const b of workspace.getAllBlocks(false)) {
+      if (["emkay_own_picture", "emkay_own_sound"].includes(b.type) && b.isEnabled() && !mediaNames.has(b.getFieldValue("NAME"))) {
+        problems.push({ key: "ui.problem.media_missing" });
+        break;
+      }
+    }
+    // your own pictures and sounds (#2, #3): text, base64, so every way a skill travels keeps them
+    for (const m of project.media || []) {
+      if (m.data) pkg[`media/${m.name}.b64`] = String(m.data).replace(/(.{76})/g, "$1\n").replace(/\n?$/, "\n");
+    }
     // a part's own files (settingsmeta.json, controlpanel.json …)
     for (const p of parts) Object.assign(pkg, p.files || {});
     // files that came with a skill opened as blocks (#8): what its Python uses, as they were
