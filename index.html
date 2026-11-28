@@ -118,9 +118,20 @@
   dialog .buttons { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
   dialog .buttons .left { margin-right: auto; display: flex; gap: 8px; }
   dialog pre.code .k { color: #569cd6; } dialog pre.code .s { color: #ce9178; } dialog pre.code .c { color: #6a9955; } dialog pre.code .f { color: #dcdcaa; }
+  #myblock { width: min(1180px, 96vw); }
+  .mb-cols { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr); gap: 20px; min-height: 0; }
+  .mb-main, .mb-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .mb-side { border-left: 1px solid var(--line); padding-left: 20px; max-height: calc(92vh - 150px); overflow: auto; }
+  .mb-side .help { margin: 0; }
+  .mb-top { display: flex; gap: 20px; align-items: flex-end; flex-wrap: wrap; } .mb-namebox { flex: 1; min-width: 220px; }
+  .mb-inrow { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; } .mb-inrow #mb-inputs:empty { display: none; }
+  h3.mb-pkgh { font-size: 14px; font-weight: 500; margin: 4px 0 0; }
+  #mb-monaco, #myblock textarea.code { height: min(52vh, 460px) !important; }
+  @media (max-width: 820px) { .mb-cols { grid-template-columns: 1fr; } .mb-side { border-left: 0; padding-left: 0; max-height: none; }
+    #mb-monaco, #myblock textarea.code { height: 260px !important; } }
   #mb-monaco { height: 220px; border: 1px solid var(--line); border-top: 0; border-radius: 0 0 10px 10px; overflow: hidden; }
   #mb-check { margin-top: 6px; } #mb-check.ok { color: var(--good); } #mb-check.err { color: var(--bad); }
-  #mb-pkglist { margin-top: 8px; background: var(--card2); border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px 10px; max-height: 300px; overflow: auto; }
+  #mb-pkglist { background: var(--card2); border: 1px solid var(--line); border-radius: 10px; padding: 0 12px 8px; }
   #mb-pkglist h3 { font-size: 13px; font-weight: 500; color: var(--soft); margin: 12px 0 4px; }
   #mb-pkglist .pkg { display: flex; gap: 10px; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); }
   #mb-pkglist .pkg div { flex: 1; } #mb-pkglist .pkg code { font: 13px ui-monospace, Menlo, monospace; color: #dcdcaa; }
@@ -197,21 +208,30 @@
 <dialog id="myblock">
   <form method="dialog" id="myblock-form">
     <h2 id="mb-title"></h2>
-    <div><label class="l" for="mb-name" data-t="ui.my.name"></label><input type="text" id="mb-name" data-t-ph="ui.my.name_ph" maxlength="40"></div>
-    <div><span class="l" data-t="ui.my.kind"></span>
-      <div class="kinds">
-        <label><input type="radio" name="mb-kind" value="do" checked> <span data-t="ui.my.kind_do"></span></label>
-        <label><input type="radio" name="mb-kind" value="value"> <span data-t="ui.my.kind_value"></span></label>
-      </div></div>
-    <div><span class="l" data-t="ui.my.inputs"></span><div id="mb-inputs"></div>
-      <button type="button" class="btn" id="mb-add" data-t="ui.my.add_input"></button></div>
-    <div><label class="l" for="mb-code" data-t="ui.my.code"></label>
-      <code class="sig" id="mb-sig"></code><textarea class="code" id="mb-code" spellcheck="false"></textarea>
-      <div id="mb-monaco" hidden></div>
-      <p class="help" id="mb-check"></p></div>
-    <p class="help" data-t="ui.my.help"></p>
-    <div><button type="button" class="btn" id="mb-pkgs" data-t="ui.my.pkgs_btn"></button><div id="mb-pkglist" hidden></div></div>
-    <div><label class="l" for="mb-packages" data-t="ui.my.packages"></label><input type="text" id="mb-packages" placeholder="requests"></div>
+    <div class="mb-cols">
+      <div class="mb-main">
+        <div class="mb-top">
+          <div class="mb-namebox"><label class="l" for="mb-name" data-t="ui.my.name"></label><input type="text" id="mb-name" data-t-ph="ui.my.name_ph" maxlength="40"></div>
+          <div><span class="l" data-t="ui.my.kind"></span>
+            <div class="kinds">
+              <label><input type="radio" name="mb-kind" value="do" checked> <span data-t="ui.my.kind_do"></span></label>
+              <label><input type="radio" name="mb-kind" value="value"> <span data-t="ui.my.kind_value"></span></label>
+            </div></div>
+        </div>
+        <div><span class="l" data-t="ui.my.inputs"></span><div class="mb-inrow"><div id="mb-inputs"></div>
+          <button type="button" class="btn" id="mb-add" data-t="ui.my.add_input"></button></div></div>
+        <div class="mb-codebox"><label class="l" for="mb-code" data-t="ui.my.code"></label>
+          <code class="sig" id="mb-sig"></code><textarea class="code" id="mb-code" spellcheck="false"></textarea>
+          <div id="mb-monaco" hidden></div>
+          <p class="help" id="mb-check"></p></div>
+      </div>
+      <aside class="mb-side">
+        <p class="help" data-t="ui.my.help"></p>
+        <h3 class="mb-pkgh" data-t="ui.my.pkgs_btn"></h3>
+        <div id="mb-pkglist"></div>
+        <div><label class="l" for="mb-packages" data-t="ui.my.packages"></label><input type="text" id="mb-packages" placeholder="requests"></div>
+      </aside>
+    </div>
     <p class="err" id="mb-err"></p>
     <div class="buttons">
       <span class="left"><button type="button" class="btn" id="mb-delete" data-t="ui.my.delete"></button>

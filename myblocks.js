@@ -113,7 +113,6 @@ $("mb-cancel").onclick = () => $("myblock").close();
 $("myblock").addEventListener("cancel", (e) => {
   if (document.activeElement?.closest("#mb-monaco, #mb-overflow")) e.preventDefault();
 });
-$("mb-pkgs").onclick = () => PyEditor.guide();
 $("useblock").querySelector("#ub-cancel").onclick = () => $("useblock").close();
 
 // (the plain text box, until VS Code's editor is here) Tab in the Python writes four spaces (Python's indentation), Shift+Tab takes them away

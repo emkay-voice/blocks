@@ -51,8 +51,8 @@ const PyEditor = (() => {
   async function open(code, p) {
     params = p;
     setCode(code);
-    $("mb-pkglist").hidden = true;
     $("mb-check").textContent = "";
+    guide();
     const [ok] = await Promise.all([loadMonaco(), packages()]);
     if (ok && !editor) create();
     if (editor) {
@@ -188,10 +188,10 @@ json.dumps(_r)`));
   // ------------------------------------------------------ the package guide
   async function guide() {
     const box = $("mb-pkglist");
-    if (!box.hidden) { box.hidden = true; return; }
+    if (box.childElementCount && box.dataset.lead === t("ui.my.pkgs_lead")) return;   // there, in this language
     await packages();
     box.innerHTML = `<p class="help"></p>`;
-    box.firstChild.textContent = t("ui.my.pkgs_lead");
+    box.firstChild.textContent = box.dataset.lead = t("ui.my.pkgs_lead");
     for (const group of ["python", "ovos", "install"]) {
       const h = document.createElement("h3");
       h.textContent = t(`ui.my.group_${group}`);
@@ -207,7 +207,6 @@ json.dumps(_r)`));
         box.append(row);
       }
     }
-    box.hidden = false;
   }
 
   /** Put a package into the block: its imports on top, its example below. */
@@ -222,7 +221,6 @@ json.dumps(_r)`));
       const have = $("mb-packages").value.split(/[,\s]+/).filter(Boolean);
       if (!have.includes(p.pip)) $("mb-packages").value = [...have, p.pip].join(", ");
     }
-    $("mb-pkglist").hidden = true;
     editor?.focus();
     check();
   }
