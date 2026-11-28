@@ -49,7 +49,7 @@ function langWord(tag) {
 
 // ------------------------------------------------------------- the project
 /** {title, author, description, langs: ["da-DK", …], lang: the one being edited} */
-let project = { title: "", author: "", description: "", langs: ["en-US"], lang: "en-US" };
+let project = { title: "", author: "", description: "", langs: ["en-US"], lang: "en-US", myBlocks: [] };
 let MANIFEST = null;
 let ws = null;
 
@@ -69,7 +69,7 @@ function autosave() {
 /** What Save writes and Open reads: blocks.json in a downloaded skill too. */
 function projectFile() {
   return { emkayBlocks: 1, title: project.title, author: project.author, description: project.description,
-           langs: project.langs, workspace: Blockly.serialization.workspaces.save(ws) };
+           langs: project.langs, myBlocks: project.myBlocks, workspace: Blockly.serialization.workspaces.save(ws) };
 }
 
 // ------------------------------------------------------------- Blockly
@@ -95,7 +95,8 @@ function toolbox() {
     const cat = { kind: "category", name: t(`ui.category.${c.id}`) };
     if (c.colour) cat.colour = c.colour;
     if (c.style) cat.categorystyle = c.style;
-    if (c.custom) cat.custom = c.custom;
+    if (c.mine) cat.contents = myToolbox();
+    else if (c.custom) cat.custom = c.custom;
     else if (c.blockly) cat.contents = c.blockly;
     else cat.contents = c.blocks.map((id) => ({ kind: "block", type: `emkay_${id}`, ...(EB.blocks.get(`emkay_${id}`)?.toolbox || {}) }));
     return cat;
@@ -160,7 +161,12 @@ function load(p) {
   project = {
     title: p.title || "", author: p.author || project.author || "", description: p.description || "",
     langs: p.langs && p.langs.length ? p.langs : [skillTag(pageLang)],
+    myBlocks: Array.isArray(p.myBlocks) ? p.myBlocks : [],
   };
+  // your own blocks first: the workspace may hold them
+  EB.defineMyBlocks(Blockly, python, project.myBlocks);
+  ws.updateToolbox(toolbox());
+  registerMyButtons();
   // edit in the page's language when the skill has it, else in English
   project.lang = project.langs.find((l) => sameLang(l, skillTag(pageLang))) ||
     project.langs.find((l) => sameLang(l, "en-US")) || project.langs[0];
@@ -261,6 +267,7 @@ function renderCode() {
   const box = $("files");
   const open = new Set([...box.querySelectorAll("details[open]")].map((d) => d.dataset.path));
   if (!box.children.length) open.add(`${current.module}/__init__.py`);
+  open.add(`${current.module}/my_blocks.py`);   // your own Python, always in view
   box.innerHTML = "";
   for (const [path, text] of Object.entries(current.files)) {
     const d = document.createElement("details");
@@ -337,7 +344,7 @@ async function tryIt(quiet = false) {
   update();
   if (!quiet) status(t("ui.trying"));
   try {
-    const r = await EmkayBridge.load(current.skillId, current.package);
+    const r = await EmkayBridge.load(current.skillId, current.package, current.requirements);
     if (r.ok) {
       live = true;
       // Emkay speaking another language than the tab: checkLang says so (and offers to switch)

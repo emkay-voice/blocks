@@ -90,8 +90,8 @@ const EmkayBridge = (() => {
     get lang() { return lang; },
     on: (kind, f) => listeners[kind].push(f),
     /** (Re)load the skill: {path in package: text}. */
-    load: (skillId, pkg) => op("load", {
-      skillId, kind: "skill", requirements: [],
+    load: (skillId, pkg, requirements = []) => op("load", {
+      skillId, kind: "skill", requirements,
       files: Object.fromEntries(Object.entries(pkg).map(([p, t]) => [p, b64(t)])),
     }),
     say: (text) => op("say", { text }),

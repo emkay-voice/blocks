@@ -1,0 +1,1 @@
+Je blok is een kleine Python-functie. De invoer zijn de parameters, en <code>skill</code> is je skill: <code>skill.speak("Hoi!")</code>, <code>skill.settings["x"]</code>, <code>skill.gui.show_text(…)</code>. Een blok dat een waarde geeft eindigt met <code>return …</code>. Groeit je Python, dan is het tijd voor <a href="https://dev.emkay.ai">Emkay Dev</a>.

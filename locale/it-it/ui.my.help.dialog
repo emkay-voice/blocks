@@ -1,0 +1,1 @@
+Il tuo blocco è una piccola funzione Python. I suoi ingressi sono i parametri, e <code>skill</code> è la tua skill: <code>skill.speak("Ciao!")</code>, <code>skill.settings["x"]</code>, <code>skill.gui.show_text(…)</code>. Un blocco che dà un valore finisce con <code>return …</code>. Quando il tuo Python cresce, è ora di <a href="https://dev.emkay.ai">Emkay Dev</a>.

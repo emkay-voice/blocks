@@ -29,8 +29,16 @@ and the issues here for the blocks to come.
   together. Want more? Take the skill to [Emkay Dev](https://dev.emkay.ai);
   once you change the Python you've graduated, and that's fine.
 
+- **Your own blocks** – when something is advanced, make a block of your
+  own: a name, a few inputs and a small Python function (*My blocks → + New
+  block*). In the skill it is a plain function in `my_blocks.py`. Share it as
+  a `.emkay-block.json` file; a block from someone else shows all of its
+  Python before you use it. When your Python grows, it's time for Emkay Dev.
+
 Emkay Blocks is its own part of the Emkay ecosystem, next to Emkay Dev, and
-shares its machinery.
+shares its machinery. Blocks stays small on purpose: simple blocks, your own
+block for the advanced bit, and Emkay Dev after that – blocks → a little
+Python → real OpenVoiceOS development.
 
 ## How it's made
 
@@ -42,6 +50,7 @@ shares its machinery.
 | Every text, by language | `locale/<lang>/<key>.dialog` → `texts.json` (`tools/build.js`) |
 | Blocks → skill | `generator.js` |
 | The page | `index.html`, `app.js` |
+| Your own blocks (editor, share, import) | `myblocks.js`; their Python: `defineMyBlocks` in `blocks/core.js` |
 | Emkay next to the blocks | `emkay.js` (Emkay's side: `web/dev.js` in [emkay-voice/emkay](https://github.com/emkay-voice/emkay)) |
 | Download skill | `zip.js` |
 | Examples | `examples/` |

@@ -91,6 +91,33 @@
   .file pre { margin: 0; padding: 10px; font: 12px/1.5 ui-monospace, Menlo, monospace; color: #d4d4d4; white-space: pre-wrap; overflow-wrap: anywhere; }
   .file pre .k { color: #569cd6; } .file pre .s { color: #ce9178; } .file pre .c { color: #6a9955; } .file pre .f { color: #dcdcaa; }
 
+  /* your own block (emkay-voice/blocks#6) */
+  dialog { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 16px; padding: 0;
+           width: min(640px, 94vw); max-height: 92vh; box-shadow: 0 30px 80px rgba(0,0,0,.6); }
+  dialog::backdrop { background: rgba(0,0,0,.6); }
+  dialog form { display: flex; flex-direction: column; gap: 12px; padding: 18px 20px; }
+  dialog h2 { margin: 0; font-weight: 400; font-size: 20px; }
+  dialog label.l { font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px; }
+  dialog input[type=text], dialog select, dialog textarea { width: 100%; background: var(--card2); color: var(--ink);
+           border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; font: inherit; }
+  dialog input:focus, dialog textarea:focus, dialog select:focus { outline: none; border-color: var(--accent); }
+  dialog .row { display: flex; gap: 8px; align-items: center; }
+  dialog .row input[type=text] { flex: 1; }
+  dialog .row select { width: auto; }
+  dialog .kinds { display: flex; gap: 16px; font-size: 14px; color: var(--soft); }
+  dialog code.sig, dialog pre.code { display: block; font: 13px/1.5 ui-monospace, Menlo, monospace; color: #dcdcaa; background: #0a0d11;
+           border: 1px solid var(--line); border-radius: 10px 10px 0 0; padding: 6px 10px; white-space: pre-wrap; }
+  dialog pre.code { border-radius: 10px; color: #d4d4d4; max-height: 40vh; overflow: auto; margin: 0; }
+  dialog textarea.code { font: 13px/1.5 ui-monospace, Menlo, monospace; min-height: 120px; border-radius: 0 0 10px 10px;
+           border-top: 0; tab-size: 4; resize: vertical; }
+  dialog .help { font-size: 13px; color: var(--soft); margin: 0; }
+  dialog .help code { font: 12px ui-monospace, Menlo, monospace; background: #0a0d11; padding: 1px 5px; border-radius: 5px; }
+  dialog .warn { font-size: 13px; color: var(--warn); margin: 0; }
+  dialog .err { font-size: 13px; color: var(--bad); margin: 0; min-height: 1em; }
+  dialog .buttons { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+  dialog .buttons .left { margin-right: auto; display: flex; gap: 8px; }
+  dialog .x { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 18px; padding: 0 6px; }
+
   footer { color: var(--muted); font-size: 12px; text-align: center; padding: 6px; border-top: 1px solid var(--line); }
   footer a { color: var(--muted); }
 
@@ -156,6 +183,47 @@
     </div>
   </aside>
 </div>
+
+<!-- your own block: a small Python function (emkay-voice/blocks#6) -->
+<dialog id="myblock">
+  <form method="dialog" id="myblock-form">
+    <h2 id="mb-title"></h2>
+    <div><label class="l" for="mb-name" data-t="ui.my.name"></label><input type="text" id="mb-name" data-t-ph="ui.my.name_ph" maxlength="40"></div>
+    <div><span class="l" data-t="ui.my.kind"></span>
+      <div class="kinds">
+        <label><input type="radio" name="mb-kind" value="do" checked> <span data-t="ui.my.kind_do"></span></label>
+        <label><input type="radio" name="mb-kind" value="value"> <span data-t="ui.my.kind_value"></span></label>
+      </div></div>
+    <div><span class="l" data-t="ui.my.inputs"></span><div id="mb-inputs"></div>
+      <button type="button" class="btn" id="mb-add" data-t="ui.my.add_input"></button></div>
+    <div><label class="l" for="mb-code" data-t="ui.my.code"></label>
+      <code class="sig" id="mb-sig"></code><textarea class="code" id="mb-code" spellcheck="false"></textarea></div>
+    <p class="help" data-t="ui.my.help"></p>
+    <div><label class="l" for="mb-packages" data-t="ui.my.packages"></label><input type="text" id="mb-packages" placeholder="requests"></div>
+    <p class="err" id="mb-err"></p>
+    <div class="buttons">
+      <span class="left"><button type="button" class="btn" id="mb-delete" data-t="ui.my.delete"></button>
+        <button type="button" class="btn" id="mb-export" data-t="ui.my.export"></button></span>
+      <button type="button" class="btn" id="mb-cancel" data-t="ui.my.cancel"></button>
+      <button type="submit" class="btn go" id="mb-save" data-t="ui.my.save"></button>
+    </div>
+  </form>
+</dialog>
+
+<!-- someone else's block: its Python is shown before it is used -->
+<dialog id="useblock">
+  <form method="dialog">
+    <h2 data-t="ui.my.import_title"></h2>
+    <p class="help" id="ub-what"></p>
+    <pre class="code" id="ub-code"></pre>
+    <p class="warn" data-t="ui.my.import_note"></p>
+    <div class="buttons">
+      <button type="button" class="btn" id="ub-cancel" data-t="ui.my.cancel"></button>
+      <button type="button" class="btn go" id="ub-use" data-t="ui.my.import_use"></button>
+    </div>
+  </form>
+</dialog>
+<input type="file" id="blockfile" accept=".json,application/json" hidden>
 <footer data-t="ui.footer"></footer>
 
 <script src="vendor/blockly/blockly_compressed.js"></script>
@@ -167,5 +235,6 @@
 <script src="zip.js"></script>
 <script src="emkay.js"></script>
 <script src="app.js"></script>
+<script src="myblocks.js"></script>
 </body>
 </html>

@@ -1,0 +1,45 @@
+{
+  "emkayBlocks": 1,
+  "title": { "en": "Roll a dice", "da": "Slå med en terning" },
+  "description": { "en": "Rolls a dice – with a block of its own, made in Python.", "da": "Slår med en terning – med sin egen blok, lavet i Python." },
+  "langs": ["da-DK", "en-US"],
+  "names": { "number": { "da": "tal" } },
+  "myBlocks": [
+    {
+      "id": "dice",
+      "name": { "en": "roll a dice with", "da": "slå med en terning med" },
+      "kind": "value",
+      "inputs": [{ "name": { "en": "sides", "da": "sider" }, "type": "number" }],
+      "code": { "en": "import random\nreturn random.randint(1, int(sides))", "da": "import random\nreturn random.randint(1, int(sider))" },
+      "packages": []
+    }
+  ],
+  "workspace": {
+    "blocks": { "languageVersion": 0, "blocks": [
+      {
+        "type": "emkay_when_said", "x": 30, "y": 30,
+        "inputs": {
+          "SENTENCES": { "block": {
+            "type": "emkay_sentence", "data": "{\"da-DK\":\"slå med en terning\",\"en-US\":\"roll a dice\"}",
+            "next": { "block": { "type": "emkay_sentence", "data": "{\"da-DK\":\"kast terningen\",\"en-US\":\"throw the dice\"}" } }
+          } },
+          "DO": { "block": {
+            "type": "variables_set", "fields": { "VAR": { "id": "v_number" } },
+            "inputs": { "VALUE": { "block": {
+              "type": "emkay_my_dice",
+              "inputs": { "IN_0": { "block": { "type": "math_number", "fields": { "NUM": 6 } } } }
+            } } },
+            "next": { "block": {
+              "type": "emkay_say", "data": "{\"da-DK\":\"Du slog {number}!\",\"en-US\":\"You rolled {number}!\"}",
+              "next": { "block": {
+                "type": "emkay_show_text",
+                "inputs": { "VALUE": { "block": { "type": "variables_get", "fields": { "VAR": { "id": "v_number" } } } } }
+              } }
+            } }
+          } }
+        }
+      }
+    ] },
+    "variables": [{ "name": "number", "id": "v_number" }]
+  }
+}

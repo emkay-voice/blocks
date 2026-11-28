@@ -1,0 +1,1 @@
+Din blok er en lille Python-funktion. Indgangene er dens parametre, og <code>skill</code> er din skill: <code>skill.speak("Hej!")</code>, <code>skill.settings["x"]</code>, <code>skill.gui.show_text(…)</code>. En blok, der giver en værdi, slutter med <code>return …</code>. Når din Python vokser, er det tid til <a href="https://dev.emkay.ai">Emkay Dev</a>.

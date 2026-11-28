@@ -1,0 +1,1 @@
+Seu bloco é uma pequena função Python. As entradas são os parâmetros dela, e <code>skill</code> é a sua skill: <code>skill.speak("Oi!")</code>, <code>skill.settings["x"]</code>, <code>skill.gui.show_text(…)</code>. Um bloco que dá um valor termina com <code>return …</code>. Quando seu Python crescer, é hora do <a href="https://dev.emkay.ai">Emkay Dev</a>.

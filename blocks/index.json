@@ -1,10 +1,11 @@
 {
-  "_": "The toolbox, in order. An Emkay category lists its blocks (blocks/<category>/<block>.js, type emkay_<block>) and its colour; a Blockly category lists Blockly's own blocks as toolbox JSON. A category's name is the text ui.category.<id>.",
+  "_": "The toolbox, in order. An Emkay category lists its blocks (blocks/<category>/<block>.js, type emkay_<block>) and its colour; a Blockly category lists Blockly's own blocks as toolbox JSON; mine: true is My blocks, the blocks you make yourself. A category's name is the text ui.category.<id>.",
   "categories": [
     { "id": "listen", "colour": "#e8a33d", "blocks": ["when_said", "sentence", "heard"] },
     { "id": "speak", "colour": "#22a7f0", "blocks": ["say", "say_one_of", "ask", "yes", "show_text", "show_picture"] },
     { "id": "time", "colour": "#3fb47a", "blocks": ["wait", "days_until", "now"] },
     { "id": "memory", "colour": "#8f6fd8", "blocks": ["remember", "recall"] },
+    { "id": "my", "colour": "#d4537e", "mine": true },
     { "sep": true },
     { "id": "logic", "style": "logic_category", "blockly": [
       { "kind": "block", "type": "controls_if" },

@@ -54,6 +54,7 @@ for (const lang of Object.keys(TEXTS)) {
   for (const { id } of examples) {
     const ex = JSON.parse(fs.readFileSync(path.join(root, `examples/${id}.json`), "utf8"));
     const project = G.example(ex, short);
+    EB.defineMyBlocks(Blockly, python, project.myBlocks);
     const w = new Blockly.Workspace();
     Blockly.serialization.workspaces.load(project.workspace, w);
     const s = G.skill(python, w, { ...project, author: "emkay-voice", lang: project.langs[0] });
@@ -64,6 +65,7 @@ for (const lang of Object.keys(TEXTS)) {
       fs.writeFileSync(path.join(dir, p), text);
     }
     fs.writeFileSync(path.join(dir, "skill_id"), s.skillId);
+    fs.writeFileSync(path.join(dir, "requirements.txt"), s.requirements.join("\n"));
     const problems = s.problems.map((p) => p.key + (p.lang ? ` ${p.lang}` : ""));
     console.log(`${problems.length ? "✗" : "✓"} ${lang}: ${id} → ${s.skillId}, ${Object.keys(s.files).length} files` +
       (problems.length ? ` – ${problems.join(", ")}` : ""));

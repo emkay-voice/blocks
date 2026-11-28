@@ -4,10 +4,12 @@
 //     name, module, className, skillId,
 //     files:    {"path/in/repository": text}   the whole repository (download)
 //     package:  {"path/in/package": text}      the skill package (Emkay's "load")
+//     requirements: ["pkg"]                    what your own blocks need
 //     problems: [{key, lang?}]                  what is missing (a text key), for the page to say
 //   }
 //
-// project: {title, author, langs: ["da-DK", "en-US"], lang: the one being edited}
+// project: {title, author, langs: ["da-DK", "en-US"], lang: the one being edited,
+//           myBlocks: the blocks you made (blocks/core.js, defineMyBlocks)}
 //
 // A "when someone says" block becomes an @intent_handler and its sentences a
 // .intent file per language; every "say"/"ask" becomes a .dialog file per
@@ -118,6 +120,19 @@
     ].join("\n").replace(/\n{4,}/g, "\n\n\n");
 
     const pkg = { "__init__.py": py };
+    // your own blocks (emkay-voice/blocks#6): plain functions in my_blocks.py
+    const mine = project.myBlocks || [];
+    if (mine.length) {
+      pkg["my_blocks.py"] = [
+        `"""${(project.title || n.name).replace(/"/g, "'")} – your own blocks, made in Emkay Blocks.`,
+        "",
+        "Each block is a function: `skill` is the skill (skill.speak(...), skill.settings,",
+        'skill.gui), the rest are the block\'s inputs. A block that gives a value returns it."""',
+        "",
+        ...mine.map((b) => "\n" + EB.myBlockPython(b)),
+      ].join("\n");
+    }
+    const requirements = [...new Set(mine.flatMap((b) => b.packages || []).map((x) => String(x).trim()).filter(Boolean))];
     for (const lang of langs) {
       for (const i of intents) if (i.lines[lang].length) pkg[`locale/${lang}/${i.name}.intent`] = i.lines[lang].join("\n") + "\n";
       for (const [name, d] of Object.entries(dialogs)) if (d[lang].length) pkg[`locale/${lang}/${name}.dialog`] = d[lang].join("\n") + "\n";
@@ -129,7 +144,7 @@
 
     const files = {};
     for (const [p, text] of Object.entries(pkg)) files[`${n.module}/${p}`] = text;
-    files["pyproject.toml"] = pyproject(n, project);
+    files["pyproject.toml"] = pyproject(n, project, requirements);
     files["README.md"] = readme(n, project, intents, langs);
     files[".gitignore"] = "__pycache__/\n*.egg-info/\nbuild/\ndist/\n";
     for (const lang of langs) {
@@ -138,10 +153,10 @@
         JSON.stringify({ skill_id: n.skillId, utterance: u, lang, intent_label: `${i.name}.intent` })));
       if (rows.length) files[`test/end2end/golden_utterances_${lang}.jsonl`] = rows.join("\n") + "\n";
     }
-    return { ...n, files, package: pkg, problems, intents: intents.map((i) => ({ name: i.name, lines: i.lines })) };
+    return { ...n, files, package: pkg, requirements, problems, intents: intents.map((i) => ({ name: i.name, lines: i.lines })) };
   }
 
-  function pyproject(n, project) {
+  function pyproject(n, project, requirements = []) {
     const desc = JSON.stringify(project.description || `${project.title || n.name}, made with Emkay Blocks`);
     return `[build-system]
 requires = ["setuptools>=64"]
@@ -157,7 +172,7 @@ authors = [{name = ${JSON.stringify(project.author || "")}}]
 requires-python = ">=3.10"
 keywords = ["ovos", "openvoiceos", "skill", "emkay", "emkay-blocks"]
 dependencies = [
-    "ovos-workshop>=0.0.15,<10.0.0",
+    "ovos-workshop>=0.0.15,<10.0.0",${requirements.map((r) => `\n    ${JSON.stringify(r)},`).join("")}
 ]
 
 # how OpenVoiceOS finds the skill: "<skill id>" = "<package>:<class>"
@@ -216,7 +231,12 @@ Install: \`pip install git+https://github.com/<you>/${n.name}\`
         walk(workspace.blocks);
       }
     }
-    return { title: pick(ex.title), description: pick(ex.description), langs: ex.langs, workspace };
+    // the example's own blocks, in the page's language
+    const myBlocks = (ex.myBlocks || []).map((b) => ({
+      ...b, name: pick(b.name), code: pick(b.code),
+      inputs: (b.inputs || []).map((i) => ({ ...i, name: pick(i.name) })),
+    }));
+    return { title: pick(ex.title), description: pick(ex.description), langs: ex.langs, workspace, myBlocks };
   }
 
   return { skill, names, slug, example };

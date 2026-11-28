@@ -129,5 +129,61 @@
     Blockly.common.defineBlocksWithJsonArray(defs);
   }
 
-  return { block, blocks, state, define, texts, setText, chain, placeholders, textBlocks, isText };
+  // ------------------------------------------------------------ your own blocks
+  // A block you make yourself (emkay-voice/blocks#6) is a small Python
+  // function: {id, name, kind: "do" | "value", inputs: [{name, type: "text" | "number"}],
+  // code: the function's body, packages: ["pkg>=1"]}. It becomes the block
+  // emkay_my_<id>; in the skill, a function in my_blocks.py that gets the
+  // skill and the inputs.
+
+  const MY_COLOUR = "#d4537e";
+
+  /** "Roll a dice!" -> "roll_a_dice": the function's name in my_blocks.py */
+  function pyName(s) {
+    const n = String(s || "").toLowerCase()
+      .replace(/æ/g, "ae").replace(/ø/g, "oe").replace(/å/g, "aa").replace(/ß/g, "ss")
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+    return !n ? "my_block" : /^[0-9]/.test(n) ? `block_${n}` : n;
+  }
+
+  /** The Python of a block you made: "def roll_dice(skill, sides):" and its body. */
+  function myBlockPython(b) {
+    const params = ["skill", ...b.inputs.map((i) => pyName(i.name))].join(", ");
+    const body = String(b.code || "").replace(/\t/g, "    ").split("\n");
+    const lines = body.some((l) => l.trim()) ? body : ["pass"];
+    return `def ${pyName(b.name)}(${params}):\n${lines.map((l) => (l ? `    ${l}` : "")).join("\n")}\n`;
+  }
+
+  /**
+   * Define the blocks you made (again, when they change). Blocks of the
+   * workspace that are gone stay as they are until removed.
+   * @param {object[]} mine  the project's own blocks
+   */
+  function defineMyBlocks(Blockly, python, mine) {
+    const gen = python.pythonGenerator;
+    for (const k of Object.keys(Blockly.Blocks)) if (k.startsWith("emkay_my_")) delete Blockly.Blocks[k];
+    const defs = [];
+    for (const b of mine || []) {
+      const type = `emkay_my_${b.id}`;
+      // inputs are IN_0, IN_1, …: renaming one doesn't unplug what's in it
+      const args = b.inputs.map((i, n) => ({ type: "input_value", name: `IN_${n}`, check: i.type === "number" ? "Number" : null }));
+      let msg = String(b.name || "").replace(/%/g, "%%");
+      b.inputs.forEach((i, n) => { msg += ` ${String(i.name).replace(/%/g, "%%")} %${n + 1}`; });
+      const def = { type, message0: msg, args0: args, inputsInline: true, colour: MY_COLOUR, tooltip: myBlockPython(b) };
+      if (b.kind === "value") def.output = null;
+      else { def.previousStatement = null; def.nextStatement = null; }
+      defs.push(def);
+      gen.forBlock[type] = (block) => {
+        gen.definitions_.emkay_my_blocks = "from . import my_blocks";
+        const call = `my_blocks.${pyName(b.name)}(${["self", ...b.inputs.map((i, n) =>
+          gen.valueToCode(block, `IN_${n}`, python.Order.NONE) || (i.type === "number" ? "0" : '""'))].join(", ")})`;
+        return b.kind === "value" ? [call, python.Order.FUNCTION_CALL] : `${call}\n`;
+      };
+    }
+    if (defs.length) Blockly.common.defineBlocksWithJsonArray(defs);
+  }
+
+  return { block, blocks, state, define, texts, setText, chain, placeholders, textBlocks, isText,
+           defineMyBlocks, myBlockPython, pyName, MY_COLOUR };
 });
