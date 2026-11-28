@@ -1,3 +1,6 @@
+/** The published version (index.html's emkay-v): asked for with every file, so the browser never mixes versions. */
+const V = document.querySelector('meta[name="emkay-v"]')?.content || "dev";
+const vurl = (u) => V === "dev" ? u : u + (u.includes("?") ? "&" : "?") + "v=" + V;
 // Emkay Blocks – the page: Blockly with the Emkay blocks, the skill's
 // languages, Emkay next to the blocks, and the code the blocks make.
 "use strict";
@@ -443,7 +446,7 @@ $("author").oninput = soon;
 
 // examples
 let examples = [];
-fetch("examples/index.json").then((r) => r.json()).then((x) => { examples = x; renderExamples(); }).catch(() => {});
+fetch(vurl("examples/index.json")).then((r) => r.json()).then((x) => { examples = x; renderExamples(); }).catch(() => {});
 function renderExamples() {
   const box = $("examples");
   box.innerHTML = "";
@@ -452,7 +455,7 @@ function renderExamples() {
     b.textContent = `${ex.icon || "🧩"}  ${ex.name[shortCode(pageLang)] ?? ex.name.en}`;
     b.onclick = async () => {
       box.hidden = true;
-      const json = await (await fetch(`examples/${ex.id}.json`)).json();
+      const json = await (await fetch(vurl(`examples/${ex.id}.json`))).json();
       load({ ...G.example(json, shortCode(pageLang)), author: project.author });
     };
     box.append(b);
@@ -475,7 +478,7 @@ function renderTexts() {
 function blocklyMsg(lang) {
   return new Promise((resolve) => {
     const s = document.createElement("script");
-    s.src = `vendor/blockly/msg/${shortCode(lang)}.js`;
+    s.src = vurl(`vendor/blockly/msg/${shortCode(lang)}.js`);
     s.onload = s.onerror = resolve;
     document.head.append(s);
   });
@@ -496,14 +499,14 @@ $("pagelang").onchange = async () => {
 /** A script, in order (the blocks register themselves with EmkayBlocks). */
 const script = (src) => new Promise((resolve, reject) => {
   const el = document.createElement("script");
-  el.src = src;
+  el.src = vurl(src);
   el.onload = resolve;
   el.onerror = () => reject(new Error(`${src} did not load`));
   document.head.append(el);
 });
 
 (async () => {
-  [TEXTS, MANIFEST] = await Promise.all([fetch("texts.json").then((r) => r.json()), fetch("blocks/index.json").then((r) => r.json())]);
+  [TEXTS, MANIFEST] = await Promise.all([fetch(vurl("texts.json")).then((r) => r.json()), fetch(vurl("blocks/index.json")).then((r) => r.json())]);
   PAGE_LANGS = Object.keys(TEXTS);
   pageLang = pickLang();
   for (const c of MANIFEST.categories) for (const id of c.blocks || []) await script(`blocks/${c.id}/${id}.js`);
@@ -516,7 +519,7 @@ const script = (src) => new Promise((resolve, reject) => {
   const p = saved();
   if (p && p.emkayBlocks === 1) load(p);
   else {
-    const json = await (await fetch("examples/christmas.json")).json();
+    const json = await (await fetch(vurl("examples/christmas.json"))).json();
     load(G.example(json, shortCode(pageLang)));
   }
 })();

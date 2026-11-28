@@ -21,10 +21,10 @@ const PyEditor = (() => {
     loading = new Promise((resolve) => {
       const css = document.createElement("link");
       css.rel = "stylesheet";
-      css.href = "vendor/monaco/monaco.css";
+      css.href = vurl("vendor/monaco/monaco.css");
       document.head.append(css);
       const s = document.createElement("script");
-      s.src = "vendor/monaco/monaco.js";
+      s.src = vurl("vendor/monaco/monaco.js");
       s.onload = () => resolve(!!window.monaco);
       s.onerror = () => resolve(false);
       document.head.append(s);
@@ -33,7 +33,7 @@ const PyEditor = (() => {
   }
 
   async function packages() {
-    if (!info) info = await (await fetch("blocks/packages.json")).json();
+    if (!info) info = await (await fetch(vurl("blocks/packages.json"))).json();
     return info;
   }
 

@@ -54,6 +54,11 @@ jobs:
           cp index.html app.js myblocks.js pyhelp.js texts.json generator.js emkay.js zip.js icon.svg _site/
           cp -r blocks examples vendor poc _site/
           [ -f CNAME ] && cp CNAME _site/ || true
+          # this version into every file the page asks for, so the browser's cache never mixes two
+          v=${GITHUB_SHA::7}
+          sed -i -e "s|<meta name=\"emkay-v\" content=\"dev\">|<meta name=\"emkay-v\" content=\"$v\">|" \
+                 -e "s|<script src=\"\([^\":]*\)\"></script>|<script src=\"\1?v=$v\"></script>|" _site/index.html
+          grep -c "?v=$v" _site/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
