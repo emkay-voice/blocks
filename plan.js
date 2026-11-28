@@ -17,6 +17,9 @@
 //       { asked: ["what is the best pizza"], answer: "Margherita." } ] }
 //                                                             When someone asks … the answer is
 //
+// A text can also be {"en-US": "…", "da-DK": "…"} – the same text in more
+// languages (what describing it to a model gives, translated on the device).
+//
 // Runs in the page (window.EmkayPlan) and in Node (tools/check.js).
 (function (root, factory) {
   const api = factory();
@@ -35,10 +38,14 @@
       if (!vars.has(name)) vars.set(name, { name, id: id("v") });
       return vars.get(name).id;
     };
+    /** "…" or {"en-US": "…", "da-DK": "…"} -> {lang: text} */
+    const langs = (s) => (s && typeof s === "object" ? Object.fromEntries(Object.entries(s).map(([k, v]) => [k, String(v)])) : { [lang]: String(s ?? "") });
+    /** the text shown: the plan's language, else the first there is */
+    const shown = (s) => { const d = langs(s); return d[lang] ?? Object.values(d)[0] ?? ""; };
     /** a block whose TEXT is said or heard: kept per language in its data, as the page does */
     const texty = (type, s, more = {}) => ({
-      type, id: id("b"), data: JSON.stringify({ [lang]: String(s) }), ...more,
-      fields: { TEXT: String(s), ...(more.fields || {}) },
+      type, id: id("b"), data: JSON.stringify(langs(s)), ...more,
+      fields: { TEXT: shown(s), ...(more.fields || {}) },
     });
     /** a list of blocks as one chain (each the next of the one before) */
     const chain = (list) => {
@@ -59,7 +66,7 @@
       if (a.house != null) return texty("emkay_home_assistant", a.house);
       if (a.show != null) {
         return { type: "emkay_show_text", id: id("b"),
-                 inputs: { VALUE: { block: { type: "text", id: id("b"), fields: { TEXT: String(a.show) } } } } };
+                 inputs: { VALUE: { block: { type: "text", id: id("b"), fields: { TEXT: shown(a.show) } } } } };
       }
       if (a.wait != null) {
         return { type: "emkay_wait", id: id("b"),
@@ -83,9 +90,12 @@
     }
     // one under the other, the way the page tidies an example
     top.forEach((b, i) => { b.x = 30; b.y = 30 + i * 260; });
+    // every language a text is in
+    const all = new Set([lang]);
+    JSON.stringify(top, (k, v) => { if (k === "data") for (const l of Object.keys(JSON.parse(v))) all.add(l); return v; });
     return {
-      title: plan.title || "",
-      langs: [lang],
+      title: shown(plan.title || ""),
+      langs: [...all],
       // (through JSON: an input left empty goes away)
       workspace: JSON.parse(JSON.stringify({ blocks: { languageVersion: 0, blocks: top }, variables: [...vars.values()] })),
       tidy: true,

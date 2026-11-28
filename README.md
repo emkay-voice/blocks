@@ -68,6 +68,18 @@ and the issues here for the blocks to come.
   meanwhile) or type – and the blocks appear as you go, Emkay saying what
   each new one does before the next question. Your answers fill in a plan
   (`plan.js`), and the plan becomes ordinary blocks. [#12](https://github.com/emkay-voice/blocks/issues/12)
+- **✨ Describe it freely** – turn on a small language model on the
+  conversation's card, and Emkay begins with "tell me what it should do":
+  the model turns your words into the same plan – never into Python, and it
+  can only answer with a plan that fits its schema (constrained decoding) –
+  and the teacher puts the blocks down and explains them. Off by default;
+  *in this browser* is Qwen2.5 1.5B Instruct (Apache-2.0, 1.1 GB from Hugging
+  Face the first time, kept by the browser) on [wllama](https://github.com/ngxson/wllama)
+  (llama.cpp in WebAssembly, vendored), WebGPU when there is one;
+  *Emkay Home* is any OpenAI-style server in your house (llama-server,
+  Ollama). The plan is written in English, and Emkay's own translation on
+  the device makes the skill's language. A small model makes mistakes –
+  that's why you see and can change every block it made.
 - **The code** – the *The code* tab shows the skill's files as the tree
   they are in the repository, the Python first, as you snap blocks
   together. Want more? Take the skill to [Emkay Code](https://dev.emkay.ai/code);
@@ -151,7 +163,8 @@ Python → all the code, and back.
 | Emkay next to the blocks | `emkay.js` (Emkay's side: `web/dev.js` in [emkay-voice/emkay](https://github.com/emkay-voice/emkay)) |
 | *Show me how* – the teacher; what each block says is `blocks.<block>.teach` (`teach.blockly.<type>` for Blockly's own) | `teacher.js` |
 | *Make it by talking* – the conversation (`talk.*` texts: what Emkay asks, `talk.w.*` the words it listens for) | `talk.js` |
-| A skill as a plan → blocks (for the conversation, and a language model later) | `plan.js` |
+| A skill as a plan → blocks (from the conversation, or a language model) | `plan.js` |
+| *Describe it freely* – the model, its schema and prompt, where it thinks | `model.js`; wllama in `vendor/wllama/` (`tools/vendor_wllama.sh`) |
 | Download skill | `zip.js` |
 | Examples | `examples/` |
 | Blocks' function blocks for others (Emkay Code's *Insert a block*) | `tools/library.js` → `blocks.emkay.ai/library.json` |

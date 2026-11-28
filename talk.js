@@ -87,6 +87,8 @@ window.Talk = (() => {
     heard(text);
     if (only(text, "stop")) return end(false);
     switch (s.stage) {
+      case "describe":
+        return describe(text);
       case "first":
         when().said.push(text);
         s.stage = "more";
@@ -162,7 +164,67 @@ window.Talk = (() => {
     } catch {}
     $("ls-quiet").textContent = t("ui.talk.no_ears");
     $("ls-quiet").hidden = s.ears || s.typed;   // typing was chosen: nothing to explain
-    ask([said("talk.hello"), said("talk.first")].join(" "));
+    begin();
+  }
+
+  /** The first question: a free description when a model is on (model.js), else what someone says. */
+  function begin() {
+    s.stage = EmkayModel.on() ? "describe" : "first";
+    modelPicker();
+    ask([said("talk.hello"), said(s.stage === "describe" ? "talk.describe" : "talk.first")].join(" "));
+  }
+
+  // ------------------------------------------------ where a model thinks
+  /** The choice on the card, before the first answer: off, in this browser, or Emkay Home. */
+  function modelPicker() {
+    const sel = $("ls-model");
+    const m = EmkayModel.settings();
+    sel.innerHTML = "";
+    for (const [v, key] of [["off", "ui.model.off"], ["browser", "ui.model.browser"], ["home", "ui.model.home"]]) {
+      sel.append(new Option(fmt(key, { size: (EmkayModel.MODEL.size / 1e9).toFixed(1).replace(".", t("ui.model.decimal")) }), v));
+    }
+    sel.value = m.where;
+    $("ls-modelrow").hidden = false;
+  }
+  $("ls-model").onchange = () => {
+    const m = EmkayModel.settings();
+    m.where = $("ls-model").value;
+    if (m.where === "home") {
+      const url = prompt(t("ui.model.home_url"), m.home || "http://emkay-home.local:8080");
+      if (!url) { m.where = "off"; } else m.home = url.trim();
+    }
+    EmkayModel.save(m);
+    if (s && (s.stage === "first" || s.stage === "describe")) begin();
+  };
+
+  /** A free description -> a plan from the model -> the blocks, shown and explained by the teacher. */
+  async function describe(text) {
+    $("ls-modelrow").hidden = true;
+    ask(said("talk.thinking"));
+    const t0 = Date.now();
+    const tick = setInterval(() => {
+      const secs = Math.round((Date.now() - t0) / 1000);
+      $("ls-heard").textContent = s?.progress != null && s.progress < 1
+        ? fmt("ui.model.loading", { pct: Math.round(s.progress * 100) })
+        : fmt("ui.model.thinking", { secs });
+    }, 500);
+    let plan = null;
+    try { plan = await EmkayModel.describe(text, s.lang, (p) => { if (s) s.progress = p; }); }
+    catch (e) { console.warn("[model]", e); }
+    finally { clearInterval(tick); }
+    if (!s) return;
+    if (!plan) {
+      // nothing usable: the guided way, from the start
+      s.stage = "first";
+      return ask([said("talk.not_understood"), said("talk.first")].join(" "));
+    }
+    s.plan = plan;
+    s.lang = plan.lang;
+    rebuild("do");
+    const st = s;
+    await end(false);
+    // the teacher puts it down again and explains it – then it goes into Emkay to try
+    if (st) Teacher.start();
   }
 
   /** Done (or stopped): the blocks so far stay, Emkay's ears go back to its skills. */
@@ -175,11 +237,15 @@ window.Talk = (() => {
     $("lesson").hidden = true;
     $("lesson").classList.remove("talking");
     $("ls-type").hidden = true;
+    $("ls-modelrow").hidden = true;
+    heard("");
     $("ls-quiet").textContent = t("ui.teach.quiet");
     ws.highlightBlock(null);
-    const sentence = st.plan?.when[0].said[0];
-    if (sentence) {
-      project.title = first(sentence);
+    const first0 = st.plan?.when[0]?.said?.[0] ?? st.plan?.when[0]?.asked?.[0];
+    const sentence = first0 && typeof first0 === "object" ? (first0[st.lang] ?? Object.values(first0)[0]) : first0;
+    const named = typeof st.plan?.title === "object" ? (st.plan.title[st.lang] ?? Object.values(st.plan.title)[0]) : st.plan?.title;
+    if (named || sentence) {
+      project.title = first(named || sentence);
       $("title").value = project.title;
     }
     update(false);
