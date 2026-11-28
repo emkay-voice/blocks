@@ -67,7 +67,7 @@ function saved() {
   try { return JSON.parse(localStorage.getItem(STORE) || "null"); } catch { return null; }
 }
 function autosave() {
-  if (window.Teacher?.busy) return;   // a lesson shows part of the skill (teacher.js)
+  if (window.Teacher?.busy || window.Talk?.busy) return;   // a lesson, or a skill being talked into being, is part of a skill
   try { localStorage.setItem(STORE, JSON.stringify(projectFile())); } catch {}
 }
 /** What Save writes and Open reads: blocks.json in a downloaded skill too. */
@@ -279,7 +279,7 @@ function update(reload = true) {
   if (!$("pane-about").hidden) renderAbout();
   marks();
   autosave();
-  if (live && reload && !window.Teacher?.busy) { clearTimeout(liveTimer); liveTimer = setTimeout(() => tryIt(true), 1200); }
+  if (live && reload && !window.Teacher?.busy && !window.Talk?.busy) { clearTimeout(liveTimer); liveTimer = setTimeout(() => tryIt(true), 1200); }
 }
 let liveTimer = null, loaded = null;   // loaded: the skill as it is in Emkay now
 /** The skill ids this page has put in the dev Emkay (kept: the dev Emkay keeps them too). */
@@ -407,7 +407,7 @@ function checkLang() {
 }
 
 async function tryIt(quiet = false) {
-  if (window.Teacher?.busy) return;   // the whole skill goes in when the lesson is over
+  if (window.Teacher?.busy || window.Talk?.busy) return;   // the whole skill goes in when the lesson (or the talk) is over
   if (!EmkayBridge.started) return startEmkay();
   if (!EmkayBridge.ready) return;
   update(false);

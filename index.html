@@ -70,7 +70,15 @@
   .ls-bar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
   #ls-step { margin-right: auto; font-size: 12px; color: var(--muted); }
   .ls-bar .btn { padding: 4px 12px; }
-  body.teaching #problems, body.teaching #teach { visibility: hidden; }
+  body.teaching #problems, body.teaching #teach, body.teaching #talk { visibility: hidden; }
+  /* make it by talking (talk.js): the same card, with a place to type instead of the lesson's buttons */
+  body.talk-mode #ls-step, body.talk-mode #ls-pause, body.talk-mode #ls-next, body.talk-mode #ls-again, body.talk-mode #ls-python { display: none; }
+  body.talk-mode .ls-bar { justify-content: flex-end; }
+  .ls-heard { margin: 0; color: var(--soft); font-size: 14px; font-style: italic; }
+  .ls-type { display: flex; gap: 6px; }
+  .ls-type[hidden] { display: none; }
+  .ls-type input { flex: 1; background: var(--card2); color: var(--ink); border: 1px solid var(--line); border-radius: 20px; padding: 6px 14px; }
+  .ls-type input:focus { outline: none; border-color: var(--accent); }
 
   /* the languages of the skill */
   .langs { display: flex; align-items: center; gap: 8px; padding: 6px 14px; border-bottom: 1px solid var(--line); flex-wrap: wrap; font-size: 14px; }
@@ -211,6 +219,7 @@
   <div class="field"><label for="author" data-t="ui.author_label"></label><input id="author" class="small" maxlength="39" autocomplete="username"></div>
   <span class="grow"></span>
   <div class="menu"><button class="btn" id="examples-btn" data-t="ui.examples"></button><div class="list" id="examples" hidden></div></div>
+  <button class="btn" id="talk" data-t-title="ui.talk.btn_title">🎙️ <span data-t="ui.talk.btn"></span></button>
   <button class="btn" id="teach" data-t-title="ui.teach.btn_title"><img class="ico" src="icon.svg" alt=""><span data-t="ui.teach.btn"></span></button>
   <button class="btn" id="new" data-t="ui.new"></button>
   <button class="btn" id="open" data-t="ui.open"></button>
@@ -243,6 +252,8 @@
         <span class="ls-l" id="ls-code-l" data-t="ui.teach.inside" hidden></span>
         <pre id="ls-code" hidden></pre>
         <p class="ls-note" id="ls-quiet" data-t="ui.teach.quiet" hidden></p>
+        <p class="ls-heard" id="ls-heard" hidden></p>
+        <form class="ls-type" id="ls-type" hidden><input id="ls-said" autocomplete="off" data-t-ph="ui.talk.type_ph"><button class="btn go" data-t="ui.send"></button></form>
         <div class="ls-bar">
           <span id="ls-step"></span>
           <button class="btn" id="ls-silent" data-t="ui.teach.silent" hidden></button>
@@ -433,5 +444,7 @@
 <script src="myblocks.js"></script>
 <script src="importer.js"></script>
 <script src="teacher.js"></script>
+<script src="plan.js"></script>
+<script src="talk.js"></script>
 </body>
 </html>
