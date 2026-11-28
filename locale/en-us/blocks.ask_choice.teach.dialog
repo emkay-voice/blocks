@@ -1,1 +1,1 @@
-I ask – “{text}” – read out the choices, and keep the one that was chosen.
+I ask – “{text}” – read out the choices, and keep the one chosen in the variable {var}.

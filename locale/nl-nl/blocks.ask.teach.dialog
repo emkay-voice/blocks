@@ -1,1 +1,1 @@
-Ik stel een vraag – “{text}” – en bewaar het antwoord in een variabele, zodat de skill het daarna kan gebruiken.
+Ik stel een vraag – “{text}” – en bewaar het antwoord in de variabele {var}, zodat de skill het daarna kan gebruiken.

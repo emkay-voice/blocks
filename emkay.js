@@ -98,7 +98,7 @@ const EmkayBridge = (() => {
     unload: (skillId) => op("unload", { skillId }),
     say: (text) => op("say", { text }),
     /** Emkay says this itself, in its voice (the teacher, emkay-voice/blocks#12); done: recognizer_loop:audio_output_end. */
-    speak: (text, listen = false) => op("speak", { text, listen }),
+    speak: (text, listen = false, tag = "") => op("speak", { text, listen, tag }),
     /** While on, what is said (or typed) in Emkay comes here as the bus message emkay.dev.heard – not to its skills (talk.js). */
     listen: (on) => op("listen", { on: !!on }),
     /** Python in Emkay's OVOS (runPythonAsync); its last value, as text. */

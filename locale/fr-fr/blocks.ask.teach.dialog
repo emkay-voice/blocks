@@ -1,1 +1,1 @@
-Je pose une question – « {text} » – et je garde la réponse dans une variable, pour que la skill puisse s'en servir ensuite.
+Je pose une question – « {text} » – et je garde la réponse dans la variable {var}, pour que la skill puisse s'en servir ensuite.

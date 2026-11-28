@@ -17,7 +17,7 @@ window.Teacher = (() => {
 
   // small value blocks: shown together with the block they are in, not a step of their own
   const WITH_PARENT = new Set(["math_number", "text", "logic_boolean", "variables_get"]);
-  // {full, steps, at, gen, paused, talking, quiet: not aloud, silent: chosen so, wake, onSpoken}
+  // {full, steps, lines, at, gen, run, sent, ended, waitEnd, paused, talking, quiet: not aloud, silent: chosen so, wake}
   let lesson = null;
 
   // ------------------------------------------------------------ the steps
@@ -91,8 +91,9 @@ window.Teacher = (() => {
 
   function teachKey(b) {
     if (b.type === "emkay_sentence") {
-      if (b.getPreviousBlock()?.type === "emkay_sentence") return "blocks.sentence.teach_or";
-      return b.getSurroundParent()?.type === "emkay_say_one_of" ? "blocks.sentence.teach_said" : "blocks.sentence.teach_heard";
+      const says = b.getSurroundParent()?.type === "emkay_say_one_of";
+      if (b.getPreviousBlock()?.type === "emkay_sentence") return says ? "blocks.sentence.teach_or_said" : "blocks.sentence.teach_or";
+      return says ? "blocks.sentence.teach_said" : "blocks.sentence.teach_heard";
     }
     return b.type.startsWith("emkay_") ? `blocks.${b.type.slice(6)}.teach` : `teach.blockly.${b.type}`;
   }
@@ -102,6 +103,8 @@ window.Teacher = (() => {
     const vars = {
       text: short(EB.isText(b.type) ? EB.texts(b)[project.lang] : ""),
       what: short(b.toString(), 70),
+      var: b.getField?.("VAR")?.getText?.() || "",          // the variable it uses
+      key: String(b.getFieldValue?.("KEY") ?? ""),          // what something is remembered as
     };
     const mine = mineOf(b);
     if (mine) return fill(said("ui.teach.mine"), { ...vars, name: mine.name, what: mine.description || "" }).trim();
@@ -130,34 +133,66 @@ window.Teacher = (() => {
   /** Emkay explains in its voice when it is up and speaks the language being edited. */
   const canSpeak = () => !lesson.quiet && EmkayBridge.ready && sameLang(EmkayBridge.lang, project.lang);
 
-  /** Say a line: Emkay speaks it (and it's done when Emkay is), or it's read on the card. */
-  function narrate(line) {
+  // When a sentence starts playing, the next one is sent already, so Emkay
+  // makes its speech while this one plays – not after, with a pause between
+  // the blocks. Each carries a tag ("<run>:<step>", the dev bridge's speak
+  // op) that comes back with its audio_output_start/_end; a jump (next,
+  // again) starts a new run, so what was sent before is let be.
+  const STARTED = new Set(["ovos.audio.output.started", "recognizer_loop:audio_output_start"]);
+  const ENDED = new Set(["ovos.audio.output.ended", "recognizer_loop:audio_output_end"]);
+  const tagOf = (at) => `${lesson.run}:${at}`;
+
+  /** Send step at's line to Emkay (once per run). */
+  function send(at) {
+    const tag = tagOf(at);
+    if (lesson.sent.has(tag)) return;
+    lesson.sent.add(tag);
+    EmkayBridge.speak(aloud(lesson.lines[at + 1].line), false, tag).catch(() => {
+      // an Emkay from before the speak op: read on the card instead
+      lesson.quiet = true;
+      $("ls-quiet").hidden = false;
+      if (lesson.waitEnd?.tag === tag) lesson.waitEnd.done();
+    });
+  }
+
+  /** Say step at's line: Emkay speaks it (and it's done when Emkay is), or it's read on the card. */
+  function narrate(at) {
+    const line = lesson.lines[at + 1].line;
     lesson.talking = true;
     $("lesson").classList.add("talking");
     $("ls-quiet").hidden = canSpeak() || lesson.silent;
     return new Promise((resolve) => {
-      let over = false;
-      const done = () => { if (!over) { over = true; clearTimeout(timer); lesson && (lesson.talking = false); $("lesson").classList.remove("talking"); resolve(); } };
-      lesson.wake = done;
-      let timer = setTimeout(done, readTime(line));
-      if (!canSpeak()) return;
-      clearTimeout(timer);
-      timer = setTimeout(done, readTime(line) * 2 + 4000);   // if Emkay never says it's done
-      lesson.onSpoken = done;
-      EmkayBridge.speak(aloud(line)).catch(() => {
-        // an Emkay from before the speak op: read on the card instead
-        lesson.quiet = true;
+      let over = false, timer = null;
+      const done = () => {
+        if (over) return;
+        over = true;
         clearTimeout(timer);
-        timer = setTimeout(done, readTime(line));
-        $("ls-quiet").hidden = false;
-      });
+        if (lesson) { lesson.talking = false; lesson.waitEnd = null; }
+        $("lesson").classList.remove("talking");
+        resolve();
+      };
+      lesson.wake = done;
+      if (!canSpeak()) { timer = setTimeout(done, readTime(line)); return; }
+      const tag = tagOf(at);
+      timer = setTimeout(done, readTime(line) * 2 + 6000);   // if Emkay never says it's done
+      if (lesson.ended.has(tag)) return done();
+      lesson.waitEnd = { tag, done };
+      send(at);
     });
   }
   EmkayBridge.on("bus", (msg) => {
-    if (lesson?.onSpoken && msg.type === "recognizer_loop:audio_output_end") {
-      const f = lesson.onSpoken;
-      lesson.onSpoken = null;
-      setTimeout(f, 300);
+    const tag = msg.context?.emkay_dev_tag;
+    if (!lesson || !(STARTED.has(msg.type) || ENDED.has(msg.type))) return;
+    // an Emkay from before the tag (emkay-voice/emkay#139): the end of whatever was said ends the line
+    if (!tag) { if (ENDED.has(msg.type)) lesson.waitEnd?.done(); return; }
+    const [run, at] = tag.split(":").map(Number);
+    if (run !== lesson.run) return;
+    if (STARTED.has(msg.type)) {
+      // while it plays, Emkay makes the next one
+      if (!lesson.paused && at + 1 <= lesson.steps.length && canSpeak()) send(at + 1);
+    } else {
+      lesson.ended.add(tag);
+      if (lesson.waitEnd?.tag === tag) lesson.waitEnd.done();
     }
   });
 
@@ -180,20 +215,14 @@ window.Teacher = (() => {
     const my = ++lesson.gen;
     lesson.wake?.();   // a line still being waited for: done
     const n = lesson.steps.length;
-    let line, code = "";
-    if (lesson.at < 0) { show(-1); line = said("ui.teach.intro"); }
-    else if (lesson.at >= n) { show(n - 1); line = said("ui.teach.done"); }
-    else {
-      const b = show(lesson.at);
-      line = b ? explain(b) : "";
-      code = inside(b);
-    }
+    show(Math.min(lesson.at, n - 1));
+    const { line, code } = lesson.lines[lesson.at + 1];
     card(line, code);
-    await narrate(line);
+    await narrate(lesson.at);
     if (!lesson || my !== lesson.gen) return;
     if (lesson.at >= n) return finish(true);
     if (lesson.paused) return;
-    await pause(400);
+    await pause(120);
     if (!lesson || my !== lesson.gen || lesson.paused) return;
     lesson.at++;
     play();
@@ -203,10 +232,20 @@ window.Teacher = (() => {
   async function start() {
     if (lesson || !ws) return;
     update(false);
+    // the skill in Emkay first, so it can be tried as soon as the lesson is over
+    if (EmkayBridge.ready) await tryIt(true);
     const full = Blockly.serialization.workspaces.save(ws);
     const steps = order(full);
     if (!steps.length) return status(t("ui.teach.empty"), "bad");
-    lesson = { full, steps, at: -1, gen: 0, paused: false, talking: false, quiet: false, silent: false, wake: null, onSpoken: null };
+    // what Emkay says about each block, worked out from the whole skill: [intro, step 0 …, done]
+    const lines = [{ line: said("ui.teach.intro"), code: "" }];
+    for (const step of steps) {
+      const b = ws.getBlockById(step[0]);
+      lines.push({ line: b ? explain(b) : "", code: inside(b) });
+    }
+    lines.push({ line: said("ui.teach.done"), code: "" });
+    lesson = { full, steps, lines, at: -1, gen: 0, run: 0, sent: new Set(), ended: new Set(), waitEnd: null,
+               paused: false, talking: false, quiet: false, silent: false, wake: null };
     document.body.classList.add("teaching");
     $("lesson").hidden = false;
     // Emkay explains – the first start takes a moment; it can go on without sound meanwhile
@@ -255,8 +294,8 @@ window.Teacher = (() => {
     // on again, and nothing being said: the next block
     if (!lesson.paused && !lesson.talking) { lesson.at++; play(); }
   };
-  $("ls-next").onclick = () => { if (lesson && !lesson.waiting && lesson.at < lesson.steps.length) { lesson.at++; play(); } };
-  $("ls-again").onclick = () => { if (lesson) play(); };
+  $("ls-next").onclick = () => { if (lesson && !lesson.waiting && lesson.at < lesson.steps.length) { lesson.run++; lesson.at++; play(); } };
+  $("ls-again").onclick = () => { if (lesson && !lesson.waiting) { lesson.run++; play(); } };
   $("ls-stop").onclick = () => finish(false);
   $("ls-silent").onclick = () => { if (lesson) lesson.quiet = lesson.silent = true; };
   $("ls-python").onclick = () => {
@@ -271,5 +310,6 @@ window.Teacher = (() => {
   });
 
   // explain: what Emkay says about a block – also while you make a skill by talking (talk.js)
-  return { start, explain, get busy() { return !!lesson; } };
+  // busy: part of the skill is on the workspace – not while waiting for Emkay, which then gets the whole skill
+  return { start, explain, get busy() { return !!lesson && !lesson.waiting; } };
 })();

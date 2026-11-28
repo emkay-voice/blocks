@@ -1,1 +1,1 @@
-Jeg spørger – “{text}” – læser valgmulighederne op og gemmer den, der blev valgt.
+Jeg spørger – “{text}” – læser valgmulighederne op og gemmer den valgte i variablen {var}.
