@@ -94,6 +94,8 @@ const EmkayBridge = (() => {
       skillId, kind: "skill", requirements,
       files: Object.fromEntries(Object.entries(pkg).map(([p, t]) => [p, b64(t)])),
     }),
+    /** Stop the dev copy of a skill (an installed copy answers again). */
+    unload: (skillId) => op("unload", { skillId }),
     say: (text) => op("say", { text }),
     /** Python in Emkay's OVOS (runPythonAsync); its last value, as text. */
     python: (code) => op("python", { code }),

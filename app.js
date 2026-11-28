@@ -271,6 +271,13 @@ function update(reload = true) {
   if (live && reload) { clearTimeout(liveTimer); liveTimer = setTimeout(() => tryIt(true), 1200); }
 }
 let liveTimer = null, loaded = null;   // loaded: the skill as it is in Emkay now
+/** The skill ids this page has put in the dev Emkay (kept: the dev Emkay keeps them too). */
+function loadedIds(set) {
+  try {
+    if (set) localStorage.setItem("emkay-blocks-loaded", JSON.stringify(set));
+    return JSON.parse(localStorage.getItem("emkay-blocks-loaded") || "[]");
+  } catch { return []; }
+}
 
 function renderCode() {
   const box = $("files");
@@ -356,6 +363,12 @@ async function tryIt(quiet = false) {
   if (quiet && what === loaded) return;   // nothing new for Emkay
   if (!quiet) status(t("ui.trying"));
   try {
+    // the dev Emkay keeps what it was given, also after a reload of this page: a
+    // skill loaded before under another id (another title, another skill) stops
+    for (const old of loadedIds()) {
+      if (old !== current.skillId) await EmkayBridge.unload(old).catch(() => {});
+    }
+    loadedIds([current.skillId]);
     const r = await EmkayBridge.load(current.skillId, current.package, current.requirements);
     if (r.ok) {
       live = true;
