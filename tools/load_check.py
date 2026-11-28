@@ -28,6 +28,8 @@ for d in sorted(Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/emkay-blocks-ch
     # Home Assistant's Assist (Emkay's link / ovos-phal-plugin-ha-link), answered here
     bus.on("ovos.assist.process", lambda m: bus.emit(m.reply("ovos.assist.process.response",
                                                               {"speech": f"HA heard: {m.data['utterance']}"})))
+    vocab = []   # something to read (#11): what it told the reading pipeline when it loaded
+    bus.on("ovos.common_reading.vocabulary", lambda m: vocab.append(m.data))
     skill = cls(skill_id=skill_id, bus=bus)
     time.sleep(0.2)
     print(f"{d.name}: {skill_id} – intents {sorted(set(intents))}")
@@ -90,6 +92,32 @@ for d in sorted(Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/emkay-blocks-ch
             ok = bool(got) and got[0].title == name
             bad += not ok
             print(f"   {'✓' if ok else '✗'} play “{name.lower()}”: {[(e.title, e.match_confidence) for e in got][:2]}")
+    # something to read (#11): "tell me a story" and "read <title>" find a text, and its paragraphs come
+    if hasattr(skill, "_read_search"):
+        got = []
+        bus.on("ovos.common_reading.search.response", lambda m: got.append(m.data))
+        bus.on("ovos.common_reading.fetch_content.response", lambda m: got.append(m.data))
+        langs = {v["lang"] for v in vocab}
+        for lang_dir in sorted((pkg / "locale").iterdir()):
+            lang = lang_dir.name
+            texts = sorted(lang_dir.glob("read_*.txt"))
+            ok = lang.split("-")[0].lower() in langs
+            bad += not ok
+            print(f"   {'✓' if ok else '✗'} {lang} vocabulary told to the reading pipeline")
+            for phrase in [None] + [t.read_text(encoding="utf-8").splitlines()[0].lower() for t in texts]:
+                got.clear()
+                bus.emit(Message("ovos.common_reading.search", {"phrase": phrase, "lang": lang.lower(),
+                                                                 "content_type": None, "collection_hint": None}))
+                time.sleep(0.1)
+                answer = got[0] if got else {}
+                got.clear()
+                bus.emit(Message(f"ovos.common_reading.fetch_content.{skill_id}",
+                                 {"content_id": answer.get("content_id"), "lang": lang.lower()}))
+                time.sleep(0.1)
+                paragraphs = (got[0] if got else {}).get("paragraphs") or []
+                ok = bool(answer) and bool(paragraphs) and (phrase is None or answer["title"].lower() == phrase)
+                bad += not ok
+                print(f"   {'✓' if ok else '✗'} {lang} read “{phrase or 'anything'}”: {answer.get('title')} ({answer.get('confidence')}), {len(paragraphs)} paragraphs")
     skill.shutdown()
     sys.path.remove(str(d))
 sys.exit(1 if bad else 0)

@@ -35,7 +35,8 @@
    *   questions, a fallback, something to play): skill.build(blocks, k) gets all the
    *   workspace's blocks of this type and returns its part of the skill –
    *   {base: "FallbackSkill" | "OVOSCommonPlaybackSkill", imports, top: [module code],
-   *   init: [class lines first], members: [methods, indented], lists: {file: {lang: [lines]}},
+   *   init: [class lines first], initialize: [lines in initialize()], members: [methods, indented],
+   *   lists: {file: {lang: [lines]}},
    *   examples: {lang: [sentences]}}. k: generator.js (gen, langs, lines, vars, dialog, method …).
    */
   /**

@@ -52,7 +52,10 @@
       "id": "play",
       "colour": "#e0663f",
       "blocks": [
-        "station"
+        "station",
+        "read",
+        "read_text",
+        "paragraph"
       ]
     },
     {

@@ -166,6 +166,7 @@
     const parts = [...kinds].map(([type, list]) => EB.blocks.get(type).skill.build(list, k));
     const lists = {};   // name -> {lang: [lines]}: a file of lines per language (.voc, .list)
     for (const p of parts) Object.assign(lists, p.lists || {});
+    for (const p of parts) initLines.push(...(p.initialize || []));
 
     // what is missing in which language
     for (const lang of langs) {

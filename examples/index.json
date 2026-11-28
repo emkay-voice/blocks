@@ -162,6 +162,24 @@
   }
  },
  {
+  "id": "stories",
+  "icon": "🌙",
+  "name": {
+   "en": "Bedtime stories – something to read",
+   "da": "Godnathistorier – noget at læse",
+   "de": "Gutenachtgeschichten – etwas zum Vorlesen",
+   "nl": "Verhaaltjes voor het slapengaan – iets om voor te lezen",
+   "fr": "Histoires du soir – quelque chose à lire",
+   "es": "Cuentos para dormir – algo para leer",
+   "it": "Storie della buonanotte – qualcosa da leggere",
+   "pt-br": "Histórias para dormir – algo para ler",
+   "pt": "Histórias para adormecer – algo para ler",
+   "ca": "Contes per anar a dormir – alguna cosa per llegir",
+   "gl": "Contos para durmir – algo para ler",
+   "eu": "Lo egiteko ipuinak – irakurtzeko zerbait"
+  }
+ },
+ {
   "id": "house",
   "icon": "🏠",
   "name": {

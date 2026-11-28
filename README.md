@@ -16,7 +16,10 @@ and the issues here for the blocks to come.
 - **More than sentences** – *When someone asks … the answer is …* makes the
   skill answer questions (common query: a question almost like yours finds it
   too), *When nobody understood* makes it a fallback, and *Something to play*
-  a media skill (OCP). They mix: one skill can have all of them.
+  a media skill (OCP), and *Something to read* texts Emkay reads aloud – a
+  provider for [the reading pipeline](https://github.com/andlo/ovos-common-reading-pipeline-plugin):
+  "tell me a story", "read" and a title, pause and continue. They mix: one
+  skill can have all of them.
 - **The house and the web** – *Home Assistant: turn on the light in the
   kitchen* says a sentence to Home Assistant's Assist through Emkay's own
   connection to it (or ovos-phal-plugin-ha-link on any OpenVoiceOS), and
@@ -83,8 +86,8 @@ and the issues here for the blocks to come.
   come along as they are. The store has *Open in Emkay Blocks* on every skill.
 
 **Examples** in all twelve of Emkay's languages – a counter, a dice, an egg
-timer, good morning, your own answers, *Did you mean …?*, your own radio, the
-house – and CI loads every one in ovos-workshop and makes it answer, in
+timer, good morning, your own answers, *Did you mean …?*, your own radio, bedtime
+stories, the house – and CI loads every one in ovos-workshop and makes it answer, in
 every language, on every push.
 
 Emkay Blocks is one of the two ways of [Emkay Dev](https://dev.emkay.ai) –
