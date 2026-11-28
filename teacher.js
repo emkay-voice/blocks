@@ -99,7 +99,7 @@ window.Teacher = (() => {
   }
 
   /** What Emkay says about a block. */
-  function explain(b) {
+  function explain(b, seen = null) {
     const vars = {
       text: short(EB.isText(b.type) ? EB.texts(b)[project.lang] : ""),
       what: short(b.toString(), 70),
@@ -110,9 +110,23 @@ window.Teacher = (() => {
     if (mine) return fill(said("ui.teach.mine"), { ...vars, name: mine.name, what: mine.description || "" }).trim();
     const text = said(teachKey(b));
     // “Right!”. → “Right!” – the quote ends the sentence already
-    if (text) return fill(text, vars).replace(/([.!?…])(\s?[”“»"]?)\s?[.]$/u, "$1$2");
+    if (text) return [fill(text, vars).replace(/([.!?…])(\s?[”“»"]?)\s?[.]$/u, "$1$2"), placeholders(b, seen)].filter(Boolean).join(" ");
     const tip = typeof b.tooltip === "function" ? b.tooltip() : b.tooltip;
     return String(tip || b.toString()).split("\n")[0];
+  }
+
+  /**
+   * What a {name} in a block's text is – "Where it says {bpm}, I say what is
+   * in the variable bpm." – so a sentence with one makes sense aloud: a
+   * variable, else a word that can be said (what was said for {name}). With
+   * `seen` (a lesson), each {name} is explained the first time only.
+   */
+  function placeholders(b, seen) {
+    if (!EB.isText(b.type)) return "";
+    const names = [...new Set([...String(EB.texts(b)[project.lang] || "").matchAll(/\{\s*([^{}\s]+)\s*\}/g)].map((m) => m[1]))]
+      .filter((name) => !seen || (!seen.has(name) && seen.add(name)));
+    const vm = b.workspace.getVariableMap ? b.workspace.getVariableMap() : null;
+    return names.map((name) => fill(said(vm?.getVariable(name) ? "teach.ph_var" : "teach.ph_heard"), { ph: `{${name}}`, name })).join(" ");
   }
 
   /** The Python inside a block, when it is a small function (Blocks' own or yours). */
@@ -238,10 +252,10 @@ window.Teacher = (() => {
     const steps = order(full);
     if (!steps.length) return status(t("ui.teach.empty"), "bad");
     // what Emkay says about each block, worked out from the whole skill: [intro, step 0 …, done]
-    const lines = [{ line: said("ui.teach.intro"), code: "" }];
+    const lines = [{ line: said("ui.teach.intro"), code: "" }], seen = new Set();
     for (const step of steps) {
       const b = ws.getBlockById(step[0]);
-      lines.push({ line: b ? explain(b) : "", code: inside(b) });
+      lines.push({ line: b ? explain(b, seen) : "", code: inside(b) });
     }
     lines.push({ line: said("ui.teach.done"), code: "" });
     lesson = { full, steps, lines, at: -1, gen: 0, run: 0, sent: new Set(), ended: new Set(), waitEnd: null,
