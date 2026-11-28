@@ -336,12 +336,10 @@ def analyze(source, reserved=()):
         refs(body)
         rw = Rewrite(helpers, funcs, {}, {}, props)
         code = block_code(body or [ast.Pass()], rw)
-        if doc:
-            code = '"""' + doc.strip().replace('"""', "'''") + '"""\n' + code
         returns = any(isinstance(n, ast.Return) and n.value is not None for s in body for n in ast.walk(s))
         fname = props.get(node.name) or (helpers if is_method else funcs)[node.name]
         out_helpers.append({"name": node.name, "fname": fname, "words": fname.replace("_", " "), "inputs": args,
-                            "code": code, "value": returns, "message": "message" in rw.problems and "message" not in args})
+                            "code": code, "doc": " ".join((doc or "").split()), "value": returns, "message": "message" in rw.problems and "message" not in args})
 
     # the kinds of skill it is besides intents (#1): answers questions, a fallback, plays things
     kinds = sorted({{"common_query": "asked", "fallback_handler": "nobody", "ocp_search": "play"}[s["what"]]

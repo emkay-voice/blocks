@@ -132,8 +132,15 @@ const Importer = (() => {
     if (mine && Array.isArray(p.myBlocks)) {
       const fns = myBlocksPy(mine);
       for (const b of p.myBlocks) {
-        const code = fns[EB.pyName(b.name)];
-        if (code !== undefined && code.trim() !== String(b.code || "").trim()) { b.code = code; report.updated++; }
+        let code = fns[EB.pyName(b.name)];
+        if (code === undefined) continue;
+        // the docstring is the block's description (core.js myBlockPython)
+        const doc = code.match(/^"""([^\n]*?)"""\n?/);
+        const description = doc ? doc[1].replace(/\\\\/g, "\\") : "";
+        if (doc) code = code.slice(doc[0].length);
+        if (code.trim() !== String(b.code || "").trim() || description !== (b.description || "")) {
+          b.code = code; b.description = description; report.updated++;
+        }
       }
     }
     load(p);
@@ -189,7 +196,7 @@ _json.dumps(_ns["analyze"](${JSON.stringify(src)}, ${JSON.stringify(reserved)}),
     };
     // the class's other methods and the module's functions: own blocks, called from the Python
     for (const h of a.helpers) {
-      myBlocks.push({ id: blockId(h.fname, taken), name: h.words, kind: h.value ? "value" : "do",
+      myBlocks.push({ id: blockId(h.fname, taken), name: h.words, kind: h.value ? "value" : "do", description: h.doc || "",
                       inputs: h.inputs.map((n) => ({ name: n, type: "text" })), code: h.code, packages: [] });
     }
     const blocks = [];

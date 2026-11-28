@@ -68,6 +68,15 @@
       .map((v) => ({ name: v.name, attr: varAttr(gen.getVariableName(v.getId())) }));
   }
 
+  /** A starter's comment (right-click → Add comment) as the docstring of its method. */
+  function docstring(block, gen) {
+    const text = String((block.getCommentText && block.getCommentText()) || "").trim();
+    if (!text) return "";
+    const lines = text.replace(/\\/g, "\\\\").replace(/"""/g, "'''").split("\n");
+    return lines.length === 1 ? `${gen.INDENT}"""${lines[0]}"""\n`
+      : `${gen.INDENT}"""${lines.map((l, i) => (i ? gen.INDENT + l : l)).join("\n")}\n${gen.INDENT}"""\n`;
+  }
+
   /** @param {object} python Blockly's python module; @param workspace a Blockly workspace */
   function skill(python, workspace, project) {
     return withSkillVars(python.pythonGenerator, () => build(python, workspace, project));
@@ -118,7 +127,7 @@
     for (const s of starters) {
       const hat = EB.blocks.get(s.type).hat;
       const guard = hat.guard ? hat.guard(s, need) : "";
-      const name = EB.state.method(s.type.replace(/^emkay_/, ""), guard + gen.statementToCode(s, "DO"));
+      const name = EB.state.method(s.type.replace(/^emkay_/, ""), docstring(s, gen) + guard + gen.statementToCode(s, "DO"));
       initLines.push(...hat.init(s, name, need));
     }
     for (const hat of hats) {
@@ -134,7 +143,7 @@
       while (used.has(name)) name += "_2";
       used.add(name);
       if (!sentences.length) problems.push({ key: "ui.problem.no_sentences" });
-      let body = gen.statementToCode(hat, "DO");
+      let body = docstring(hat, gen) + gen.statementToCode(hat, "DO");
       if (!body.trim()) body = `${gen.INDENT}pass\n`;
       intents.push({ name, lines, code: gen.prefixLines(body, gen.INDENT) });
     }

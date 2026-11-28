@@ -125,6 +125,7 @@
   .mb-main, .mb-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
   .mb-side { border-left: 1px solid var(--line); padding-left: 20px; max-height: calc(92vh - 150px); overflow: auto; }
   .mb-side .help { margin: 0; }
+  .mb-desc { width: 100%; box-sizing: border-box; }
   .mb-top { display: flex; gap: 20px; align-items: flex-end; flex-wrap: wrap; } .mb-namebox { flex: 1; min-width: 220px; }
   .mb-inrow { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; } .mb-inrow #mb-inputs:empty { display: none; }
   h3.mb-pkgh { font-size: 14px; font-weight: 500; margin: 4px 0 0; }
@@ -230,6 +231,8 @@
               <label><input type="radio" name="mb-kind" value="value"> <span data-t="ui.my.kind_value"></span></label>
             </div></div>
         </div>
+        <div><label class="l" for="mb-desc" data-t="ui.my.desc"></label>
+          <input type="text" id="mb-desc" data-t-ph="ui.my.desc_ph" maxlength="200" class="mb-desc"></div>
         <div><span class="l" data-t="ui.my.inputs"></span><div class="mb-inrow"><div id="mb-inputs"></div>
           <button type="button" class="btn" id="mb-add" data-t="ui.my.add_input"></button></div></div>
         <div class="mb-codebox"><label class="l" for="mb-code" data-t="ui.my.code"></label>

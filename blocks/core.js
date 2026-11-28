@@ -165,6 +165,9 @@
     const params = ["skill", ...b.inputs.map((i) => pyName(i.name)), ...(usesMessage(b) ? ["message=None"] : [])].join(", ");
     const body = String(b.code || "").replace(/\t/g, "    ").split("\n");
     const lines = body.some((l) => l.trim()) ? body : ["pass"];
+    // its description is the function's docstring
+    const desc = String(b.description || "").trim().replace(/"""/g, "'''").replace(/\\/g, "\\\\");
+    if (desc) lines.unshift(`"""${desc}"""`);
     return `def ${pyName(b.name)}(${params}):\n${lines.map((l) => (l ? `    ${l}` : "")).join("\n")}\n`;
   }
 
@@ -183,7 +186,7 @@
       const args = b.inputs.map((i, n) => ({ type: "input_value", name: `IN_${n}`, check: i.type === "number" ? "Number" : null }));
       let msg = String(b.name || "").replace(/%/g, "%%");
       b.inputs.forEach((i, n) => { msg += ` ${String(i.name).replace(/%/g, "%%")} %${n + 1}`; });
-      const def = { type, message0: msg, args0: args, inputsInline: true, colour: MY_COLOUR, tooltip: myBlockPython(b) };
+      const def = { type, message0: msg, args0: args, inputsInline: true, colour: MY_COLOUR, tooltip: b.description ? `${b.description}\n\n${myBlockPython(b)}` : myBlockPython(b) };
       if (b.kind === "value") def.output = null;
       else { def.previousStatement = null; def.nextStatement = null; }
       defs.push(def);

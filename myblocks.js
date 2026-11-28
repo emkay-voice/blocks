@@ -97,6 +97,7 @@ function openBlockEditor(b, start = null) {
   editing = b;
   $("mb-title").textContent = b ? t("ui.my.title_edit") : t("ui.my.title_new");
   $("mb-name").value = b ? b.name : start?.name || "";
+  $("mb-desc").value = b ? b.description || "" : start?.description || "";
   for (const r of document.querySelectorAll('input[name="mb-kind"]')) r.checked = r.value === (b ? b.kind : start?.kind || "do");
   $("mb-inputs").innerHTML = "";
   for (const i of b ? b.inputs : []) inputRow(i);
@@ -152,6 +153,7 @@ $("myblock-form").onsubmit = (e) => {
   const block = {
     id: editing ? editing.id : Date.now().toString(36),
     name, kind, inputs,
+    description: $("mb-desc").value.trim(),
     code: PyEditor.getCode().replace(/\s+$/, ""),
     packages: $("mb-packages").value.split(/[,\s]+/).map((x) => x.trim()).filter(Boolean),
   };
