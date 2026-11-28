@@ -29,15 +29,26 @@ const Importer = (() => {
     const r = parseRepo(input);
     if (!r) throw new Error("ui.import.not_found");
     const api = `https://api.github.com/repos/${r.owner}/${r.repo}`;
-    let branch = r.branch;
+    let branch = r.branch, all = null;
+    // GitHub answers 60 questions an hour without signing in; then jsDelivr's copy of the repository lists its files
+    const jsdelivr = async (b) => {
+      const res = await fetch(`https://data.jsdelivr.com/v1/packages/gh/${r.owner}/${r.repo}@${encodeURIComponent(b)}?structure=flat`);
+      return res.ok ? (await res.json()).files.map((f) => f.name.replace(/^\//, "")) : null;
+    };
     if (!branch) {
       const info = await fetch(api);
-      if (!info.ok) throw new Error(info.status === 403 ? "ui.import.rate" : "ui.import.not_found");
-      branch = (await info.json()).default_branch;
+      if (info.ok) branch = (await info.json()).default_branch;
+      else if (info.status === 404) throw new Error("ui.import.not_found");
+      else for (const b of ["main", "master"]) if ((all = await jsdelivr(b))) { branch = b; break; }
+      if (!branch) throw new Error("ui.import.rate");
     }
-    const tree = await fetch(`${api}/git/trees/${encodeURIComponent(branch)}?recursive=1`);
-    if (!tree.ok) throw new Error(tree.status === 403 ? "ui.import.rate" : "ui.import.not_found");
-    const paths = (await tree.json()).tree.filter((x) => x.type === "blob").map((x) => x.path).filter(wanted);
+    if (!all) {
+      const tree = await fetch(`${api}/git/trees/${encodeURIComponent(branch)}?recursive=1`);
+      if (tree.ok) all = (await tree.json()).tree.filter((x) => x.type === "blob").map((x) => x.path);
+      else if (tree.status !== 404) all = await jsdelivr(branch);
+      if (!all) throw new Error(tree.status === 404 ? "ui.import.not_found" : "ui.import.rate");
+    }
+    const paths = all.filter(wanted);
     const files = {};
     let done = 0;
     progress(fmt("ui.import.fetching", { n: paths.length }));
