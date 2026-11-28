@@ -2,7 +2,7 @@
 //
 // From GitHub (owner/repo, or a link) or a file (a zip, or .emkay-blocks.json):
 //   - a skill made in Blocks comes back as its blocks (blocks.json), with
-//     what was changed in my_blocks.py in Emkay Dev;
+//     what was changed in my_blocks.py in Emkay Code;
 //   - any other OpenVoiceOS skill: Emkay reads its Python (importer.py, with
 //     ast) and each @intent_handler("x.intent") becomes a "when someone says"
 //     with x.intent's sentences in every language, each speak_dialog a "say"
@@ -48,7 +48,7 @@ const Importer = (() => {
         progress(fmt("ui.import.fetching", { n: paths.length - ++done }));
       }));
     }
-    return { files, name: r.repo };
+    return { files, name: r.repo, owner: r.owner };
   }
 
   /** A file the blocks need: the Python, the sentences and answers in our languages, the project files. */
@@ -229,12 +229,81 @@ _json.dumps(_ns["analyze"](${JSON.stringify(src)}, ${JSON.stringify(reserved)}),
       blocks.push({ type: "emkay_when_said", x: 30, y, inputs: { SENTENCES: { block: sentences }, ...(chain ? { DO: { block: chain } } : {}) } });
       y += 90 + 34 * (n + steps.length);
     }
+    // the other kinds (#1): answers in a .list ("question | answer"), hints in one
+    // ("word, word | sentence"), stations in the Python – as the blocks for them
+    const kinds = { asked: 0, nobody: 0, play: 0 };
+    const listFiles = (pipe) => {
+      const by = {};
+      for (const f of loc.files) {
+        if (f.ext !== "list") continue;
+        const rows = f.text.split(/\r?\n/).filter((l) => l.includes("|") && !l.trim().startsWith("#"))
+          .map((l) => l.split("|").map((x) => x.trim()));
+        if (rows.length && rows.every((r) => r.length === 2 && r[0] && r[1])) (by[f.name] ||= {})[f.lang] = rows;
+      }
+      const name = Object.keys(by)[0];
+      return name ? by[name] : null;
+    };
+    const kindLangs = (perLang) => {
+      for (const l of Object.keys(perLang)) if (!langs.includes(l)) langs.push(l);
+      if (!a.handlers.length) langs.splice(0, langs.length, ...Object.keys(perLang).sort((x, y) => (sameLang(x, "en-US") ? -1 : sameLang(y, "en-US") ? 1 : x < y ? -1 : 1)));
+    };
+    const per = (rows, i, j) => JSON.stringify(Object.fromEntries(langs.map((l) => [l, rows[l]?.[i]?.[j] ?? ""])));
+    const sentenceChain = (texts) => {
+      let ch = null;
+      for (let i = texts.length - 1; i >= 0; i--) ch = { type: "emkay_sentence", data: texts[i], ...(ch ? { next: { block: ch } } : {}) };
+      return ch;
+    };
+    if (a.kinds.includes("asked")) {
+      const rows = listFiles();
+      if (rows) {
+        kindLangs(rows);
+        const n = Math.max(...Object.values(rows).map((r) => r.length));
+        for (let i = 0; i < n; i++, kinds.asked++) {
+          const answer = per(rows, i, 1);
+          blocks.push({ type: "emkay_when_asked", x: 30, y, data: answer, fields: { TEXT: JSON.parse(answer)[langs[0]] },
+                        inputs: { SENTENCES: { block: sentenceChain([per(rows, i, 0)]) } } });
+          y += 140;
+        }
+      }
+    }
+    if (a.kinds.includes("nobody")) {
+      const rows = listFiles();
+      if (rows) {
+        kindLangs(rows);
+        // "Did you mean: {sentence}?" – the .dialog with a {placeholder} says the sentence
+        const say = Object.values(loc.dialog).find((d) => Object.values(d).some((ls) => ls.some((s) => /\{\s*\w+\s*\}/.test(s))));
+        const n = Math.max(...Object.values(rows).map((r) => r.length));
+        for (let i = 0; i < n; i++, kinds.nobody++) {
+          const words = Object.fromEntries(langs.map((l) => [l, (rows[l]?.[i]?.[0] || "").split(",").map((w) => w.trim()).filter(Boolean)]));
+          const m = Math.max(1, ...Object.values(words).map((w) => w.length));
+          const texts = [];
+          for (let j = 0; j < m; j++) texts.push(JSON.stringify(Object.fromEntries(langs.map((l) => [l, words[l][j] || ""]))));
+          const line = Object.fromEntries(langs.map((l) => {
+            const s = rows[l]?.[i]?.[1] || "";
+            const tpl = say?.[l]?.[0];
+            return [l, tpl ? tpl.replace(/\{\s*\w+\s*\}/, s) : s];
+          }));
+          blocks.push({ type: "emkay_when_not_understood", x: 30, y, inputs: {
+            SENTENCES: { block: sentenceChain(texts) },
+            DO: { block: { type: "emkay_say", data: JSON.stringify(line), fields: { TEXT: line[langs[0]] } } } } });
+          y += 120 + 34 * m;
+        }
+      }
+    }
+    for (const s of a.stations || []) {
+      blocks.push({ type: "emkay_station", x: 30, y, fields: { NAME: s.name, WORDS: s.words.join(", "), URL: s.url, IMAGE: s.image } });
+      y += 150;
+      kinds.play++;
+    }
+    // made into blocks, a skill of only these kinds needs none of its Python
+    const madeOver = !a.handlers.length && (kinds.asked || kinds.nobody || kinds.play);
+    if (madeOver) myBlocks.length = 0;
     if (myBlocks.length && pkgs.length) myBlocks[0].packages = pkgs;
 
     // the locale files the Python uses, as they are (the blocks make the rest)
     const extraFiles = {};
     const used = new Set([...a.dialogs.filter((d) => !sayUsed.has(d) || a.handlers.some((h) => h.steps.some((s) => s.code && s.code.includes(d)))), ...a.vocs]);
-    for (const f of loc.files) {
+    for (const f of madeOver ? [] : loc.files) {
       if (used.has(f.name) && f.ext !== "intent") extraFiles[`locale/${f.lang}/${f.sub ? f.sub + "/" : ""}${f.file}`] = f.text;
     }
 
@@ -249,12 +318,23 @@ _json.dumps(_ns["analyze"](${JSON.stringify(src)}, ${JSON.stringify(reserved)}),
         workspace: { blocks: { languageVersion: 0, blocks },
                      variables: [...variables].map(([name, id]) => ({ name, id })) },
       },
-      report: { handlers: a.handlers.length, mine: myBlocks.length, skipped: a.skipped, files: Object.keys(extraFiles).length },
+      report: { handlers: a.handlers.length, mine: myBlocks.length, kinds, kindsSeen: a.kinds,
+                skipped: madeOver ? [] : a.skipped.filter((s) => !(s.what === "common_query" && kinds.asked) &&
+                  !(s.what === "fallback_handler" && kinds.nobody) && !(/^ocp_/.test(s.what) && kinds.play)), files: Object.keys(extraFiles).length },
     };
   }
 
+  /** The skill's id: pyproject's opm.skill entry point, setup.py's, or <repository>.<owner> as OVOS makes it. */
+  function skillIdOf(files, repo, owner) {
+    const ep = (files["pyproject.toml"] || "").match(/\[project\.entry-points\.["']?opm\.skill["']?\]\s*\n\s*["']?([^"'=\s]+)["']?\s*=/);
+    if (ep) return ep[1];
+    const sp = (files["setup.py"] || "").match(/["']([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)\s*=\s*[A-Za-z0-9_.]+\s*:/);
+    if (sp) return sp[1];
+    return owner && repo ? `${repo}.${owner}`.toLowerCase() : null;
+  }
+
   /** files {path: text} -> the project loaded, and what happened. */
-  async function open(files, name, progress) {
+  async function open(files, name, progress, owner = null) {
     if (files["blocks.json"]) {
       try {
         const p = JSON.parse(files["blocks.json"]);
@@ -262,6 +342,9 @@ _json.dumps(_ns["analyze"](${JSON.stringify(src)}, ${JSON.stringify(reserved)}),
       } catch {}
     }
     const { project: p, report } = await analyzeSkill(files, name, progress);
+    const id = skillIdOf(files, name, owner);
+    if (id) p.skillId = id;
+    if (owner) p.author = owner;
     load(p);
     // a variable Blockly names otherwise (a Python word: list -> list2): the own blocks say so too
     for (const v of G.variables(python, ws)) {

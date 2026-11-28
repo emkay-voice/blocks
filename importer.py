@@ -343,7 +343,32 @@ def analyze(source, reserved=()):
         out_helpers.append({"name": node.name, "fname": fname, "words": fname.replace("_", " "), "inputs": args,
                             "code": code, "value": returns, "message": "message" in rw.problems and "message" not in args})
 
+    # the kinds of skill it is besides intents (#1): answers questions, a fallback, plays things
+    kinds = sorted({{"common_query": "asked", "fallback_handler": "nobody", "ocp_search": "play"}[s["what"]]
+                    for s in skipped if s["what"] in ("common_query", "fallback_handler", "ocp_search")})
+    # what it plays: a list at the top of (name, [other words], "https://stream", "picture"?)
+    stations = []
+    for node in tree.body if "play" in kinds else []:
+        if not (isinstance(node, ast.Assign) and isinstance(node.value, (ast.List, ast.Tuple))):
+            continue
+        try:
+            rows = ast.literal_eval(node.value)
+        except Exception:
+            continue
+        found = []
+        for r in rows:
+            urls = [x for x in r[1:] if isinstance(x, str) and re.match(r"https?://", x)] \
+                if isinstance(r, (tuple, list)) and r and isinstance(r[0], str) else []
+            if not urls:
+                break
+            others = next((list(x) for x in r[1:] if isinstance(x, (list, tuple)) and all(isinstance(w, str) for w in x)), [])
+            found.append({"name": r[0], "words": others, "url": urls[0], "image": urls[1] if len(urls) > 1 else ""})
+        else:
+            if found:
+                stations = found
+                break
     return {"ok": True, "class": skill_cls.name, "handlers": out_handlers, "helpers": out_helpers,
+            "kinds": kinds, "stations": stations,
             "skipped": skipped, "problems": problems, "dialogs": sorted(dialog_refs), "vocs": sorted(voc_refs)}
 
 

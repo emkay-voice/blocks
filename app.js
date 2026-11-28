@@ -74,6 +74,7 @@ function projectFile() {
   return { emkayBlocks: 1, title: project.title, author: project.author, description: project.description,
            langs: project.langs, myBlocks: project.myBlocks,
            ...(project.extraFiles && Object.keys(project.extraFiles).length ? { extraFiles: project.extraFiles } : {}),
+           ...(project.skillId ? { skillId: project.skillId } : {}),
            workspace: Blockly.serialization.workspaces.save(ws) };
 }
 
@@ -89,7 +90,7 @@ const theme = Blockly.Theme.defineTheme("emkay", {
   fontStyle: { family: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif", weight: "500", size: 12 },
   categoryStyles: {
     logic_category: { colour: "#5b80a5" }, loop_category: { colour: "#5ba55b" }, math_category: { colour: "#5b67a5" },
-    text_category: { colour: "#5ba58c" }, variable_category: { colour: "#a55b80" },
+    text_category: { colour: "#5ba58c" }, list_category: { colour: "#745ba5" }, variable_category: { colour: "#a55b80" },
   },
 });
 
@@ -168,6 +169,7 @@ function load(p) {
     langs: p.langs && p.langs.length ? p.langs : [skillTag(pageLang)],
     myBlocks: Array.isArray(p.myBlocks) ? p.myBlocks : [],
     extraFiles: p.extraFiles && typeof p.extraFiles === "object" ? p.extraFiles : {},
+    ...(p.skillId ? { skillId: p.skillId } : {}),
   };
   // your own blocks first: the workspace may hold them
   EB.defineMyBlocks(Blockly, python, project.myBlocks);
@@ -269,6 +271,13 @@ function update(reload = true) {
   if (live && reload) { clearTimeout(liveTimer); liveTimer = setTimeout(() => tryIt(true), 1200); }
 }
 let liveTimer = null, loaded = null;   // loaded: the skill as it is in Emkay now
+/** The skill ids this page has put in the dev Emkay (kept: the dev Emkay keeps them too). */
+function loadedIds(set) {
+  try {
+    if (set) localStorage.setItem("emkay-blocks-loaded", JSON.stringify(set));
+    return JSON.parse(localStorage.getItem("emkay-blocks-loaded") || "[]");
+  } catch { return []; }
+}
 
 function renderCode() {
   const box = $("files");
@@ -354,6 +363,12 @@ async function tryIt(quiet = false) {
   if (quiet && what === loaded) return;   // nothing new for Emkay
   if (!quiet) status(t("ui.trying"));
   try {
+    // the dev Emkay keeps what it was given, also after a reload of this page: a
+    // skill loaded before under another id (another title, another skill) stops
+    for (const old of loadedIds()) {
+      if (old !== current.skillId) await EmkayBridge.unload(old).catch(() => {});
+    }
+    loadedIds([current.skillId]);
     const r = await EmkayBridge.load(current.skillId, current.package, current.requirements);
     if (r.ok) {
       live = true;
@@ -432,8 +447,8 @@ $("open").onclick = () => { $("od-status").textContent = ""; $("od-status").clas
 $("od-cancel").onclick = () => $("opendlg").close();
 $("od-file").onclick = () => $("file").click();
 const odStatus = (text, bad = false) => { $("od-status").textContent = text; $("od-status").className = bad ? "help bad" : "help"; };
-async function openFiles(files, name) {
-  const report = await Importer.open(files, name, odStatus);
+async function openFiles(files, name, owner = null) {
+  const report = await Importer.open(files, name, odStatus, owner);
   $("opendlg").close();
   showImported(report);
 }
@@ -459,8 +474,8 @@ $("opendlg-form").onsubmit = async (e) => {
   if (!repo) return;
   $("od-go").disabled = true;
   try {
-    const { files, name } = await Importer.fromGitHub(repo, odStatus);
-    await openFiles(files, name);
+    const { files, name, owner } = await Importer.fromGitHub(repo, odStatus);
+    await openFiles(files, name, owner);
   } catch (err) {
     odStatus(t(/^ui\./.test(err?.message) ? err.message : "ui.import.failed"), true);
     console.error(err);
@@ -477,7 +492,12 @@ function showImported(r) {
     if (r.updated) html += `<p>${fmt("ui.import.mine_updated", { n: r.updated })}</p>`;
     if (r.initChanged) html += `<p>${t("ui.import.init_changed")}</p>`;
   } else {
-    html += `<p>${fmt("ui.import.done_blocks", { when: r.handlers, mine: r.mine })}</p>`;
+    if (r.handlers || r.mine || !r.kinds || !(r.kinds.asked || r.kinds.nobody || r.kinds.play)) {
+      html += `<p>${fmt("ui.import.done_blocks", { when: r.handlers, mine: r.mine })}</p>`;
+    }
+    // the other kinds (#1): what became their blocks, and what is still its own Python
+    for (const k of ["asked", "nobody", "play"]) if (r.kinds?.[k]) html += `<p>${fmt(`ui.import.made_${k}`, { n: r.kinds[k] })}</p>`;
+    if ((r.kindsSeen || []).some((k) => !r.kinds?.[k])) html += `<p>${t("ui.import.kind_own")}</p>`;
     if (r.skipped.length) {
       html += `<p>${t("ui.import.python")}</p><ul>` + r.skipped.map((s) =>
         `<li><code>${esc(s.name)}</code> – ${esc(s.what === "adapt" ? t("ui.import.kind_adapt") : s.what === "lifecycle" ? t("ui.import.kind_lifecycle") : "@" + s.what)}</li>`).join("") + "</ul>";
@@ -499,8 +519,8 @@ function downloadZip() {
 }
 $("download").onclick = downloadZip;
 
-// Continue in Emkay Dev (#9): the skill on the clipboard, where Emkay Dev
-// (emkay-voice/vscode-emkay) picks it up in an empty folder
+// Continue in Emkay Code (#9): the skill on the clipboard, where Emkay Code
+// (emkay-voice/code) picks it up in an empty folder
 async function toDev() {
   const skill = { emkayBlocksSkill: 1, name: current?.name || "", files: repoFiles() };
   let copied = false;
@@ -593,5 +613,22 @@ const script = (src) => new Promise((resolve, reject) => {
   else {
     const json = await (await fetch(vurl("examples/christmas.json"))).json();
     load(G.example(json, shortCode(pageLang)));
+  }
+  // ?example=<id>: one of the examples, from a link – dev.emkay.ai/blocks/
+  const ex = new URLSearchParams(location.search).get("example");
+  if (ex && /^[\w-]+$/.test(ex)) {
+    try {
+      const json = await (await fetch(vurl(`examples/${ex}.json`))).json();
+      load({ ...G.example(json, shortCode(pageLang)), author: project.author });
+    } catch {}
+    history.replaceState(null, "", location.pathname + location.search.replace(/([?&])example=[^&]*&?/, "$1").replace(/[?&]$/, ""));
+  }
+  // ?open=owner/repo: a skill from a link – the store's "Open in Emkay Blocks" (emkay-voice/dev#4)
+  const open = new URLSearchParams(location.search).get("open");
+  if (open) {
+    history.replaceState(null, "", location.pathname + location.search.replace(/([?&])open=[^&]*&?/, "$1").replace(/[?&]$/, ""));
+    $("od-repo").value = open;
+    $("opendlg").showModal();
+    $("opendlg-form").requestSubmit();
   }
 })();
