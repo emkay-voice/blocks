@@ -609,6 +609,15 @@ const script = (src) => new Promise((resolve, reject) => {
     const json = await (await fetch(vurl("examples/christmas.json"))).json();
     load(G.example(json, shortCode(pageLang)));
   }
+  // ?example=<id>: one of the examples, from a link – dev.emkay.ai/blocks/
+  const ex = new URLSearchParams(location.search).get("example");
+  if (ex && /^[\w-]+$/.test(ex)) {
+    try {
+      const json = await (await fetch(vurl(`examples/${ex}.json`))).json();
+      load({ ...G.example(json, shortCode(pageLang)), author: project.author });
+    } catch {}
+    history.replaceState(null, "", location.pathname + location.search.replace(/([?&])example=[^&]*&?/, "$1").replace(/[?&]$/, ""));
+  }
   // ?open=owner/repo: a skill from a link – the store's "Open in Emkay Blocks" (emkay-voice/dev#4)
   const open = new URLSearchParams(location.search).get("open");
   if (open) {
