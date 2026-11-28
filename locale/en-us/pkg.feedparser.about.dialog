@@ -1,1 +1,1 @@
-Read news feeds (RSS) – the newest headlines.
+Read news feeds (RSS) – the newest headlines. Fetch the feed with requests; in Emkay only feeds that allow browsers (CORS) – many news sites don't.

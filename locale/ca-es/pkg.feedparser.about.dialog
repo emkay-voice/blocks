@@ -1,1 +1,1 @@
-Llegir canals de notícies (RSS): els darrers titulars.
+Llegeix notícies (RSS): els titulars més nous. Porta el feed amb requests; a l'Emkay només feeds que permeten navegadors (CORS), i molts diaris no ho fan.

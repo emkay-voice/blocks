@@ -1,1 +1,1 @@
-Leer canales de noticias (RSS): los últimos titulares.
+Lee noticias (RSS): los titulares más recientes. Trae el feed con requests; en Emkay solo feeds que permiten navegadores (CORS), y muchos sitios de noticias no lo hacen.

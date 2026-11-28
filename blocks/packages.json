@@ -92,11 +92,11 @@
       }
     },
     {
-      "id": "feedparser", "group": "install", "module": "feedparser", "pip": "feedparser",
-      "imports": ["import feedparser"],
-      "example": "feed = feedparser.parse(\"https://hnrss.org/frontpage\")\nskill.speak(feed.entries[0].title)",
+      "id": "feedparser", "group": "install", "module": "feedparser", "pip": "feedparser", "also": ["requests"],
+      "imports": ["import feedparser", "import requests"],
+      "example": "# fetched with requests, read by feedparser – the way that works in a browser too\nfeed = feedparser.parse(requests.get(\"https://en.wikipedia.org/w/api.php?action=featuredfeed&feed=onthisday&feedformat=atom&origin=*\").text)\nskill.speak(feed.entries[-1].summary)",
       "members": {
-        "parse": ["parse(url)", "Reads a news feed (RSS/Atom): `feed.entries[0].title` is the newest headline. In Emkay only feeds that allow browsers."]
+        "parse": ["parse(text)", "Reads a news feed (RSS/Atom): `feed.entries[-1].title` is the newest. Fetch the feed with `requests.get(url).text` and give the text to parse – feedparser's own fetching doesn't work in a browser. In Emkay only feeds that allow browsers (CORS)."]
       }
     }
   ],

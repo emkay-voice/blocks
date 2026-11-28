@@ -1,1 +1,1 @@
-Lire des flux d'actualités (RSS) – les derniers titres.
+Lis des flux d'actualités (RSS) – les derniers titres. Récupère le flux avec requests ; dans Emkay, seulement les flux qui autorisent les navigateurs (CORS) – beaucoup de sites d'info ne le font pas.

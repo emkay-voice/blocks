@@ -1,1 +1,1 @@
-Læs nyhedsfeeds (RSS) – de nyeste overskrifter.
+Læs nyhedsfeeds (RSS) – de nyeste overskrifter. Hent feedet med requests; i Emkay kun feeds, der tillader browsere (CORS) – mange nyhedssider gør ikke.

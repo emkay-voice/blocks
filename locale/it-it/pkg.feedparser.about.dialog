@@ -1,1 +1,1 @@
-Leggere feed di notizie (RSS): gli ultimi titoli.
+Leggi i feed di notizie (RSS) – i titoli più recenti. Prendi il feed con requests; in Emkay solo feed che consentono i browser (CORS) – molti siti di notizie no.

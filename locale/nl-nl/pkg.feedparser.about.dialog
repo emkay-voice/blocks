@@ -1,1 +1,1 @@
-Nieuwsfeeds (RSS) lezen – de nieuwste koppen.
+Lees nieuwsfeeds (RSS) – de nieuwste koppen. Haal de feed op met requests; in Emkay alleen feeds die browsers toestaan (CORS) – veel nieuwssites doen dat niet.

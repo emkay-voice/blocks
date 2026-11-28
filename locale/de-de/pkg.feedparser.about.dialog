@@ -1,1 +1,1 @@
-Newsfeeds (RSS) lesen – die neuesten Schlagzeilen.
+Lies Newsfeeds (RSS) – die neuesten Schlagzeilen. Hol den Feed mit requests; in Emkay nur Feeds, die Browser erlauben (CORS) – viele Nachrichtenseiten tun es nicht.

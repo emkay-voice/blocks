@@ -303,9 +303,10 @@ json.dumps(_r)`));
     const missing = p.imports.filter((i) => !lines.some((l) => l.trim() === i));
     code = [...missing, ...(missing.length && code.trim() ? [""] : []), code.replace(/\s+$/, ""), p.example].filter((x, i, a) => x !== "" || (i > 0 && a[i - 1] !== "")).join("\n").replace(/^\n+/, "");
     setCode(code);
-    if (p.pip) {
+    const pips = [p.pip, ...(p.also || [])].filter(Boolean);   // also: what its example needs as well
+    if (pips.length) {
       const have = $("mb-packages").value.split(/[,\s]+/).filter(Boolean);
-      if (!have.includes(p.pip)) $("mb-packages").value = [...have, p.pip].join(", ");
+      $("mb-packages").value = [...have, ...pips.filter((x) => !have.includes(x))].join(", ");
       describe();
     }
     editor?.focus();

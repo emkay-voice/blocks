@@ -1,1 +1,1 @@
-Fetch things from the web – weather, facts, anything with an open API.
+Fetch things from the web – weather, facts, anything with an open API. In Emkay only from services that allow browsers (CORS), like open-meteo.com.
