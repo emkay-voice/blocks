@@ -1,5 +1,5 @@
 // Emkay next to the blocks: app.emkay.ai with ?dev in a frame, driven the
-// same way as Emkay Dev drives it (emkay-voice/emkay web/dev.js):
+// same way as Emkay Code drives it (emkay-voice/emkay web/dev.js):
 //
 //   to Emkay    {emkayDev: 1, op, id?, ...}   hello, load, say, translate, lang, python
 //   from Emkay  {emkayDev: 1, op, ...}        hello, result, bus, log

@@ -2,7 +2,7 @@
 //
 // From GitHub (owner/repo, or a link) or a file (a zip, or .emkay-blocks.json):
 //   - a skill made in Blocks comes back as its blocks (blocks.json), with
-//     what was changed in my_blocks.py in Emkay Dev;
+//     what was changed in my_blocks.py in Emkay Code;
 //   - any other OpenVoiceOS skill: Emkay reads its Python (importer.py, with
 //     ast) and each @intent_handler("x.intent") becomes a "when someone says"
 //     with x.intent's sentences in every language, each speak_dialog a "say"

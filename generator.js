@@ -47,7 +47,7 @@
   /**
    * Variables belong to the skill (emkay-voice/blocks#10): a variable "point"
    * is self.point, there between sentences while the skill runs – what you'd
-   * write in Emkay Dev too. Your own blocks see it as skill.point.
+   * write in Emkay Code too. Your own blocks see it as skill.point.
    * A name the skill has already (lang, name, settings …) gets a "_".
    */
   function varAttr(name) {
@@ -188,8 +188,8 @@
     files["pyproject.toml"] = pyproject(n, project, requirements);
     files["README.md"] = readme(n, project, intents, langs);
     files[".gitignore"] = "__pycache__/\n*.egg-info/\nbuild/\ndist/\n";
-    // VS Code (and vscode.dev) offers Emkay Dev when the folder is opened
-    files[".vscode/extensions.json"] = JSON.stringify({ recommendations: ["emkay-voice.emkay-dev"] }, null, 2) + "\n";
+    // VS Code (and vscode.dev) offers Emkay Code when the folder is opened
+    files[".vscode/extensions.json"] = JSON.stringify({ recommendations: ["emkay-voice.emkay-code"] }, null, 2) + "\n";
     for (const lang of langs) {
       // golden utterances: the first two sentences of each; one with a {placeholder} can't be one
       const rows = intents.flatMap((i) => i.lines[lang].filter((u) => !/[{}]/.test(u)).slice(0, 2).map((u) =>
@@ -245,7 +245,7 @@ are in \`blocks.json\` – open that file in Emkay Blocks to change them. The
 skill itself is a normal OpenVoiceOS skill (\`${n.module}/\`), so it runs on any
 OpenVoiceOS, not only on [Emkay](https://emkay.ai).
 
-Want to go further? Open it in [Emkay Dev](https://dev.emkay.ai) and change
+Want to go further? Open it in [Emkay Code](https://dev.emkay.ai/code) and change
 the Python – then the blocks no longer match, and that's fine.
 
 Install: \`pip install git+https://github.com/<you>/${n.name}\`

@@ -514,8 +514,8 @@ function downloadZip() {
 }
 $("download").onclick = downloadZip;
 
-// Continue in Emkay Dev (#9): the skill on the clipboard, where Emkay Dev
-// (emkay-voice/vscode-emkay) picks it up in an empty folder
+// Continue in Emkay Code (#9): the skill on the clipboard, where Emkay Code
+// (emkay-voice/code) picks it up in an empty folder
 async function toDev() {
   const skill = { emkayBlocksSkill: 1, name: current?.name || "", files: repoFiles() };
   let copied = false;
@@ -608,5 +608,13 @@ const script = (src) => new Promise((resolve, reject) => {
   else {
     const json = await (await fetch(vurl("examples/christmas.json"))).json();
     load(G.example(json, shortCode(pageLang)));
+  }
+  // ?open=owner/repo: a skill from a link – the store's "Open in Emkay Blocks" (emkay-voice/dev#4)
+  const open = new URLSearchParams(location.search).get("open");
+  if (open) {
+    history.replaceState(null, "", location.pathname + location.search.replace(/([?&])open=[^&]*&?/, "$1").replace(/[?&]$/, ""));
+    $("od-repo").value = open;
+    $("opendlg").showModal();
+    $("opendlg-form").requestSubmit();
   }
 })();

@@ -23,17 +23,17 @@ and the issues here for the blocks to come.
   language and becomes `.intent`/`.dialog` files, never Python. *Translate
   from English* uses Emkay's own translation, on the device.
 - **Emkay next to the blocks** – *Try it* puts the skill into Emkay
-  (app.emkay.ai with `?dev`, the same bridge as [Emkay Dev](https://dev.emkay.ai)),
+  (app.emkay.ai with `?dev`, the same bridge as [Emkay Code](https://dev.emkay.ai/code)),
   and it reloads as you change the blocks.
 - **The code** – the *The code* tab shows the Python as you snap blocks
-  together. Want more? Take the skill to [Emkay Dev](https://dev.emkay.ai);
+  together. Want more? Take the skill to [Emkay Code](https://dev.emkay.ai/code);
   once you change the Python you've graduated, and that's fine.
 
 - **Your own blocks** – when something is advanced, make a block of your
   own: a name, a few inputs and a small Python function (*My blocks → + New
   block*). In the skill it is a plain function in `my_blocks.py`. Share it as
   a `.emkay-block.json` file; a block from someone else shows all of its
-  Python before you use it. When your Python grows, it's time for Emkay Dev.
+  Python before you use it. When your Python grows, it's time for Emkay Code.
 - **Python the real way** – the Python of your own blocks is written in VS
   Code's editor (Monaco), which knows the skill (`skill.speak`, `skill.settings`
   …) and a short list of good packages: suggestions after a dot, what a name
@@ -45,8 +45,8 @@ and the issues here for the blocks to come.
 - **Variables belong to the skill** – a variable `point` is `self.point`,
   there between sentences while the skill runs; your own blocks use it as
   `skill.point`. *Remember* keeps something for good.
-- **On to Emkay Dev, and back** – *Emkay Dev →* puts the skill on the
-  clipboard, and [Emkay Dev](https://dev.emkay.ai) opens it in an empty
+- **On to Emkay Code, and back** – *Emkay Code →* puts the skill on the
+  clipboard, and [Emkay Code](https://dev.emkay.ai/code) opens it in an empty
   folder. *Open* takes it back – from GitHub or a zip – with what was
   changed in `my_blocks.py`.
 - **Any skill as blocks** – *Open* takes any OpenVoiceOS skill on GitHub (or
@@ -56,10 +56,13 @@ and the issues here for the blocks to come.
   and the rest your own blocks. What can't be blocks (Adapt intents, events
   …) is named, and the files the Python uses come along as they are.
 
-Emkay Blocks is its own part of the Emkay ecosystem, next to Emkay Dev, and
-shares its machinery. Blocks stays small on purpose: simple blocks, your own
-block for the advanced bit, and Emkay Dev after that – blocks → a little
-Python → real OpenVoiceOS development.
+Emkay Blocks is one of the two ways of [Emkay Dev](https://dev.emkay.ai) –
+making skills for Emkay – next to [Emkay Code](https://github.com/emkay-voice/code),
+and shares its machinery. Blocks stays small on purpose: simple blocks, your own
+block for the advanced bit, and Emkay Code after that – blocks → a little
+Python → all the code, and back.
+
+`https://blocks.emkay.ai/?open=owner/repo` opens a skill on GitHub as blocks.
 
 ## How it's made
 
@@ -73,7 +76,7 @@ Python → real OpenVoiceOS development.
 | The page | `index.html`, `app.js` |
 | Your own blocks (editor, share, import, Show its Python) | `myblocks.js`; their Python: `defineMyBlocks` in `blocks/core.js` |
 | Opening a skill as blocks | `importer.js` (GitHub, zip, the blocks), `importer.py` (the Python, in Emkay) |
-| On to Emkay Dev | `toDev` in `app.js`; Emkay Dev's side is in [vscode-emkay](https://github.com/emkay-voice/vscode-emkay) |
+| On to Emkay Code | `toDev` in `app.js`; Emkay Code's side is in [code](https://github.com/emkay-voice/code) |
 | The Python editor and the package guide | `pyhelp.js`, `blocks/packages.json`, VS Code's editor in `vendor/monaco/` (`tools/build_monaco.sh`) |
 | Emkay next to the blocks | `emkay.js` (Emkay's side: `web/dev.js` in [emkay-voice/emkay](https://github.com/emkay-voice/emkay)) |
 | Download skill | `zip.js` |
