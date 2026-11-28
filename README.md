@@ -34,6 +34,14 @@ and the issues here for the blocks to come.
   block*). In the skill it is a plain function in `my_blocks.py`. Share it as
   a `.emkay-block.json` file; a block from someone else shows all of its
   Python before you use it. When your Python grows, it's time for Emkay Dev.
+- **Python the real way** – the Python of your own blocks is written in VS
+  Code's editor (Monaco), which knows the skill (`skill.speak`, `skill.settings`
+  …) and a short list of good packages: suggestions after a dot, what a name
+  is when you hover it, and Emkay checking the Python as you write. *Python
+  packages…* lists a few good ones – in Python already, OpenVoiceOS' own
+  helpers, and some to install – and puts one into the block.
+- **Every block shows its Python** – right-click any block, Emkay's or
+  Blockly's: *Show its Python*. Make your own block from it, and change it.
 
 Emkay Blocks is its own part of the Emkay ecosystem, next to Emkay Dev, and
 shares its machinery. Blocks stays small on purpose: simple blocks, your own
@@ -50,7 +58,8 @@ Python → real OpenVoiceOS development.
 | Every text, by language | `locale/<lang>/<key>.dialog` → `texts.json` (`tools/build.js`) |
 | Blocks → skill | `generator.js` |
 | The page | `index.html`, `app.js` |
-| Your own blocks (editor, share, import) | `myblocks.js`; their Python: `defineMyBlocks` in `blocks/core.js` |
+| Your own blocks (editor, share, import, Show its Python) | `myblocks.js`; their Python: `defineMyBlocks` in `blocks/core.js` |
+| The Python editor and the package guide | `pyhelp.js`, `blocks/packages.json`, VS Code's editor in `vendor/monaco/` (`tools/build_monaco.sh`) |
 | Emkay next to the blocks | `emkay.js` (Emkay's side: `web/dev.js` in [emkay-voice/emkay](https://github.com/emkay-voice/emkay)) |
 | Download skill | `zip.js` |
 | Examples | `examples/` |

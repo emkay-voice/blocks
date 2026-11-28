@@ -86,30 +86,37 @@ function editorInputs() {
 function signature() {
   const params = ["skill", ...editorInputs().map((i) => EB.pyName(i.name))].join(", ");
   $("mb-sig").textContent = `def ${EB.pyName($("mb-name").value)}(${params}):`;
+  PyEditor.setParams(editorInputs().map((i) => EB.pyName(i.name)));
 }
 
-function openBlockEditor(b) {
+/** Edit block `b`, or make a new one – from `start` ({name, kind, code}) when given. */
+function openBlockEditor(b, start = null) {
   editing = b;
   $("mb-title").textContent = b ? t("ui.my.title_edit") : t("ui.my.title_new");
-  $("mb-name").value = b ? b.name : "";
-  for (const r of document.querySelectorAll('input[name="mb-kind"]')) r.checked = r.value === (b ? b.kind : "do");
+  $("mb-name").value = b ? b.name : start?.name || "";
+  for (const r of document.querySelectorAll('input[name="mb-kind"]')) r.checked = r.value === (b ? b.kind : start?.kind || "do");
   $("mb-inputs").innerHTML = "";
   for (const i of b ? b.inputs : []) inputRow(i);
-  $("mb-code").value = b ? b.code : 'skill.speak("Hello!")';
+  PyEditor.open(b ? b.code : start?.code || 'skill.speak("Hello!")', (b ? b.inputs : []).map((i) => EB.pyName(i.name)));
   $("mb-packages").value = b ? (b.packages || []).join(", ") : "";
   $("mb-delete").hidden = $("mb-export").hidden = !b;
   $("mb-err").textContent = "";
   signature();
   $("myblock").showModal();
-  $("mb-name").focus();
+  if (!b) $("mb-name").focus();
 }
 
 $("mb-name").oninput = signature;
 $("mb-add").onclick = () => { inputRow(); signature(); };
 $("mb-cancel").onclick = () => $("myblock").close();
+// Escape in the Python closes the editor's suggestions, not the whole dialog
+$("myblock").addEventListener("cancel", (e) => {
+  if (document.activeElement?.closest("#mb-monaco, #mb-overflow")) e.preventDefault();
+});
+$("mb-pkgs").onclick = () => PyEditor.guide();
 $("useblock").querySelector("#ub-cancel").onclick = () => $("useblock").close();
 
-// Tab in the Python writes four spaces (Python's indentation), Shift+Tab takes them away
+// (the plain text box, until VS Code's editor is here) Tab in the Python writes four spaces (Python's indentation), Shift+Tab takes them away
 $("mb-code").onkeydown = (e) => {
   if (e.key !== "Tab") return;
   e.preventDefault();
@@ -140,7 +147,7 @@ $("myblock-form").onsubmit = (e) => {
   const block = {
     id: editing ? editing.id : Date.now().toString(36),
     name, kind, inputs,
-    code: $("mb-code").value.replace(/\s+$/, ""),
+    code: PyEditor.getCode().replace(/\s+$/, ""),
     packages: $("mb-packages").value.split(/[,\s]+/).map((x) => x.trim()).filter(Boolean),
   };
   if (editing) project.myBlocks[project.myBlocks.indexOf(editing)] = block;
@@ -192,3 +199,57 @@ $("ub-use").onclick = () => {
   $("useblock").close();
   refreshMyBlocks(block);
 };
+
+// ------------------------------------------- the Python of any block
+// Right-click a block (Emkay's, Blockly's, or your own): Show its Python –
+// what it becomes in the skill. A block whose Python stands on its own can
+// become a block of your own, to change: that's how you learn the real thing.
+
+/** {code, own}: the Python this block makes, and – if it can be one – the body of your own block. */
+function pythonOfBlock(block) {
+  update();   // the generator has just run over the whole skill (names, dialogs)
+  const gen = python.pythonGenerator;
+  const keep = gen.definitions_;
+  gen.definitions_ = {};
+  let out, defs;
+  try { out = gen.blockToCode(block, true); } finally {
+    defs = Object.entries(gen.definitions_).filter(([k]) => k !== "variables").map(([, v]) => v);
+    gen.definitions_ = keep;
+  }
+  const value = Array.isArray(out);
+  const line = value ? out[0] : String(out || "").replace(/\n+$/, "");
+  const code = [...defs, ...(defs.length ? [""] : []), line].join("\n");
+  // your own block can't use the skill's dialogs or what was said: those stay blocks
+  const ownable = !/speak_dialog|get_response\(|ask_yesno\(|message\.|my_blocks\./.test(code) && line.trim();
+  const body = [...defs, ...(defs.length ? [""] : []), value ? `return ${line}` : line].join("\n").replace(/\bself\b/g, "skill");
+  return { code, value, own: ownable ? body : null, dialogs: /speak_dialog|get_response\(|ask_yesno\(/.test(code) };
+}
+
+let viewing = null;
+function showPython(block) {
+  const r = pythonOfBlock(block);
+  viewing = { block, ...r };
+  const name = block.toString().replace(/\s+/g, " ").trim().slice(0, 40);
+  $("pv-title").textContent = fmt("ui.my.view_title", { name });
+  $("pv-code").innerHTML = highlight(r.code || "# –");
+  $("pv-note").textContent = r.dialogs ? t("ui.my.view_dialog_note") : "";
+  $("pv-copy").hidden = !r.own;
+  $("pyview").showModal();
+}
+$("pv-close").onclick = () => $("pyview").close();
+$("pv-copy").onclick = () => {
+  const { block, value, own } = viewing;
+  const name = fmt("ui.my.copy_name", { name: block.toString().replace(/\s+/g, " ").trim() }).slice(0, 40);
+  $("pyview").close();
+  openBlockEditor(null, { name, kind: value ? "value" : "do", code: own });
+};
+
+Blockly.ContextMenuRegistry.registry.register({
+  id: "emkay_show_python",
+  scopeType: Blockly.ContextMenuRegistry.ScopeType.BLOCK,
+  displayText: () => t("ui.my.show_python"),
+  // on the workspace: the generator names its variables there
+  preconditionFn: (scope) => (scope.block.workspace === ws ? "enabled" : "hidden"),
+  callback: (scope) => showPython(scope.block),
+  weight: -1,
+});

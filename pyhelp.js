@@ -1,0 +1,231 @@
+// Emkay Blocks – the Python of your own blocks, written the way it's done
+// for real (emkay-voice/blocks#6):
+//
+//   - VS Code's editor (Monaco, vendor/monaco), loaded the first time a
+//     block is opened; until then – or without it – a plain text box
+//   - it knows the skill (skill.speak, skill.settings, …) and a short list
+//     of good packages (blocks/packages.json): suggestions after a dot, and
+//     what a name is when you hover it
+//   - Emkay checks the Python as you write, when it runs next to the blocks
+//   - the package guide: a few good packages, what they are for, and Use
+//     puts one into the block
+//
+// Uses app.js' page state (t, fmt, $, EmkayBridge) and myblocks.js' inputs.
+"use strict";
+
+const PyEditor = (() => {
+  let editor = null, loading = null, info = null, params = [], timer = null, checks = 0;
+
+  function loadMonaco() {
+    if (loading) return loading;
+    loading = new Promise((resolve) => {
+      const css = document.createElement("link");
+      css.rel = "stylesheet";
+      css.href = "vendor/monaco/monaco.css";
+      document.head.append(css);
+      const s = document.createElement("script");
+      s.src = "vendor/monaco/monaco.js";
+      s.onload = () => resolve(!!window.monaco);
+      s.onerror = () => resolve(false);
+      document.head.append(s);
+    });
+    return loading;
+  }
+
+  async function packages() {
+    if (!info) info = await (await fetch("blocks/packages.json")).json();
+    return info;
+  }
+
+  // ------------------------------------------------------------ the code
+  function getCode() { return editor ? editor.getValue() : $("mb-code").value; }
+  function setCode(code) {
+    $("mb-code").value = code;
+    if (editor && editor.getValue() !== code) editor.setValue(code);
+  }
+
+  /** The block's inputs changed: they are the function's parameters. */
+  function setParams(p) { params = p; clearTimeout(timer); timer = setTimeout(check, 700); }
+
+  /** The dialog opened with this code; Monaco takes over once it's here. */
+  async function open(code, p) {
+    params = p;
+    setCode(code);
+    $("mb-pkglist").hidden = true;
+    $("mb-check").textContent = "";
+    const [ok] = await Promise.all([loadMonaco(), packages()]);
+    if (ok && !editor) create();
+    if (editor) {
+      editor.setValue(code);
+      $("mb-code").hidden = true;
+      $("mb-monaco").hidden = false;
+      editor.layout();
+      editor.focus();
+    }
+    check();
+  }
+
+  function create() {
+    monaco.editor.defineTheme("emkay", {
+      base: "vs-dark", inherit: true, rules: [],
+      colors: { "editor.background": "#0a0d11", "editorGutter.background": "#0a0d11" },
+    });
+    editor = monaco.editor.create($("mb-monaco"), {
+      value: "", language: "python", theme: "emkay",
+      minimap: { enabled: false }, fontSize: 13, tabSize: 4, insertSpaces: true,
+      scrollBeyondLastLine: false, automaticLayout: true, wordWrap: "on",
+      // the hovers and suggestions live inside the dialog, which is on top of everything
+      fixedOverflowWidgets: true, overflowWidgetsDomNode: $("mb-overflow"),
+    });
+    editor.onDidChangeModelContent(() => {
+      $("mb-code").value = editor.getValue();
+      clearTimeout(timer);
+      timer = setTimeout(check, 700);
+    });
+    teach();
+  }
+
+  // ----------------------------------------- what the editor knows
+  /** The members after a dot: skill., skill.gui., random., … */
+  function membersOf(prefix) {
+    if (prefix === "skill") return info.skill;
+    if (prefix === "skill.gui") return info.gui;
+    const p = info.packages.find((x) => x.module === prefix || x.module.split(".").pop() === prefix ||
+      (x.id === "datetime" && (prefix === "date" || prefix === "datetime")));
+    return p ? p.members : null;
+  }
+
+  /** A name brought in with "from … import name" (nice_date, now_local, …). */
+  function imported(name) {
+    const code = getCode();
+    for (const p of info.packages) {
+      if (p.members[name] && new RegExp(`from\\s+${p.module.replace(/\./g, "\\.")}\\s+import\\s+[^\\n]*\\b${name}\\b`).test(code)) return p.members[name];
+    }
+    return null;
+  }
+
+  function teach() {
+    const K = monaco.languages.CompletionItemKind;
+    monaco.languages.registerCompletionItemProvider("python", {
+      triggerCharacters: ["."],
+      provideCompletionItems(model, pos) {
+        const line = model.getLineContent(pos.lineNumber).slice(0, pos.column - 1);
+        const w = model.getWordUntilPosition(pos);
+        const range = { startLineNumber: pos.lineNumber, endLineNumber: pos.lineNumber, startColumn: w.startColumn, endColumn: w.endColumn };
+        const out = [];
+        const add = (label, [sig, doc], kind) => out.push({ label, kind, insertText: label, detail: sig, documentation: { value: doc }, range });
+        const dot = line.match(/([A-Za-z_][\w.]*)\.\w*$/);
+        if (dot) {
+          for (const [k, v] of Object.entries(membersOf(dot[1]) || {})) add(k, v, K.Method);
+        } else if (/^\s*(import|from)\s+[\w.]*$/.test(line)) {
+          for (const p of info.packages) add(p.module, [p.imports[0], t(`pkg.${p.id}.about`)], K.Module);
+        } else {
+          add("skill", ["skill", t("ui.my.hover_skill")], K.Variable);
+          for (const p of params) add(p, [p, t("ui.my.hover_input")], K.Variable);
+          for (const p of info.packages) for (const [k, v] of Object.entries(p.members)) if (imported(k)) add(k, v, K.Function);
+        }
+        return { suggestions: out };
+      },
+    });
+    monaco.languages.registerHoverProvider("python", {
+      provideHover(model, pos) {
+        const w = model.getWordAtPosition(pos);
+        if (!w) return null;
+        const before = model.getLineContent(pos.lineNumber).slice(0, w.startColumn - 1);
+        const dot = before.match(/([A-Za-z_][\w.]*)\.$/);
+        let hit = null;
+        if (dot) hit = (membersOf(dot[1]) || {})[w.word];
+        else if (w.word === "skill") hit = ["skill", t("ui.my.hover_skill")];
+        else if (params.includes(w.word)) hit = [w.word, t("ui.my.hover_input")];
+        else {
+          const p = info.packages.find((x) => x.module === w.word || x.module.split(".").pop() === w.word);
+          hit = p ? [p.imports[0], t(`pkg.${p.id}.about`)] : imported(w.word);
+        }
+        if (!hit) return null;
+        return {
+          range: new monaco.Range(pos.lineNumber, w.startColumn, pos.lineNumber, w.endColumn),
+          contents: [{ value: "```python\n" + hit[0] + "\n```" }, { value: hit[1] }],
+        };
+      },
+    });
+  }
+
+  // ------------------------------------------- Emkay checks the Python
+  /** Compiled in Emkay's Python: a mistake is underlined where it is. */
+  async function check() {
+    const status = $("mb-check");
+    if (!window.EmkayBridge || !EmkayBridge.ready) {
+      status.className = "help";
+      status.textContent = t("ui.my.check_off");
+      if (editor) monaco.editor.setModelMarkers(editor.getModel(), "emkay", []);
+      return;
+    }
+    const n = ++checks;
+    const src = EB.myBlockPython({ name: $("mb-name").value || "my_block", inputs: params.map((name) => ({ name })), code: getCode() });
+    let r;
+    try {
+      r = JSON.parse(await EmkayBridge.python(`
+import json
+try:
+    compile(${JSON.stringify(src)}, "my_blocks.py", "exec")
+    _r = {"ok": True}
+except SyntaxError as _e:
+    _r = {"ok": False, "line": _e.lineno or 1, "col": _e.offset or 1, "msg": _e.msg}
+json.dumps(_r)`));
+    } catch { return; }
+    if (n !== checks) return;   // a newer check is on its way
+    const line = Math.max(1, (r.line || 1) - 1);   // line 1 is "def …:", the code starts on line 2
+    status.className = r.ok ? "ok" : "err";
+    status.textContent = r.ok ? t("ui.my.check_ok") : fmt("ui.my.check_err", { line, msg: r.msg });
+    if (editor) {
+      monaco.editor.setModelMarkers(editor.getModel(), "emkay", r.ok ? [] : [{
+        severity: monaco.MarkerSeverity.Error, message: r.msg,
+        startLineNumber: line, endLineNumber: line, startColumn: Math.max(1, r.col - 4), endColumn: 1000,
+      }]);
+    }
+  }
+
+  // ------------------------------------------------------ the package guide
+  async function guide() {
+    const box = $("mb-pkglist");
+    if (!box.hidden) { box.hidden = true; return; }
+    await packages();
+    box.innerHTML = `<p class="help"></p>`;
+    box.firstChild.textContent = t("ui.my.pkgs_lead");
+    for (const group of ["python", "ovos", "install"]) {
+      const h = document.createElement("h3");
+      h.textContent = t(`ui.my.group_${group}`);
+      box.append(h);
+      for (const p of info.packages.filter((x) => x.group === group)) {
+        const row = document.createElement("div");
+        row.className = "pkg";
+        row.innerHTML = `<div><code></code><p></p></div><button type="button" class="btn"></button>`;
+        row.querySelector("code").textContent = p.module + (p.pip && p.group === "install" ? `  (pip: ${p.pip})` : "");
+        row.querySelector("p").textContent = t(`pkg.${p.id}.about`);
+        row.querySelector("button").textContent = t("ui.my.use");
+        row.querySelector("button").onclick = () => use(p);
+        box.append(row);
+      }
+    }
+    box.hidden = false;
+  }
+
+  /** Put a package into the block: its imports on top, its example below. */
+  function use(p) {
+    let code = getCode();
+    if (/^\s*skill\.speak\("Hello!"\)\s*$/.test(code)) code = "";   // the new block's placeholder goes
+    const lines = code.split("\n");
+    const missing = p.imports.filter((i) => !lines.some((l) => l.trim() === i));
+    code = [...missing, ...(missing.length && code.trim() ? [""] : []), code.replace(/\s+$/, ""), p.example].filter((x, i, a) => x !== "" || (i > 0 && a[i - 1] !== "")).join("\n").replace(/^\n+/, "");
+    setCode(code);
+    if (p.pip) {
+      const have = $("mb-packages").value.split(/[,\s]+/).filter(Boolean);
+      if (!have.includes(p.pip)) $("mb-packages").value = [...have, p.pip].join(", ");
+    }
+    $("mb-pkglist").hidden = true;
+    editor?.focus();
+    check();
+  }
+
+  return { open, getCode, setCode, setParams, check, guide };
+})();

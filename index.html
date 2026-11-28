@@ -82,6 +82,7 @@
   #chat div { padding: 6px 12px; border-radius: 14px; max-width: 88%; font-size: 14px; }
   #chat .me { align-self: flex-end; background: #1b2430; color: var(--soft); }
   #chat .emkay { align-self: flex-start; background: #0f3550; color: #fff; }
+  #chat .note { align-self: flex-start; background: none; color: var(--warn); font-size: 12px; padding: 0 12px; }
   #chat .err { align-self: stretch; background: #3a1418; color: #ffb3b3; font: 12px ui-monospace, Menlo, monospace; white-space: pre-wrap; }
 
   .code { padding: 12px; }
@@ -116,6 +117,14 @@
   dialog .err { font-size: 13px; color: var(--bad); margin: 0; min-height: 1em; }
   dialog .buttons { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
   dialog .buttons .left { margin-right: auto; display: flex; gap: 8px; }
+  dialog pre.code .k { color: #569cd6; } dialog pre.code .s { color: #ce9178; } dialog pre.code .c { color: #6a9955; } dialog pre.code .f { color: #dcdcaa; }
+  #mb-monaco { height: 220px; border: 1px solid var(--line); border-top: 0; border-radius: 0 0 10px 10px; overflow: hidden; }
+  #mb-check { margin-top: 6px; } #mb-check.ok { color: var(--good); } #mb-check.err { color: var(--bad); }
+  #mb-pkglist { margin-top: 8px; background: var(--card2); border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px 10px; max-height: 300px; overflow: auto; }
+  #mb-pkglist h3 { font-size: 13px; font-weight: 500; color: var(--soft); margin: 12px 0 4px; }
+  #mb-pkglist .pkg { display: flex; gap: 10px; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); }
+  #mb-pkglist .pkg div { flex: 1; } #mb-pkglist .pkg code { font: 13px ui-monospace, Menlo, monospace; color: #dcdcaa; }
+  #mb-pkglist .pkg p { margin: 2px 0 0; font-size: 13px; color: var(--soft); }
   dialog .x { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 18px; padding: 0 6px; }
 
   footer { color: var(--muted); font-size: 12px; text-align: center; padding: 6px; border-top: 1px solid var(--line); }
@@ -197,8 +206,11 @@
     <div><span class="l" data-t="ui.my.inputs"></span><div id="mb-inputs"></div>
       <button type="button" class="btn" id="mb-add" data-t="ui.my.add_input"></button></div>
     <div><label class="l" for="mb-code" data-t="ui.my.code"></label>
-      <code class="sig" id="mb-sig"></code><textarea class="code" id="mb-code" spellcheck="false"></textarea></div>
+      <code class="sig" id="mb-sig"></code><textarea class="code" id="mb-code" spellcheck="false"></textarea>
+      <div id="mb-monaco" hidden></div>
+      <p class="help" id="mb-check"></p></div>
     <p class="help" data-t="ui.my.help"></p>
+    <div><button type="button" class="btn" id="mb-pkgs" data-t="ui.my.pkgs_btn"></button><div id="mb-pkglist" hidden></div></div>
     <div><label class="l" for="mb-packages" data-t="ui.my.packages"></label><input type="text" id="mb-packages" placeholder="requests"></div>
     <p class="err" id="mb-err"></p>
     <div class="buttons">
@@ -208,6 +220,7 @@
       <button type="submit" class="btn go" id="mb-save" data-t="ui.my.save"></button>
     </div>
   </form>
+  <div id="mb-overflow" class="monaco-editor"></div>
 </dialog>
 
 <!-- someone else's block: its Python is shown before it is used -->
@@ -223,6 +236,19 @@
     </div>
   </form>
 </dialog>
+<!-- the Python a block becomes – built-in blocks too, for inspiration -->
+<dialog id="pyview">
+  <form method="dialog">
+    <h2 id="pv-title"></h2>
+    <p class="help" data-t="ui.my.view_lead"></p>
+    <pre class="code" id="pv-code"></pre>
+    <p class="help" id="pv-note"></p>
+    <div class="buttons">
+      <button type="button" class="btn" id="pv-close" data-t="ui.my.cancel"></button>
+      <button type="button" class="btn go" id="pv-copy" data-t="ui.my.view_copy"></button>
+    </div>
+  </form>
+</dialog>
 <input type="file" id="blockfile" accept=".json,application/json" hidden>
 <footer data-t="ui.footer"></footer>
 
@@ -235,6 +261,7 @@
 <script src="zip.js"></script>
 <script src="emkay.js"></script>
 <script src="app.js"></script>
+<script src="pyhelp.js"></script>
 <script src="myblocks.js"></script>
 </body>
 </html>

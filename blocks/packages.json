@@ -1,0 +1,118 @@
+{
+  "_": "Python packages to start with, for your own blocks – a short list, not all of them. Each: id (its texts are pkg.<id>.about), group (python: in Python already; ovos: OpenVoiceOS' own, in every OVOS; install: installed with the skill), pip (what goes into the skill's dependencies), imports (put at the top of the block), example (put where you write), members (what the editor tells you when you hover or type a dot – in English, like VS Code).",
+  "packages": [
+    {
+      "id": "random", "group": "python", "module": "random", "pip": null,
+      "imports": ["import random"],
+      "example": "return random.choice([\"heads\", \"tails\"])",
+      "members": {
+        "randint": ["randint(a, b)", "A whole number from `a` to `b`, both included. `random.randint(1, 6)` is a dice."],
+        "choice": ["choice(seq)", "One thing from a list, picked at random."],
+        "shuffle": ["shuffle(x)", "Mixes a list in place, like a deck of cards."],
+        "random": ["random()", "A number from 0.0 up to (not including) 1.0."],
+        "sample": ["sample(population, k)", "`k` different things from a list."]
+      }
+    },
+    {
+      "id": "datetime", "group": "python", "module": "datetime", "pip": null,
+      "imports": ["from datetime import date, datetime, timedelta"],
+      "example": "days = (date(date.today().year, 12, 24) - date.today()).days\nreturn days",
+      "members": {
+        "date": ["date(year, month, day)", "A day in the calendar. `date.today()` is today."],
+        "datetime": ["datetime(year, month, day, hour=0, minute=0)", "A day and a time. For the time where Emkay is, use `now_local()` from `ovos_utils.time`."],
+        "timedelta": ["timedelta(days=0, hours=0, minutes=0, seconds=0)", "A length of time: `date.today() + timedelta(days=7)` is a week from now."],
+        "today": ["date.today()", "Today's date."]
+      }
+    },
+    {
+      "id": "math", "group": "python", "module": "math", "pip": null,
+      "imports": ["import math"],
+      "example": "return round(math.sqrt(number), 2)",
+      "members": {
+        "sqrt": ["sqrt(x)", "The square root of `x`."],
+        "pi": ["pi", "3.14159… – the circle number."],
+        "floor": ["floor(x)", "Rounds down to a whole number."],
+        "ceil": ["ceil(x)", "Rounds up to a whole number."],
+        "pow": ["pow(x, y)", "`x` to the power of `y`."]
+      }
+    },
+    {
+      "id": "statistics", "group": "python", "module": "statistics", "pip": null,
+      "imports": ["import statistics"],
+      "example": "return statistics.mean([4, 8, 15, 16, 23, 42])",
+      "members": {
+        "mean": ["mean(data)", "The average of a list of numbers."],
+        "median": ["median(data)", "The middle number of a list."]
+      }
+    },
+    {
+      "id": "ovos_time", "group": "ovos", "module": "ovos_utils.time", "pip": null,
+      "imports": ["from ovos_utils.time import now_local"],
+      "example": "return now_local().hour",
+      "members": {
+        "now_local": ["now_local()", "The date and time right now, where Emkay is (its time zone). `.hour`, `.minute`, `.weekday()`…"]
+      }
+    },
+    {
+      "id": "ovos_date_parser", "group": "ovos", "module": "ovos_date_parser", "pip": "ovos-date-parser",
+      "imports": ["from ovos_date_parser import nice_date, nice_time, nice_duration", "from ovos_utils.time import now_local"],
+      "example": "skill.speak(nice_date(now_local(), skill.lang))",
+      "members": {
+        "nice_date": ["nice_date(dt, lang)", "A date, the way it is said in that language: *\"saturday, november twenty-eighth, twenty twenty-six\"*. Use `skill.lang`."],
+        "nice_time": ["nice_time(dt, lang, speech=True)", "A time, the way it is said: *\"eleven fourteen\"*."],
+        "nice_duration": ["nice_duration(seconds, lang)", "A length of time in words: *\"one hour two minutes five seconds\"*."],
+        "nice_relative_time": ["nice_relative_time(when, relative_to, lang)", "*\"in 5 minutes\"*, *\"2 days ago\"*."],
+        "extract_datetime": ["extract_datetime(text, anchorDate=None, lang)", "Finds a date or time in what was said: *\"tomorrow at 8\"* → a datetime."]
+      }
+    },
+    {
+      "id": "ovos_number_parser", "group": "ovos", "module": "ovos_number_parser", "pip": "ovos-number-parser",
+      "imports": ["from ovos_number_parser import pronounce_number, extract_number"],
+      "example": "skill.speak(pronounce_number(1234, skill.lang))",
+      "members": {
+        "pronounce_number": ["pronounce_number(number, lang)", "A number in words, in that language: *\"one thousand two hundred and thirty-four\"*."],
+        "extract_number": ["extract_number(text, lang)", "Finds a number in what was said: *\"I want three cakes\"* → `3`. `False` when there is none."]
+      }
+    },
+    {
+      "id": "ovos_parse", "group": "ovos", "module": "ovos_utils.parse", "pip": null,
+      "imports": ["from ovos_utils.parse import match_one"],
+      "example": "best, score = match_one(answer, [\"red\", \"green\", \"blue\"])\nreturn best",
+      "members": {
+        "match_one": ["match_one(query, choices)", "The choice closest to what was said, and how close (0–1): *\"æble\"* → `(\"æbler\", 0.89)`. Good for answers that are almost right."]
+      }
+    },
+    {
+      "id": "requests", "group": "install", "module": "requests", "pip": "requests",
+      "imports": ["import requests"],
+      "example": "data = requests.get(\"https://api.open-meteo.com/v1/forecast?latitude=55.68&longitude=12.57&current=temperature_2m\").json()\nreturn data[\"current\"][\"temperature_2m\"]",
+      "members": {
+        "get": ["get(url, params=None, timeout=None)", "Fetches a page or an API from the web. In Emkay (a browser) only from services that allow browsers – and Guardian's network log shows every call."],
+        "post": ["post(url, json=None)", "Sends something to a web service."]
+      }
+    },
+    {
+      "id": "feedparser", "group": "install", "module": "feedparser", "pip": "feedparser",
+      "imports": ["import feedparser"],
+      "example": "feed = feedparser.parse(\"https://hnrss.org/frontpage\")\nskill.speak(feed.entries[0].title)",
+      "members": {
+        "parse": ["parse(url)", "Reads a news feed (RSS/Atom): `feed.entries[0].title` is the newest headline. In Emkay only feeds that allow browsers."]
+      }
+    }
+  ],
+  "skill": {
+    "speak": ["skill.speak(text)", "Emkay says `text`. For a sentence in every language, use a *say* block instead – this one says exactly what you write."],
+    "speak_dialog": ["skill.speak_dialog(name, data)", "Says a line from the skill's `.dialog` file `name`, in the language Emkay speaks."],
+    "get_response": ["skill.get_response(question)", "Asks and waits for the answer: `answer = skill.get_response(\"What's your name?\")`. `None` if nobody answers."],
+    "ask_yesno": ["skill.ask_yesno(question)", "Asks a yes/no question: `\"yes\"`, `\"no\"`, or what was said."],
+    "ask_selection": ["skill.ask_selection(options, question)", "Lets them pick one: `skill.ask_selection([\"tea\", \"coffee\"], \"Which one?\")`."],
+    "settings": ["skill.settings", "The skill's own memory – kept when Emkay restarts: `skill.settings[\"best\"] = 42`, `skill.settings.get(\"best\", 0)`."],
+    "gui": ["skill.gui", "Emkay's screen: `skill.gui.show_text(\"Hi!\")`, `skill.gui.show_image(url)`."],
+    "lang": ["skill.lang", "The language Emkay speaks right now, like `\"da-DK\"` – give it to `nice_date` or `pronounce_number`."],
+    "log": ["skill.log", "Writes to Emkay's log: `skill.log.info(\"got here\")` – handy while you find a mistake."]
+  },
+  "gui": {
+    "show_text": ["skill.gui.show_text(text)", "Shows a text big on Emkay's screen."],
+    "show_image": ["skill.gui.show_image(url)", "Shows a picture from the web on Emkay's screen."]
+  }
+}

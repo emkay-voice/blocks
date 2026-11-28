@@ -372,6 +372,10 @@ function chat(kind, text) {
 }
 EmkayBridge.on("bus", (msg) => {
   if (msg.type === "speak" || msg.type === "ovos.utterance.speak") chat("emkay", msg.data?.utterance ?? "");
+  // another skill took the sentence: say which, so it's clear why your skill didn't answer
+  else if (msg.type === "ovos.intent.matched" && current && msg.data?.skill_id && msg.data.skill_id !== current.skillId) {
+    chat("note", fmt("ui.answered_by", { skill: msg.data.skill_id }));
+  }
   else if (msg.type === "recognizer_loop:utterance") chat("me", (msg.data?.utterances || []).join(" / "));
   else if (msg.type === "mycroft.skill.handler.error") chat("err", `✗ ${msg.data?.name || ""}: ${msg.data?.exception || msg.data?.error || ""}`);
 });
