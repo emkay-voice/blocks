@@ -1,0 +1,1 @@
+Eine Automation in Home Assistant schickt es – es hat geklingelt, die Waschmaschine ist fertig: die Aktion ovos.send_message der OpenVoiceOS-Integration, Typ emkay.ha.doorbell (dein Wort). Mitgeschickte Daten sind „aus der Nachricht …“.

@@ -1,0 +1,1 @@
+Uma automação no Home Assistant envia-o – tocaram à campainha, a máquina de lavar acabou: a ação ovos.send_message da integração OpenVoiceOS, tipo emkay.ha.doorbell (a palavra que escreveste). Os dados enviados são “da mensagem …”.

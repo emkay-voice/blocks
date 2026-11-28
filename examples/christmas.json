@@ -15,18 +15,18 @@
   "eu": "Gabonetarako egunak"
  },
  "description": {
-  "en": "Counts the days until Christmas Eve.",
-  "da": "Tæller dagene til juleaften.",
-  "de": "Zählt die Tage bis Heiligabend.",
-  "nl": "Telt de dagen tot kerstavond.",
-  "fr": "Compte les jours jusqu'au réveillon de Noël.",
-  "es": "Cuenta los días que faltan para Nochebuena.",
-  "it": "Conta i giorni che mancano alla vigilia di Natale.",
-  "pt-br": "Conta os dias até a véspera de Natal.",
-  "pt": "Conta os dias até à véspera de Natal.",
-  "ca": "Compta els dies que falten per a la nit de Nadal.",
-  "gl": "Conta os días que faltan para a noite de Nadal.",
-  "eu": "Gabonetarako falta diren egunak zenbatzen ditu."
+  "en": "Counts the days until Christmas Eve. And on the day itself, at eight in the morning, it says Merry Christmas by itself.",
+  "da": "Tæller dagene til juleaften. Og på selve dagen klokken otte siger den glædelig jul af sig selv.",
+  "de": "Zählt die Tage bis Heiligabend. Und am Tag selbst sagt es um acht Uhr morgens von selbst Frohe Weihnachten.",
+  "nl": "Telt de dagen tot kerstavond. En op de dag zelf zegt hij om acht uur 's ochtends uit zichzelf vrolijk kerstfeest.",
+  "fr": "Compte les jours jusqu'au réveillon de Noël. Et le jour même, à huit heures, il dit Joyeux Noël tout seul.",
+  "es": "Cuenta los días que faltan para Nochebuena. Y el mismo día, a las ocho de la mañana, dice Feliz Navidad por sí solo.",
+  "it": "Conta i giorni che mancano alla vigilia di Natale. E il giorno stesso, alle otto del mattino, dice Buon Natale da solo.",
+  "pt-br": "Conta os dias até a véspera de Natal. E no próprio dia, às oito da manhã, ele diz Feliz Natal sozinho.",
+  "pt": "Conta os dias até à véspera de Natal. E no próprio dia, às oito da manhã, diz Feliz Natal sozinho.",
+  "ca": "Compta els dies que falten per a la nit de Nadal. I el mateix dia, a les vuit del matí, diu Bon Nadal tot sol.",
+  "gl": "Conta os días que faltan para a noite de Nadal. E o mesmo día, ás oito da mañá, di Bo Nadal el só.",
+  "eu": "Gabonetarako falta diren egunak zenbatzen ditu. Eta egun berean, goizeko zortzietan, Eguberri on esaten du berak bakarrik."
  },
  "langs": [
   "en-US",
@@ -181,6 +181,36 @@
              }
             }
            }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "type": "emkay_on_date",
+     "x": 30,
+     "y": 330,
+     "fields": {
+      "DAY": 24,
+      "MONTH": 12,
+      "HOUR": 8,
+      "MINUTE": 0
+     },
+     "inputs": {
+      "DO": {
+       "block": {
+        "type": "emkay_sound",
+        "fields": {
+         "SOUND": "fanfare"
+        },
+        "next": {
+         "block": {
+          "type": "emkay_say",
+          "data": "{\"en-US\": \"Merry Christmas!\", \"da-DK\": \"Glædelig jul!\", \"de-DE\": \"Frohe Weihnachten!\", \"nl-NL\": \"Vrolijk kerstfeest!\", \"fr-FR\": \"Joyeux Noël !\", \"es-ES\": \"¡Feliz Navidad!\", \"it-IT\": \"Buon Natale!\", \"pt-BR\": \"Feliz Natal!\", \"pt-PT\": \"Feliz Natal!\", \"ca-ES\": \"Bon Nadal!\", \"gl-ES\": \"Bo Nadal!\", \"eu-ES\": \"Eguberri on!\"}",
+          "fields": {
+           "TEXT": "Merry Christmas!"
           }
          }
         }

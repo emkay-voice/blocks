@@ -55,7 +55,16 @@ for d in sorted(Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/emkay-blocks-ch
             bad += not ok
             print(f"   {'✓' if ok else '✗'} {lang} {intent}: {said}")
     # the starters and timers (#1, #4): their methods, called now instead of waiting
-    for name in sorted(n for n in vars(cls) if re.match(r"_(every_day|every_minutes|on_start|in_minutes)", n)):
+    # a starter that waits for a message (on the bus, from Home Assistant): the message, sent now
+    src = (pkg / "__init__.py").read_text()
+    for kind, method in re.findall(r'self\.add_event\("((?:emkay\.ha|[\w.-]+))", self\.(_(?:on_message|when_ha)\w*)\)', src):
+        said.clear()
+        bus.emit(Message(kind, {"name": "test"}))
+        sleep(0.3)
+        ok = bool(said)
+        bad += not ok
+        print(f"   {'✓' if ok else '✗'} {kind}: {said}")
+    for name in sorted(n for n in vars(cls) if re.match(r"_(every_day|every_minutes|on_start|in_minutes|on_date)", n)):
         said.clear()
         try:
             getattr(skill, name)()

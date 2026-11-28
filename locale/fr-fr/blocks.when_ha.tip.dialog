@@ -1,0 +1,1 @@
+Une automatisation de Home Assistant l'envoie – on a sonné, la machine à laver a fini : l'action ovos.send_message de l'intégration OpenVoiceOS, type emkay.ha.doorbell (le mot écrit). Les données envoyées sont « du message … ».

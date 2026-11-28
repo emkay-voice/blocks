@@ -1,0 +1,1 @@
+Una automatización de Home Assistant lo envía – han llamado al timbre, la lavadora ha terminado: la acción ovos.send_message de la integración de OpenVoiceOS, tipo emkay.ha.doorbell (la palabra que escribiste). Los datos enviados son «del mensaje …».

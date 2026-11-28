@@ -1,0 +1,1 @@
+Een automatisering in Home Assistant stuurt het – de deurbel ging, de wasmachine is klaar: de actie ovos.send_message van de OpenVoiceOS-integratie, type emkay.ha.doorbell (het woord dat je schreef). Meegestuurde data is “uit het bericht …”.

@@ -13,7 +13,10 @@
         "when_not_understood",
         "every_day",
         "every_minutes",
-        "on_start"
+        "on_start",
+        "on_date",
+        "on_message",
+        "message_data"
       ]
     },
     {
@@ -74,6 +77,7 @@
       "id": "house",
       "colour": "#2fa38c",
       "blocks": [
+        "when_ha",
         "home_assistant",
         "home_assistant_answer",
         "from_the_web"

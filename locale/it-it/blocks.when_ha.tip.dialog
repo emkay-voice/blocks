@@ -1,0 +1,1 @@
+Un'automazione in Home Assistant lo manda – hanno suonato, la lavatrice ha finito: l'azione ovos.send_message dell'integrazione OpenVoiceOS, tipo emkay.ha.doorbell (la parola che hai scritto). I dati inviati sono “dal messaggio …”.

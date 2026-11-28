@@ -1,0 +1,1 @@
+En automatisering i Home Assistant sender den – det ringede på døren, vaskemaskinen er færdig: OpenVoiceOS-integrationens handling ovos.send_message, type emkay.ha.doorbell (det ord, du skrev). Data, der sendes med, er “beskedens …”.

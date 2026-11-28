@@ -1,0 +1,1 @@
+An automation in Home Assistant sends it – the doorbell rang, the washing machine is done: the OpenVoiceOS integration's action ovos.send_message, type emkay.ha.doorbell (the word you wrote). Data sent along is “the message's …”.

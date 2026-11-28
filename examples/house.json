@@ -15,18 +15,18 @@
   "eu": "Etxea"
  },
  "description": {
-  "en": "Good night turns off the light through Home Assistant, and the temperature outside comes from the web (Open-Meteo, here for Copenhagen – change the address to your own place).",
-  "da": "Godnat slukker lyset gennem Home Assistant, og temperaturen ude kommer fra nettet (Open-Meteo, her for København – ret adressen til dit eget sted).",
-  "de": "Gute Nacht schaltet das Licht über Home Assistant aus, und die Temperatur draußen kommt aus dem Web (Open-Meteo, hier für Kopenhagen – trag deinen eigenen Ort ein).",
-  "nl": "Welterusten doet het licht uit via Home Assistant, en de temperatuur buiten komt van het web (Open-Meteo, hier voor Kopenhagen – zet je eigen plek in het adres).",
-  "fr": "Bonne nuit éteint la lumière via Home Assistant, et la température extérieure vient du web (Open-Meteo, ici pour Copenhague – mettez votre propre lieu dans l'adresse).",
-  "es": "Buenas noches apaga la luz mediante Home Assistant, y la temperatura exterior viene de la web (Open-Meteo, aquí para Copenhague: cambia la dirección a tu lugar).",
-  "it": "Buonanotte spegne la luce tramite Home Assistant, e la temperatura esterna arriva dal web (Open-Meteo, qui per Copenaghen – cambia l'indirizzo con il tuo luogo).",
-  "pt-br": "Boa noite apaga a luz pelo Home Assistant, e a temperatura lá fora vem da web (Open-Meteo, aqui para Copenhague – troque o endereço pelo seu lugar).",
-  "pt": "Boa noite apaga a luz através do Home Assistant, e a temperatura lá fora vem da web (Open-Meteo, aqui para Copenhaga – muda o endereço para o teu sítio).",
-  "ca": "Bona nit apaga el llum amb el Home Assistant, i la temperatura de fora ve del web (Open-Meteo, aquí per a Copenhaguen: canvia l'adreça al teu lloc).",
-  "gl": "Boas noites apaga a luz a través de Home Assistant, e a temperatura de fóra vén da web (Open-Meteo, aquí para Copenhague: cambia o enderezo ao teu lugar).",
-  "eu": "Gabonek argia itzaltzen dute Home Assistant bidez, eta kanpoko tenperatura webetik dator (Open-Meteo, hemen Kopenhagerako: aldatu helbidea zure tokira)."
+  "en": "Good night turns off the light through Home Assistant, and the temperature outside comes from the web (Open-Meteo, here for Copenhagen – change the address to your own place). And when an automation in Home Assistant sends emkay.ha.doorbell (action ovos.send_message), Emkay says someone is at the door.",
+  "da": "Godnat slukker lyset gennem Home Assistant, og temperaturen ude kommer fra nettet (Open-Meteo, her for København – ret adressen til dit eget sted). Og når en automatisering i Home Assistant sender emkay.ha.doorbell (handlingen ovos.send_message), siger Emkay, at der er nogen ved døren.",
+  "de": "Gute Nacht schaltet das Licht über Home Assistant aus, und die Temperatur draußen kommt aus dem Web (Open-Meteo, hier für Kopenhagen – trag deinen eigenen Ort ein). Und wenn eine Automation in Home Assistant emkay.ha.doorbell schickt (Aktion ovos.send_message), sagt Emkay, dass jemand an der Tür ist.",
+  "nl": "Welterusten doet het licht uit via Home Assistant, en de temperatuur buiten komt van het web (Open-Meteo, hier voor Kopenhagen – zet je eigen plek in het adres). En als een automatisering in Home Assistant emkay.ha.doorbell stuurt (actie ovos.send_message), zegt Emkay dat er iemand voor de deur staat.",
+  "fr": "Bonne nuit éteint la lumière via Home Assistant, et la température extérieure vient du web (Open-Meteo, ici pour Copenhague – mettez votre propre lieu dans l'adresse). Et quand une automatisation de Home Assistant envoie emkay.ha.doorbell (action ovos.send_message), Emkay dit que quelqu'un est à la porte.",
+  "es": "Buenas noches apaga la luz mediante Home Assistant, y la temperatura exterior viene de la web (Open-Meteo, aquí para Copenhague: cambia la dirección a tu lugar). Y cuando una automatización de Home Assistant envía emkay.ha.doorbell (acción ovos.send_message), Emkay dice que hay alguien en la puerta.",
+  "it": "Buonanotte spegne la luce tramite Home Assistant, e la temperatura esterna arriva dal web (Open-Meteo, qui per Copenaghen – cambia l'indirizzo con il tuo luogo). E quando un'automazione in Home Assistant manda emkay.ha.doorbell (azione ovos.send_message), Emkay dice che c'è qualcuno alla porta.",
+  "pt-br": "Boa noite apaga a luz pelo Home Assistant, e a temperatura lá fora vem da web (Open-Meteo, aqui para Copenhague – troque o endereço pelo seu lugar). E quando uma automação no Home Assistant manda emkay.ha.doorbell (ação ovos.send_message), o Emkay diz que tem alguém na porta.",
+  "pt": "Boa noite apaga a luz através do Home Assistant, e a temperatura lá fora vem da web (Open-Meteo, aqui para Copenhaga – muda o endereço para o teu sítio). E quando uma automação no Home Assistant envia emkay.ha.doorbell (ação ovos.send_message), o Emkay diz que está alguém à porta.",
+  "ca": "Bona nit apaga el llum amb el Home Assistant, i la temperatura de fora ve del web (Open-Meteo, aquí per a Copenhaguen: canvia l'adreça al teu lloc). I quan una automatització de Home Assistant envia emkay.ha.doorbell (acció ovos.send_message), l'Emkay diu que hi ha algú a la porta.",
+  "gl": "Boas noites apaga a luz a través de Home Assistant, e a temperatura de fóra vén da web (Open-Meteo, aquí para Copenhague: cambia o enderezo ao teu lugar). E cando unha automatización de Home Assistant envía emkay.ha.doorbell (acción ovos.send_message), o Emkay di que hai alguén na porta.",
+  "eu": "Gabonek argia itzaltzen dute Home Assistant bidez, eta kanpoko tenperatura webetik dator (Open-Meteo, hemen Kopenhagerako: aldatu helbidea zure tokira). Eta Home Assistant-eko automatizazio batek emkay.ha.doorbell bidaltzen duenean (ovos.send_message ekintza), Emkayk norbait atean dagoela esaten du."
  },
  "langs": [
   "en-US",
@@ -246,6 +246,33 @@
              }
             }
            }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "type": "emkay_when_ha",
+     "x": 30,
+     "y": 600,
+     "fields": {
+      "WORD": "doorbell"
+     },
+     "inputs": {
+      "DO": {
+       "block": {
+        "type": "emkay_sound",
+        "fields": {
+         "SOUND": "doorbell"
+        },
+        "next": {
+         "block": {
+          "type": "emkay_say",
+          "data": "{\"en-US\": \"Someone is at the door!\", \"da-DK\": \"Der er nogen ved døren!\", \"de-DE\": \"Jemand ist an der Tür!\", \"nl-NL\": \"Er staat iemand voor de deur!\", \"fr-FR\": \"Quelqu'un est à la porte !\", \"es-ES\": \"¡Hay alguien en la puerta!\", \"it-IT\": \"C'è qualcuno alla porta!\", \"pt-BR\": \"Tem alguém na porta!\", \"pt-PT\": \"Está alguém à porta!\", \"ca-ES\": \"Hi ha algú a la porta!\", \"gl-ES\": \"Hai alguén na porta!\", \"eu-ES\": \"Norbait dago atean!\"}",
+          "fields": {
+           "TEXT": "Someone is at the door!"
           }
          }
         }
