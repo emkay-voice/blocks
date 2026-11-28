@@ -183,6 +183,8 @@
     files["pyproject.toml"] = pyproject(n, project, requirements);
     files["README.md"] = readme(n, project, intents, langs);
     files[".gitignore"] = "__pycache__/\n*.egg-info/\nbuild/\ndist/\n";
+    // VS Code (and vscode.dev) offers Emkay Dev when the folder is opened
+    files[".vscode/extensions.json"] = JSON.stringify({ recommendations: ["emkay-voice.emkay-dev"] }, null, 2) + "\n";
     for (const lang of langs) {
       // golden utterances: the first two sentences of each; one with a {placeholder} can't be one
       const rows = intents.flatMap((i) => i.lines[lang].filter((u) => !/[{}]/.test(u)).slice(0, 2).map((u) =>

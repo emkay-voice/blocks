@@ -435,12 +435,30 @@ $("file").onchange = async () => {
     load(p);
   } catch { alert(t("ui.open_failed")); }
 };
-$("download").onclick = () => {
-  update();
-  const files = { ...current.files, "blocks.json": JSON.stringify(projectFile(), null, 1) + "\n" };
-  const zipped = Object.fromEntries(Object.entries(files).map(([p, text]) => [`${current.name}/${p}`, text]));
+/** The whole repository: the skill's files and its blocks. */
+function repoFiles() {
+  update(false);
+  return { ...current.files, "blocks.json": JSON.stringify(projectFile(), null, 1) + "\n" };
+}
+function downloadZip() {
+  const zipped = Object.fromEntries(Object.entries(repoFiles()).map(([p, text]) => [`${current.name}/${p}`, text]));
   download(`${current.name}.zip`, makeZip(zipped));
-};
+}
+$("download").onclick = downloadZip;
+
+// Continue in Emkay Dev (#9): the skill on the clipboard, where Emkay Dev
+// (emkay-voice/vscode-emkay) picks it up in an empty folder
+async function toDev() {
+  const skill = { emkayBlocksSkill: 1, name: current?.name || "", files: repoFiles() };
+  let copied = false;
+  try { await navigator.clipboard.writeText(JSON.stringify(skill)); copied = true; } catch {}
+  if (!copied) downloadZip();
+  $("dg-lead").textContent = t(copied ? "ui.dev.copied" : "ui.dev.not_copied");
+  $("devgo").showModal();
+}
+$("todev").onclick = toDev;
+document.querySelector("#pane-code .todev").onclick = toDev;
+$("dg-zip").onclick = downloadZip;
 $("title").oninput = soon;
 $("author").oninput = soon;
 
@@ -471,6 +489,7 @@ function renderTexts() {
   document.querySelector('meta[name="description"]').content = t("ui.description");
   document.querySelectorAll("[data-t]").forEach((el) => { el.innerHTML = t(el.dataset.t); });
   document.querySelectorAll("[data-t-ph]").forEach((el) => { el.placeholder = t(el.dataset.tPh); });
+  document.querySelectorAll("[data-t-title]").forEach((el) => { el.title = t(el.dataset.tTitle); });
   renderExamples();
 }
 
