@@ -475,7 +475,12 @@ async function tryIt(quiet = false) {
       const lang = project.langs.find((l) => sameLang(l, EmkayBridge.lang)) || project.lang;
       const say = current.intents.map((i) => i.lines[lang]?.[0]).filter(Boolean);
       const e = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
-      $("status").innerHTML = `<span class="ok">${t("ui.tried")}</span> ` + say.map((s) => `<span class="say">“${e(s)}”</span>`).join(" · ");
+      // each sentence is a button: into the line, ready to send
+      $("status").innerHTML = `<span class="ok">${t("ui.tried")}</span> ` +
+        say.map((s) => `<button type="button" class="say" title="${e(t("ui.try_put"))}" data-say="${e(s)}">“${e(s)}”</button>`).join(" · ");
+      for (const b of $("status").querySelectorAll("button.say")) {
+        b.onclick = () => { $("said").value = b.dataset.say; $("said").focus(); };
+      }
       if (say[0]) $("said").placeholder = say[0];
     } else {
       status(`${t("ui.try_failed")} ${(r.problems || []).join(" · ")}`, "bad");

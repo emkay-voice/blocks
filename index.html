@@ -42,6 +42,8 @@
                 border-radius: 12px; padding: 6px; min-width: 240px; box-shadow: 0 12px 30px rgba(0,0,0,.5); }
   .menu .list button { display: block; width: 100%; text-align: left; background: none; border: 0; color: var(--soft); padding: 8px 10px; border-radius: 8px; cursor: pointer; }
   .menu .list button:hover { background: #1b2430; color: #fff; }
+  .menu .list button small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; white-space: normal; }
+  #skillmenu { min-width: 260px; }
   .menu .list .ex { display: flex; gap: 2px; }
   .menu .list .ex button:first-child { flex: 1; }
   .menu .list .ex button.teach { width: auto; padding: 8px 10px; opacity: .55; }
@@ -120,7 +122,9 @@
   .trybar { display: flex; gap: 8px; padding: 10px 12px 0; align-items: center; }
   #status { padding: 8px 12px 0; font-size: 13px; color: var(--soft); }
   #status .ok { color: var(--good); } #status .bad { color: var(--bad); }
-  #status .say { color: #fff; font-style: italic; }
+  #status .say { color: #fff; font-style: italic; background: none; border: 0; padding: 0; font: inherit; cursor: pointer;
+                 text-decoration: underline dotted #5a6a7d; text-underline-offset: 3px; }
+  #status .say:hover { color: var(--accent, #22a7f0); }
   form.type { display: flex; gap: 6px; padding: 10px 12px; }
   form.type input { flex: 1; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 20px; padding: 7px 14px; }
   form.type input:focus { outline: none; border-color: var(--accent); }
@@ -229,10 +233,10 @@
   <!-- the skill as a file: new, open, save, download -->
   <div class="menu"><button class="btn" id="skill-btn">📁 <span data-t="ui.skill_menu"></span> ▾</button>
     <div class="list right" id="skillmenu" hidden>
-      <button id="new" data-t="ui.new"></button>
-      <button id="open" data-t="ui.open"></button>
-      <button id="save" data-t="ui.save"></button>
-      <button id="download" data-t="ui.download"></button>
+      <button id="new"><span data-t="ui.new"></span><small data-t="ui.new_hint"></small></button>
+      <button id="open"><span data-t="ui.open"></span><small data-t="ui.open_hint"></small></button>
+      <button id="save"><span data-t="ui.save"></span><small data-t="ui.save_hint"></small></button>
+      <button id="download"><span data-t="ui.download"></span><small data-t="ui.download_hint"></small></button>
     </div></div>
   <button class="btn" id="todev" data-t-title="ui.dev.btn">Emkay Code →</button>
   <input type="file" id="file" accept=".json,.zip,application/json,application/zip" hidden>
