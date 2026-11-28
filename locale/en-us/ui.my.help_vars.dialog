@@ -1,0 +1,1 @@
+Your variables belong to the skill: a variable <code>point</code> is <code>skill.point</code> – read it, or set it with <code>skill.point = 3</code>. It is there between sentences while the skill runs; <i>Remember</i> keeps something for good.

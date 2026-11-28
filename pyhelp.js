@@ -86,8 +86,11 @@ const PyEditor = (() => {
 
   // ----------------------------------------- what the editor knows
   /** The members after a dot: skill., skill.gui., random., … */
+  let vars = [];   // the skill's variables: [{name, attr}]
+  function setVars(v) { vars = v || []; }
+  const varMember = (v) => [`skill.${v.attr}`, fmt("ui.my.hover_var", { name: v.name })];
   function membersOf(prefix) {
-    if (prefix === "skill") return info.skill;
+    if (prefix === "skill") return { ...Object.fromEntries(vars.map((v) => [v.attr, varMember(v)])), ...info.skill };
     if (prefix === "skill.gui") return info.gui;
     const p = info.packages.find((x) => x.module === prefix || x.module.split(".").pop() === prefix ||
       (x.id === "datetime" && (prefix === "date" || prefix === "datetime")));
@@ -115,7 +118,7 @@ const PyEditor = (() => {
         const add = (label, [sig, doc], kind) => out.push({ label, kind, insertText: label, detail: sig, documentation: { value: doc }, range });
         const dot = line.match(/([A-Za-z_][\w.]*)\.\w*$/);
         if (dot) {
-          for (const [k, v] of Object.entries(membersOf(dot[1]) || {})) add(k, v, K.Method);
+          for (const [k, v] of Object.entries(membersOf(dot[1]) || {})) add(k, v, dot[1] === "skill" && vars.some((x) => x.attr === k) ? K.Field : K.Method);
         } else if (/^\s*(import|from)\s+[\w.]*$/.test(line)) {
           for (const p of info.packages) add(p.module, [p.imports[0], t(`pkg.${p.id}.about`)], K.Module);
         } else {
@@ -316,5 +319,5 @@ json.dumps(_r)`));
   // Emkay came up while the block was open: check it now
   if (typeof EmkayBridge !== "undefined") EmkayBridge.on("ready", () => { if ($("myblock").open) check(); });
 
-  return { open, getCode, setCode, setParams, check, guide, describe: () => packages().then(describe) };
+  return { open, getCode, setCode, setParams, setVars, check, guide, describe: () => packages().then(describe) };
 })();

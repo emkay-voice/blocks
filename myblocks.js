@@ -97,6 +97,7 @@ function openBlockEditor(b, start = null) {
   for (const r of document.querySelectorAll('input[name="mb-kind"]')) r.checked = r.value === (b ? b.kind : start?.kind || "do");
   $("mb-inputs").innerHTML = "";
   for (const i of b ? b.inputs : []) inputRow(i);
+  PyEditor.setVars(G.variables(python, ws));
   PyEditor.open(b ? b.code : start?.code || 'skill.speak("Hello!")', (b ? b.inputs : []).map((i) => EB.pyName(i.name)));
   $("mb-packages").value = b ? (b.packages || []).join(", ") : "";
   PyEditor.describe();
@@ -213,7 +214,7 @@ function pythonOfBlock(block) {
   const keep = gen.definitions_;
   gen.definitions_ = {};
   let out, defs;
-  try { out = gen.blockToCode(block, true); } finally {
+  try { out = G.withSkillVars(gen, () => gen.blockToCode(block, true)); } finally {
     defs = Object.entries(gen.definitions_).filter(([k]) => k !== "variables").map(([, v]) => v);
     gen.definitions_ = keep;
   }

@@ -1,0 +1,1 @@
+Deine Variablen gehören zum Skill: eine Variable <code>punkte</code> ist <code>skill.punkte</code> – lies sie, oder setz sie mit <code>skill.punkte = 3</code>. Sie bleibt zwischen den Sätzen, solange der Skill läuft; <i>merke dir</i> behält etwas für immer.

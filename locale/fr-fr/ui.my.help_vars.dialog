@@ -1,0 +1,1 @@
+Tes variables appartiennent au skill : une variable <code>points</code> est <code>skill.points</code> – lis-la, ou change-la avec <code>skill.points = 3</code>. Elle reste entre les phrases tant que le skill tourne ; <i>retenir</i> garde quelque chose pour de bon.

@@ -38,8 +38,38 @@
     return { name, module, className, owner, skillId: `${name}.${owner}` };
   }
 
+  // What OVOSSkill itself has (ovos-workshop): a variable must not take one of these.
+  const SKILL_HAS = new Set("acknowledge add_event alphanumeric_skill_id ask_selection ask_yesno audio_service bind bus can_stop cancel_all_repeating_events cancel_scheduled_event core_lang date_format default_shutdown detach dialog_renderer disable_intent enable_intent enclosure event_scheduler events file_system find_resource get_intro_message get_response get_scheduled_event_status gui initialize intent_layers intent_service is_fully_initialized lang lang_detector load_data_files load_dialog_files load_lang load_regex_files load_vocab_files location location_pretty location_timezone log name native_langs network_requirements play_audio private_settings register_entity_file register_homescreen_app register_intent register_intent_file register_intent_layer register_regex register_resting_screen register_vocabulary reload_skill remove_context remove_cross_skill_context remove_event remove_voc res_dir resources root_dir runtime_requirements schedule_event schedule_repeating_event secondary_langs send_stop_signal set_context set_cross_skill_context settings settings_change_callback settings_path shutdown skill_id speak speak_dialog status stop stop_session system_unit time_format translator update_scheduled_event voc_list voc_match voc_match_cache config_core converse message self skill".split(" "));
+
+  /**
+   * Variables belong to the skill (emkay-voice/blocks#10): a variable "point"
+   * is self.point, there between sentences while the skill runs – what you'd
+   * write in Emkay Dev too. Your own blocks see it as skill.point.
+   * A name the skill has already (lang, name, settings …) gets a "_".
+   */
+  function varAttr(name) {
+    return SKILL_HAS.has(name) || name.startsWith("handle_") || name.startsWith("_") ? name.replace(/^_+/, "") + "_" : name;
+  }
+  /** Blockly's variable names as the skill's: self.<name>, while fn runs. */
+  function withSkillVars(gen, fn) {
+    const own = Object.prototype.hasOwnProperty.call(gen, "getVariableName") ? gen.getVariableName : null;
+    const plain = gen.getVariableName.bind(gen);
+    gen.getVariableName = (id) => `self.${varAttr(plain(id))}`;
+    try { return fn(); } finally { if (own) gen.getVariableName = own; else delete gen.getVariableName; }
+  }
+  /** The workspace's variables: [{name: as in the blocks, attr: on the skill}] – the editor uses them. */
+  function variables(python, workspace) {
+    const gen = python.pythonGenerator;
+    gen.init(workspace);
+    return (workspace.getVariableMap ? workspace.getVariableMap().getAllVariables() : workspace.getAllVariables())
+      .map((v) => ({ name: v.name, attr: varAttr(gen.getVariableName(v.getId())) }));
+  }
+
   /** @param {object} python Blockly's python module; @param workspace a Blockly workspace */
   function skill(python, workspace, project) {
+    return withSkillVars(python.pythonGenerator, () => build(python, workspace, project));
+  }
+  function build(python, workspace, project) {
     const gen = python.pythonGenerator;
     const langs = project.langs && project.langs.length ? project.langs : ["en-US"];
     const n = names(project);
@@ -79,11 +109,6 @@
       used.add(name);
       if (!sentences.length) problems.push({ key: "ui.problem.no_sentences" });
       let body = gen.statementToCode(hat, "DO");
-      // variables the handler uses start as None, so reading one before it is set is not an error
-      const vars = (workspace.getVariableMap ? workspace.getVariableMap().getAllVariables() : workspace.getAllVariables())
-        .map((v) => gen.getVariableName(v.getId()))
-        .filter((v) => new RegExp(`\\b${v}\\b`).test(body));
-      body = vars.map((v) => `${gen.INDENT}${v} = None\n`).join("") + body;
       if (!body.trim()) body = `${gen.INDENT}pass\n`;
       intents.push({ name, lines, code: gen.prefixLines(body, gen.INDENT) });
     }
@@ -94,6 +119,11 @@
         Object.values(dialogs).some((d) => !d[lang].length);
       if (missing) problems.push({ key: "ui.problem.missing_lang", lang });
     }
+
+    // the variables the blocks use (self.<name>), set up when the skill starts
+    const vars = (workspace.getVariableMap ? workspace.getVariableMap().getAllVariables() : workspace.getAllVariables())
+      .map((v) => gen.getVariableName(v.getId()))
+      .filter((v) => intents.some((i) => i.code.includes(v)));
 
     // imports first, then helpers; Blockly's own "x = None" for variables is not wanted at the top
     const defs = Object.entries(gen.definitions_ || {}).filter(([k]) => k !== "variables").map(([, v]) => v);
@@ -110,7 +140,13 @@
       ...helpers.flatMap((h) => ["", h, ""]),
       "",
       `class ${n.className}(OVOSSkill):`,
-      ...(intents.length ? [] : ["    pass", ""]),
+      ...(vars.length ? [
+        "    def initialize(self):",
+        "        # the skill's variables: there between sentences while the skill runs",
+        ...vars.map((v) => `        ${v} = None`),
+        "",
+      ] : []),
+      ...(intents.length || vars.length ? [] : ["    pass", ""]),
       ...intents.flatMap((i) => [
         `    @intent_handler("${i.name}.intent")`,
         `    def handle_${i.name}(self, message):`,
@@ -239,5 +275,5 @@ Install: \`pip install git+https://github.com/<you>/${n.name}\`
     return { title: pick(ex.title), description: pick(ex.description), langs: ex.langs, workspace, myBlocks };
   }
 
-  return { skill, names, slug, example };
+  return { skill, names, slug, example, variables, withSkillVars, varAttr };
 });

@@ -1,26 +1,34 @@
 [
-  {
-    "id": "christmas",
-    "icon": "🎄",
-    "name": {
-      "en": "Days until Christmas Eve",
-      "da": "Dage til juleaften"
-    }
-  },
-  {
-    "id": "hello-name",
-    "icon": "👋",
-    "name": {
-      "en": "Nice to meet you",
-      "da": "Dejligt at møde dig"
-    }
-  },
-  {
-    "id": "dice",
-    "icon": "🎲",
-    "name": {
-      "en": "Roll a dice – with your own block",
-      "da": "Slå med en terning – med din egen blok"
-    }
+ {
+  "id": "christmas",
+  "icon": "🎄",
+  "name": {
+   "en": "Days until Christmas Eve",
+   "da": "Dage til juleaften"
   }
+ },
+ {
+  "id": "hello-name",
+  "icon": "👋",
+  "name": {
+   "en": "Nice to meet you",
+   "da": "Dejligt at møde dig"
+  }
+ },
+ {
+  "id": "counter",
+  "icon": "🔢",
+  "name": {
+   "en": "Counter – a variable between sentences",
+   "da": "Tælleren – en variabel mellem sætningerne"
+  }
+ },
+ {
+  "id": "dice",
+  "icon": "🎲",
+  "name": {
+   "en": "Roll a dice – with your own block",
+   "da": "Slå med en terning – med din egen blok"
+  }
+ }
 ]

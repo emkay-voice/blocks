@@ -36,9 +36,11 @@ for d in sorted(Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/emkay-blocks-ch
             if "get_response" in handler or "ask_yesno" in handler:
                 print(f"   {lang} {intent}: asks – not run")
                 continue
+            # twice: the skill's variables are there between sentences (emkay-voice/blocks#10)
             said.clear()
-            bus.emit(Message(f"{skill_id}:{intent}", {"utterance": "test", "lang": lang}, {"lang": lang}))
-            time.sleep(0.3)
+            for _ in range(2):
+                bus.emit(Message(f"{skill_id}:{intent}", {"utterance": "test", "lang": lang}, {"lang": lang}))
+                time.sleep(0.3)
             ok = bool(said) and not any("{" in s for s in said)
             bad += not ok
             print(f"   {'✓' if ok else '✗'} {lang} {intent}: {said}")

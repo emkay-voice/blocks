@@ -1,0 +1,134 @@
+{
+ "emkayBlocks": 1,
+ "title": {
+  "en": "Counter",
+  "da": "Tælleren"
+ },
+ "description": {
+  "en": "Counts up each time you say it – a variable belongs to the skill, so it is there between sentences.",
+  "da": "Tæller op, hver gang du siger det – en variabel hører til skillen, så den er der mellem sætningerne."
+ },
+ "langs": [
+  "da-DK",
+  "en-US"
+ ],
+ "names": {
+  "count": {
+   "da": "antal"
+  }
+ },
+ "workspace": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "emkay_when_said",
+     "x": 30,
+     "y": 30,
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "{\"da-DK\": \"tæl op\", \"en-US\": \"count up\"}",
+        "next": {
+         "block": {
+          "type": "emkay_sentence",
+          "data": "{\"da-DK\": \"en til\", \"en-US\": \"one more\"}"
+         }
+        }
+       }
+      },
+      "DO": {
+       "block": {
+        "type": "math_change",
+        "fields": {
+         "VAR": {
+          "id": "v_count"
+         }
+        },
+        "inputs": {
+         "DELTA": {
+          "shadow": {
+           "type": "math_number",
+           "fields": {
+            "NUM": 1
+           }
+          }
+         }
+        },
+        "next": {
+         "block": {
+          "type": "emkay_say",
+          "data": "{\"da-DK\": \"Nu er vi på {count}\", \"en-US\": \"Now we are at {count}\"}",
+          "next": {
+           "block": {
+            "type": "emkay_show_text",
+            "inputs": {
+             "VALUE": {
+              "block": {
+               "type": "variables_get",
+               "fields": {
+                "VAR": {
+                 "id": "v_count"
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "type": "emkay_when_said",
+     "x": 30,
+     "y": 260,
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "{\"da-DK\": \"start forfra\", \"en-US\": \"start over\"}"
+       }
+      },
+      "DO": {
+       "block": {
+        "type": "variables_set",
+        "fields": {
+         "VAR": {
+          "id": "v_count"
+         }
+        },
+        "inputs": {
+         "VALUE": {
+          "block": {
+           "type": "math_number",
+           "fields": {
+            "NUM": 0
+           }
+          }
+         }
+        },
+        "next": {
+         "block": {
+          "type": "emkay_say",
+          "data": "{\"da-DK\": \"Så starter vi forfra\", \"en-US\": \"Back to zero\"}"
+         }
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  "variables": [
+   {
+    "name": "count",
+    "id": "v_count"
+   }
+  ]
+ }
+}

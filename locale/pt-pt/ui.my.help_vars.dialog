@@ -1,0 +1,1 @@
+As tuas variáveis pertencem à skill: uma variável <code>pontos</code> é <code>skill.pontos</code> – lê-a, ou muda-a com <code>skill.pontos = 3</code>. Fica lá entre as frases enquanto a skill corre; <i>Lembra</i> guarda algo para sempre.

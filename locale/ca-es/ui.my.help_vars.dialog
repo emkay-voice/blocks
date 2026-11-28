@@ -1,0 +1,1 @@
+Les teves variables són de la skill: una variable <code>punts</code> és <code>skill.punts</code>; llegeix-la o canvia-la amb <code>skill.punts = 3</code>. Hi és entre frases mentre la skill funciona; <i>Recorda</i> guarda alguna cosa per sempre.

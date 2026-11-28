@@ -1,0 +1,1 @@
+Dine variabler hører til skillen: en variabel <code>point</code> er <code>skill.point</code> – læs den, eller sæt den med <code>skill.point = 3</code>. Den er der mellem sætningerne, mens skillen kører; <i>Husk</i> gemmer noget for altid.

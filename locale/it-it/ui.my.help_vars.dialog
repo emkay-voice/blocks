@@ -1,0 +1,1 @@
+Le tue variabili appartengono alla skill: una variabile <code>punti</code> è <code>skill.punti</code> – leggila, o impostala con <code>skill.punti = 3</code>. Resta tra una frase e l'altra finché la skill è attiva; <i>Ricorda</i> tiene qualcosa per sempre.
