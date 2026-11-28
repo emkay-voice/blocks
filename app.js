@@ -72,7 +72,9 @@ function autosave() {
 /** What Save writes and Open reads: blocks.json in a downloaded skill too. */
 function projectFile() {
   return { emkayBlocks: 1, title: project.title, author: project.author, description: project.description,
-           langs: project.langs, myBlocks: project.myBlocks, workspace: Blockly.serialization.workspaces.save(ws) };
+           langs: project.langs, myBlocks: project.myBlocks,
+           ...(project.extraFiles && Object.keys(project.extraFiles).length ? { extraFiles: project.extraFiles } : {}),
+           workspace: Blockly.serialization.workspaces.save(ws) };
 }
 
 // ------------------------------------------------------------- Blockly
@@ -165,6 +167,7 @@ function load(p) {
     title: p.title || "", author: p.author || project.author || "", description: p.description || "",
     langs: p.langs && p.langs.length ? p.langs : [skillTag(pageLang)],
     myBlocks: Array.isArray(p.myBlocks) ? p.myBlocks : [],
+    extraFiles: p.extraFiles && typeof p.extraFiles === "object" ? p.extraFiles : {},
   };
   // your own blocks first: the workspace may hold them
   EB.defineMyBlocks(Blockly, python, project.myBlocks);
@@ -424,17 +427,67 @@ $("save").onclick = () => {
   update();
   download(`${current.name}.emkay-blocks.json`, new Blob([JSON.stringify(projectFile(), null, 1)], { type: "application/json" }));
 };
-$("open").onclick = () => $("file").click();
+// Open: a file of yours (.emkay-blocks.json, or a zip), or a skill on GitHub – as blocks (#8)
+$("open").onclick = () => { $("od-status").textContent = ""; $("od-status").className = "help"; $("opendlg").showModal(); };
+$("od-cancel").onclick = () => $("opendlg").close();
+$("od-file").onclick = () => $("file").click();
+const odStatus = (text, bad = false) => { $("od-status").textContent = text; $("od-status").className = bad ? "help bad" : "help"; };
+async function openFiles(files, name) {
+  const report = await Importer.open(files, name, odStatus);
+  $("opendlg").close();
+  showImported(report);
+}
 $("file").onchange = async () => {
   const f = $("file").files[0];
   $("file").value = "";
   if (!f) return;
   try {
+    if (/\.zip$/i.test(f.name)) {
+      $("opendlg").open || $("opendlg").showModal();
+      await openFiles(await readZip(new Uint8Array(await f.arrayBuffer())), f.name.replace(/\.zip$/i, ""));
+      return;
+    }
     const p = JSON.parse(await f.text());
     if (p.emkayBlocks !== 1) throw new Error();
     load(p);
-  } catch { alert(t("ui.open_failed")); }
+    $("opendlg").close();
+  } catch (e) { odStatus(t(/^ui\./.test(e?.message) ? e.message : "ui.open_failed"), true); }
 };
+$("opendlg-form").onsubmit = async (e) => {
+  e.preventDefault();
+  const repo = $("od-repo").value.trim();
+  if (!repo) return;
+  $("od-go").disabled = true;
+  try {
+    const { files, name } = await Importer.fromGitHub(repo, odStatus);
+    await openFiles(files, name);
+  } catch (err) {
+    odStatus(t(/^ui\./.test(err?.message) ? err.message : "ui.import.failed"), true);
+    console.error(err);
+  } finally { $("od-go").disabled = false; }
+};
+
+/** What became blocks, and what is still Python. */
+function showImported(r) {
+  const box = $("im-report");
+  const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  let html = "";
+  if (r.roundTrip) {
+    html += `<p>${t("ui.import.roundtrip")}</p>`;
+    if (r.updated) html += `<p>${fmt("ui.import.mine_updated", { n: r.updated })}</p>`;
+    if (r.initChanged) html += `<p>${t("ui.import.init_changed")}</p>`;
+  } else {
+    html += `<p>${fmt("ui.import.done_blocks", { when: r.handlers, mine: r.mine })}</p>`;
+    if (r.skipped.length) {
+      html += `<p>${t("ui.import.python")}</p><ul>` + r.skipped.map((s) =>
+        `<li><code>${esc(s.name)}</code> – ${esc(s.what === "adapt" ? t("ui.import.kind_adapt") : s.what === "lifecycle" ? t("ui.import.kind_lifecycle") : "@" + s.what)}</li>`).join("") + "</ul>";
+    }
+    if (r.files) html += `<p>${fmt("ui.import.files", { n: r.files })}</p>`;
+  }
+  html += `<p>${t("ui.import.try")}</p>`;
+  box.innerHTML = html;
+  $("imported").showModal();
+}
 /** The whole repository: the skill's files and its blocks. */
 function repoFiles() {
   update(false);

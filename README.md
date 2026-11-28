@@ -42,6 +42,19 @@ and the issues here for the blocks to come.
   helpers, and some to install – and puts one into the block.
 - **Every block shows its Python** – right-click any block, Emkay's or
   Blockly's: *Show its Python*. Make your own block from it, and change it.
+- **Variables belong to the skill** – a variable `point` is `self.point`,
+  there between sentences while the skill runs; your own blocks use it as
+  `skill.point`. *Remember* keeps something for good.
+- **On to Emkay Dev, and back** – *Emkay Dev →* puts the skill on the
+  clipboard, and [Emkay Dev](https://dev.emkay.ai) opens it in an empty
+  folder. *Open* takes it back – from GitHub or a zip – with what was
+  changed in `my_blocks.py`.
+- **Any skill as blocks** – *Open* takes any OpenVoiceOS skill on GitHub (or
+  a zip): Emkay reads its Python (`importer.py`, with `ast`), and each
+  `@intent_handler("x.intent")` becomes *when someone says* with its
+  sentences in every language, each `speak_dialog` a *say* with its lines,
+  and the rest your own blocks. What can't be blocks (Adapt intents, events
+  …) is named, and the files the Python uses come along as they are.
 
 Emkay Blocks is its own part of the Emkay ecosystem, next to Emkay Dev, and
 shares its machinery. Blocks stays small on purpose: simple blocks, your own
@@ -59,6 +72,8 @@ Python → real OpenVoiceOS development.
 | Blocks → skill | `generator.js` |
 | The page | `index.html`, `app.js` |
 | Your own blocks (editor, share, import, Show its Python) | `myblocks.js`; their Python: `defineMyBlocks` in `blocks/core.js` |
+| Opening a skill as blocks | `importer.js` (GitHub, zip, the blocks), `importer.py` (the Python, in Emkay) |
+| On to Emkay Dev | `toDev` in `app.js`; Emkay Dev's side is in [vscode-emkay](https://github.com/emkay-voice/vscode-emkay) |
 | The Python editor and the package guide | `pyhelp.js`, `blocks/packages.json`, VS Code's editor in `vendor/monaco/` (`tools/build_monaco.sh`) |
 | Emkay next to the blocks | `emkay.js` (Emkay's side: `web/dev.js` in [emkay-voice/emkay](https://github.com/emkay-voice/emkay)) |
 | Download skill | `zip.js` |

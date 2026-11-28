@@ -1,0 +1,352 @@
+"""Emkay Blocks: an OpenVoiceOS skill's Python, read for blocks (emkay-voice/blocks#8).
+
+Runs in Emkay (Pyodide), sent by importer.js: analyze(source, reserved) -> JSON.
+It reads the skill's class with ast and says, for each padatious intent
+handler (@intent_handler("x.intent")), what its blocks are:
+
+  {"say": name, "data": {placeholder: {"slot": k} | {"var": v}}}   self.speak_dialog("name", {...})
+  {"text": "..."}                                                   self.speak("...")
+  {"code": "...", "slots": [k], "name": "..."}                      the rest, as your own block
+
+In the code, self is skill (an own block's first parameter), the handler's
+local variables are the skill's variables (skill.x – what the blocks make
+too), message.data.get("k") is an input of the block (what was said for
+{k}), and self.helper(a) / helper(a) are calls of the own blocks the
+class's other methods and the module's functions become. What can't be a
+block – Adapt intents, events, fallbacks, initialize … – is in "skipped".
+"""
+import ast
+import json
+import re
+
+HANDLER_DECORATORS = {"intent_handler", "intent_file_handler"}
+# what a skill's class has that is not a helper: run by OVOS, not by a sentence
+LIFECYCLE = {
+    "__init__", "initialize", "stop", "stop_session", "shutdown", "converse", "can_converse",
+    "on_settings_changed", "handle_settings_change", "default_shutdown", "can_answer",
+    "CQS_match_query_phrase", "CQS_action", "get_intro_message", "runtime_requirements",
+}
+DIALOG_CALLS = {"speak_dialog", "get_response", "ask_yesno", "ask_selection", "translate",
+                "translate_list", "translate_namedvalues", "find_resource"}
+
+
+def pyname(s):
+    """The same as pyName in blocks/core.js (ASCII; a block's function name)."""
+    s = str(s or "").lower()
+    for a, b in (("æ", "ae"), ("ø", "oe"), ("å", "aa"), ("ß", "ss")):
+        s = s.replace(a, b)
+    import unicodedata
+    s = "".join(c for c in unicodedata.normalize("NFD", s) if unicodedata.category(c) != "Mn")
+    s = re.sub(r"[^a-z0-9]+", "_", s).strip("_")
+    return "my_block" if not s else ("block_" + s if s[0].isdigit() else s)
+
+
+def words(name):
+    """handle_roll_a_dice -> "roll a dice"; _get_days -> "get days"."""
+    n = re.sub(r"^(handle_|_+)", "", name)
+    n = re.sub(r"_intent$", "", n)
+    return n.replace("_", " ").strip() or name
+
+
+def is_self_call(node, names=None):
+    """self.<name>(…)"""
+    return (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+            and isinstance(node.func.value, ast.Name) and node.func.value.id == "self"
+            and (names is None or node.func.attr in names))
+
+
+def slot_of(node):
+    """message.data.get("k"[, …]) / message.data["k"] -> "k"."""
+    if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "get"
+            and isinstance(node.func.value, ast.Attribute) and node.func.value.attr == "data"
+            and isinstance(node.func.value.value, ast.Name) and node.func.value.value.id == "message"
+            and node.args and isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str)):
+        return node.args[0].value
+    if (isinstance(node, ast.Subscript) and isinstance(node.value, ast.Attribute) and node.value.attr == "data"
+            and isinstance(node.value.value, ast.Name) and node.value.value.id == "message"
+            and isinstance(node.slice, ast.Constant) and isinstance(node.slice.value, str)):
+        return node.slice.value
+    return None
+
+
+def assigned_names(body):
+    """Names a function body assigns (not in nested functions or comprehensions)."""
+    out = []
+
+    def targets(t):
+        if isinstance(t, ast.Name):
+            out.append(t.id)
+        elif isinstance(t, (ast.Tuple, ast.List)):
+            for e in t.elts:
+                targets(e)
+        elif isinstance(t, ast.Starred):
+            targets(t.value)
+
+    def visit(stmts):
+        for s in stmts:
+            if isinstance(s, (ast.Assign,)):
+                for t in s.targets:
+                    targets(t)
+            elif isinstance(s, (ast.AugAssign, ast.AnnAssign)):
+                targets(s.target)
+            elif isinstance(s, (ast.For, ast.AsyncFor)):
+                targets(s.target)
+            elif isinstance(s, (ast.With, ast.AsyncWith)):
+                for i in s.items:
+                    if i.optional_vars is not None:
+                        targets(i.optional_vars)
+            elif isinstance(s, ast.Try):
+                for h in s.handlers:
+                    if h.name:
+                        out.append(h.name)
+            for field in ("body", "orelse", "finalbody"):
+                visit(getattr(s, field, []) or [])
+            for h in getattr(s, "handlers", []) or []:
+                visit(h.body)
+    visit(body)
+    return list(dict.fromkeys(out))
+
+
+class Rewrite(ast.NodeTransformer):
+    """A handler's or helper's code as an own block's: see the module's docstring."""
+
+    def __init__(self, helpers, funcs, local_attr, slots, props=None):
+        self.helpers, self.funcs, self.local_attr, self.slots = helpers, funcs, local_attr, slots
+        self.props = props or {}
+        self.problems = []
+
+    def visit_Call(self, node):
+        if is_self_call(node, self.helpers):          # self.helper(a) -> helper(skill, a)
+            new = ast.Call(func=ast.Name(self.helpers[node.func.attr], ast.Load()),
+                           args=[ast.Name("skill", ast.Load())] + node.args, keywords=node.keywords)
+            return self.generic_visit(ast.copy_location(new, node))
+        if isinstance(node.func, ast.Name) and node.func.id in self.funcs:   # helper(a) -> helper(skill, a)
+            new = ast.Call(func=ast.Name(self.funcs[node.func.id], ast.Load()),
+                           args=[ast.Name("skill", ast.Load())] + node.args, keywords=node.keywords)
+            return self.generic_visit(ast.copy_location(new, node))
+        k = slot_of(node)
+        if k is not None:
+            self.slots.setdefault(k, pyname(k))
+            default = node.args[1] if len(node.args) > 1 else None
+            name = ast.Name(self.slots[k], ast.Load())
+            if default is None:
+                return ast.copy_location(name, node)
+            # what was said, or the default when nothing was
+            return ast.copy_location(ast.BoolOp(ast.Or(), [name, self.visit(default)]), node)
+        return self.generic_visit(node)
+
+    def visit_Subscript(self, node):
+        k = slot_of(node)
+        if k is not None:
+            self.slots.setdefault(k, pyname(k))
+            return ast.copy_location(ast.Name(self.slots[k], ast.Load()), node)
+        return self.generic_visit(node)
+
+    def visit_Attribute(self, node):
+        if (isinstance(node.value, ast.Name) and node.value.id == "self" and node.attr in self.props
+                and isinstance(node.ctx, ast.Load)):
+            return ast.copy_location(ast.Call(ast.Name(self.props[node.attr], ast.Load()), [ast.Name("skill", ast.Load())], []), node)
+        return self.generic_visit(node)
+
+    def visit_Name(self, node):
+        if node.id == "self":
+            return ast.copy_location(ast.Name("skill", node.ctx), node)
+        if node.id in self.local_attr:
+            return ast.copy_location(ast.Attribute(ast.Name("skill", ast.Load()), self.local_attr[node.id], node.ctx), node)
+        if node.id == "message":
+            self.problems.append("message")
+        return node
+
+    # a nested function or lambda keeps its own names
+    def visit_Lambda(self, node):
+        return node
+
+
+def analyze(source, reserved=()):
+    tree = ast.parse(source)
+    reserved = set(reserved)
+
+    def attr(name):   # a variable's name on the skill (generator.js varAttr)
+        return name.lstrip("_") + "_" if (name in reserved or name.startswith("handle_") or name.startswith("_")) else name
+
+    imports = {}      # name -> the import line that brings it
+    consts = {}       # name -> its assignment line
+    funcs = {}        # module function -> own block function name
+    func_nodes = []
+    for node in tree.body:
+        if isinstance(node, ast.Import):
+            for a in node.names:
+                imports[(a.asname or a.name).split(".")[0]] = ast.unparse(ast.Import([a]))
+        elif isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
+            for a in node.names:
+                if a.name != "*":
+                    imports[a.asname or a.name] = ast.unparse(ast.ImportFrom(node.module, [a], 0))
+        elif isinstance(node, ast.Assign) and all(isinstance(t, ast.Name) for t in node.targets):
+            for t in node.targets:
+                consts[t.id] = ast.unparse(node)
+        elif isinstance(node, ast.FunctionDef):
+            func_nodes.append(node)
+    skill_cls = next((n for n in tree.body if isinstance(n, ast.ClassDef) and any(
+        (isinstance(b, ast.Name) and b.id.endswith("Skill")) or (isinstance(b, ast.Attribute) and b.attr.endswith("Skill"))
+        for b in n.bases)), None)
+    if skill_cls is None:
+        return {"ok": False, "error": "no_skill_class"}
+
+    used_names = set()
+    for f in func_nodes:
+        used_names.add(f.name)
+    for f in func_nodes:
+        funcs[f.name] = pyname(words(f.name))
+
+    handlers, helper_nodes, skipped = [], [], []
+    for node in skill_cls.body:
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            if not (isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant)):
+                skipped.append({"what": "class", "name": ast.unparse(node).split("\n")[0][:60]})
+            continue
+        decos = []
+        for d in node.decorator_list:
+            fn = d.func if isinstance(d, ast.Call) else d
+            decos.append((fn.attr if isinstance(fn, ast.Attribute) else getattr(fn, "id", "?"), d))
+        intent = None
+        for name, d in decos:
+            if name in HANDLER_DECORATORS and isinstance(d, ast.Call) and d.args:
+                a = d.args[0]
+                if isinstance(a, ast.Constant) and isinstance(a.value, str) and a.value.endswith(".intent"):
+                    intent = a.value[:-len(".intent")]
+                else:
+                    skipped.append({"what": "adapt", "name": node.name})
+                    intent = False
+        kinds = {name for name, _ in decos}
+        if intent:
+            handlers.append((intent, node))
+        elif intent is False:
+            continue
+        elif node.name not in LIFECYCLE and kinds and kinds <= {"staticmethod", "property", "classmethod"}:
+            node._emkay = kinds        # helpers too: self.x / self.f() become calls of own blocks
+            helper_nodes.append(node)
+        elif decos or node.name in LIFECYCLE or node.name.startswith("__"):
+            skipped.append({"what": decos[0][0] if decos else "lifecycle", "name": node.name})
+        else:
+            helper_nodes.append(node)
+    helpers = {n.name: pyname(words(n.name)) for n in helper_nodes}
+    props = {}
+    taken = set()
+    for table in (helpers, funcs):
+        for k, v in table.items():
+            while v in taken:
+                v += "_2"
+            table[k] = v
+            taken.add(v)
+    props.update({n.name: helpers[n.name] for n in helper_nodes if "property" in getattr(n, "_emkay", ())})
+    for k in props:
+        helpers.pop(k, None)     # read as self.x, not called
+
+    dialog_refs, voc_refs = set(), set()
+
+    def refs(nodes):
+        for n in nodes:
+            for c in ast.walk(n):
+                if isinstance(c, ast.Call) and isinstance(c.func, ast.Attribute):
+                    if c.func.attr in DIALOG_CALLS and c.args and isinstance(c.args[0], ast.Constant) and isinstance(c.args[0].value, str):
+                        dialog_refs.add(c.args[0].value.rsplit(".", 1)[0])
+                    if c.func.attr in ("voc_match", "voc_list") and len(c.args) > 1 and isinstance(c.args[1], ast.Constant) and isinstance(c.args[1].value, str):
+                        voc_refs.add(c.args[1].value)
+
+    def needs(code_nodes, params=()):
+        """The module's imports and constants the code uses, as lines to put first."""
+        names = {n.id for c in code_nodes for n in ast.walk(c) if isinstance(n, ast.Name)} - set(params)
+        lines = [imports[n] for n in sorted(names) if n in imports]
+        lines += [consts[n] for n in sorted(names) if n in consts and n not in imports]
+        return list(dict.fromkeys(lines))
+
+    def block_code(stmts, rw):
+        body = [rw.visit(ast.parse(ast.unparse(s)).body[0]) for s in stmts]
+        for s in body:
+            ast.fix_missing_locations(s)
+        pre = needs(stmts)
+        return "\n".join(pre + ([""] if pre else []) + [ast.unparse(s) for s in body])
+
+    out_handlers, problems = [], []
+    for intent, node in handlers:
+        body = list(node.body)
+        if body and isinstance(body[0], ast.Expr) and isinstance(body[0].value, ast.Constant) and isinstance(body[0].value.value, str):
+            body = body[1:]
+        params = [a.arg for a in node.args.args[1:]]
+        local_attr = {n: attr(n) for n in assigned_names(body) if n not in params}
+        refs(body)
+        steps, pending, slots = [], [], {}
+
+        def flush():
+            nonlocal pending
+            if pending:
+                rw = Rewrite(helpers, funcs, local_attr, slots, props)
+                code = block_code(pending, rw)
+                used = sorted({k for k, v in slots.items() if re.search(rf"\b{v}\b", code)})
+                steps.append({"code": code, "slots": used, "message": "message" in rw.problems})
+                pending = []
+
+        # from the first statement that can return, the rest stays one block: a
+        # return in an own block would end only the block, not the sentence
+        cut = next((i for i, s in enumerate(body) if any(isinstance(n, ast.Return) for n in ast.walk(s))), len(body))
+        for i, s in enumerate(body):
+            if i >= cut:
+                pending.append(s)
+                continue
+            call = s.value if isinstance(s, ast.Expr) else None
+            if call is not None and is_self_call(call, {"speak_dialog"}) and call.args \
+                    and isinstance(call.args[0], ast.Constant) and isinstance(call.args[0].value, str):
+                data_node = call.args[1] if len(call.args) > 1 else next((k.value for k in call.keywords if k.arg == "data"), None)
+                if data_node is None or isinstance(data_node, ast.Dict) and all(
+                        isinstance(k, ast.Constant) and isinstance(k.value, str) for k in data_node.keys):
+                    data, pre = {}, []
+                    for k, v in zip(data_node.keys if data_node else [], data_node.values if data_node else []):
+                        key = k.value
+                        if slot_of(v) == key:
+                            data[key] = {"slot": key}
+                        else:
+                            data[key] = {"var": key}
+                            if not (isinstance(v, ast.Name) and v.id == key):
+                                pre.append(ast.Assign([ast.Name(key, ast.Store())], v, lineno=0))
+                    for p in pre:
+                        local_attr.setdefault(p.targets[0].id, attr(p.targets[0].id))
+                    pending += pre
+                    flush()
+                    steps.append({"say": call.args[0].value.rsplit(".", 1)[0], "data": data})
+                    continue
+            if call is not None and is_self_call(call, {"speak"}) and call.args \
+                    and isinstance(call.args[0], ast.Constant) and isinstance(call.args[0].value, str):
+                flush()
+                steps.append({"text": call.args[0].value})
+                continue
+            pending.append(s)
+        flush()
+        out_handlers.append({"intent": intent, "name": node.name, "words": words(node.name), "steps": steps,
+                             "vars": {k: v for k, v in local_attr.items()}})
+
+    out_helpers = []
+    for node in helper_nodes + func_nodes:
+        is_method = node in helper_nodes
+        static = "staticmethod" in getattr(node, "_emkay", ())
+        args = [a.arg for a in node.args.args[1 if is_method and not static else 0:]]
+        body = list(node.body)
+        doc = None
+        if body and isinstance(body[0], ast.Expr) and isinstance(body[0].value, ast.Constant) and isinstance(body[0].value.value, str):
+            doc, body = body[0].value.value, body[1:]
+        refs(body)
+        rw = Rewrite(helpers, funcs, {}, {}, props)
+        code = block_code(body or [ast.Pass()], rw)
+        if doc:
+            code = '"""' + doc.strip().replace('"""', "'''") + '"""\n' + code
+        returns = any(isinstance(n, ast.Return) and n.value is not None for s in body for n in ast.walk(s))
+        fname = props.get(node.name) or (helpers if is_method else funcs)[node.name]
+        out_helpers.append({"name": node.name, "fname": fname, "words": fname.replace("_", " "), "inputs": args,
+                            "code": code, "value": returns, "message": "message" in rw.problems and "message" not in args})
+
+    return {"ok": True, "class": skill_cls.name, "handlers": out_handlers, "helpers": out_helpers,
+            "skipped": skipped, "problems": problems, "dialogs": sorted(dialog_refs), "vocs": sorted(voc_refs)}
+
+
+if __name__ == "__main__":
+    import sys
+    print(json.dumps(analyze(open(sys.argv[1]).read()), indent=1, ensure_ascii=False))

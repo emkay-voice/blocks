@@ -1,0 +1,280 @@
+// Emkay Blocks: open a skill as blocks (emkay-voice/blocks#8).
+//
+// From GitHub (owner/repo, or a link) or a file (a zip, or .emkay-blocks.json):
+//   - a skill made in Blocks comes back as its blocks (blocks.json), with
+//     what was changed in my_blocks.py in Emkay Dev;
+//   - any other OpenVoiceOS skill: Emkay reads its Python (importer.py, with
+//     ast) and each @intent_handler("x.intent") becomes a "when someone says"
+//     with x.intent's sentences in every language, each speak_dialog a "say"
+//     with the .dialog's lines, and the rest your own blocks – the class's
+//     other methods too. What can't be blocks (Adapt intents, events …) is
+//     named, and the locale files the Python uses come along as they are.
+// Runs after app.js and myblocks.js (project, load, EB, G, t, fmt, $ …).
+
+const Importer = (() => {
+  const LANG_DIR = /^[a-z]{2,3}([-_][a-z0-9]{2,4})?$/i;
+  const OVOS_PKGS = /^(ovos-workshop|ovos-utils|ovos-bus-client|ovos-core|ovos[-_]plugin[-_]manager|ovos-config|ovos-workshop\[.*\])\b/i;
+  let pySource = null;
+
+  // ------------------------------------------------------------ the files
+  /** owner/repo, github.com/owner/repo(/tree/branch…) -> {owner, repo, branch?} */
+  function parseRepo(s) {
+    const m = String(s || "").trim().replace(/\.git$/, "")
+      .match(/^(?:https?:\/\/)?(?:www\.)?(?:github\.com\/)?([\w.-]+)\/([\w.-]+)(?:\/tree\/([^?#]+))?\/?$/i);
+    return m ? { owner: m[1], repo: m[2], branch: m[3] } : null;
+  }
+
+  /** The repository's text files that matter for blocks: {path: text}. */
+  async function fromGitHub(input, progress) {
+    const r = parseRepo(input);
+    if (!r) throw new Error("ui.import.not_found");
+    const api = `https://api.github.com/repos/${r.owner}/${r.repo}`;
+    let branch = r.branch;
+    if (!branch) {
+      const info = await fetch(api);
+      if (!info.ok) throw new Error(info.status === 403 ? "ui.import.rate" : "ui.import.not_found");
+      branch = (await info.json()).default_branch;
+    }
+    const tree = await fetch(`${api}/git/trees/${encodeURIComponent(branch)}?recursive=1`);
+    if (!tree.ok) throw new Error(tree.status === 403 ? "ui.import.rate" : "ui.import.not_found");
+    const paths = (await tree.json()).tree.filter((x) => x.type === "blob").map((x) => x.path).filter(wanted);
+    const files = {};
+    let done = 0;
+    progress(fmt("ui.import.fetching", { n: paths.length }));
+    for (let i = 0; i < paths.length; i += 12) {
+      await Promise.all(paths.slice(i, i + 12).map(async (p) => {
+        const res = await fetch(`https://raw.githubusercontent.com/${r.owner}/${r.repo}/${encodeURIComponent(branch)}/${p.split("/").map(encodeURIComponent).join("/")}`);
+        if (res.ok) files[p] = await res.text();
+        progress(fmt("ui.import.fetching", { n: paths.length - ++done }));
+      }));
+    }
+    return { files, name: r.repo };
+  }
+
+  /** A file the blocks need: the Python, the sentences and answers in our languages, the project files. */
+  function wanted(p) {
+    if (/(^|\/)(tests?|docs?|\.github|node_modules|build|dist)\//i.test(p)) return false;
+    if (/(^|\/)(blocks\.json|pyproject\.toml|setup\.py|requirements\.txt)$/.test(p)) return true;
+    if (p.endsWith(".py")) return true;
+    const parts = p.split("/");
+    const lang = parts.slice(0, -1).find((s) => LANG_DIR.test(s));
+    if (!lang || !matchLang(lang)) return false;
+    return /\.(intent|dialog|voc|entity|rx|value|word|list|json)$/i.test(p);
+  }
+
+  // ------------------------------------------------------------ helpers
+  /** Locale files by kind and name: {intent: {name: {lang: [lines]}}, dialog: …, files: [{path, lang, name, ext, text}]} */
+  function locale(files) {
+    const out = { intent: {}, dialog: {}, files: [] };
+    for (const [path, text] of Object.entries(files)) {
+      const parts = path.split("/");
+      const langDir = parts.slice(0, -1).reverse().find((s) => LANG_DIR.test(s));
+      const page = langDir && matchLang(langDir);
+      if (!page) continue;
+      const lang = skillTag(page);
+      const file = parts[parts.length - 1];
+      const m = file.match(/^(.*)\.([a-z]+)$/i);
+      if (!m) continue;
+      const [, name, ext] = m;
+      out.files.push({ path, lang, name, ext, file, text, sub: parts.slice(parts.lastIndexOf(langDir) + 1, -1).join("/") });
+      if (ext === "intent" || ext === "dialog") {
+        const lines = text.split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith("#"));
+        ((out[ext][name] ||= {})[lang] ||= []).push(...lines);
+      }
+    }
+    return out;
+  }
+
+  /** The skill's package: pyproject's opm.skill entry point, else the __init__.py with a …Skill class. */
+  function findSkill(files) {
+    const pp = files["pyproject.toml"] || "";
+    const ep = pp.match(/\[project\.entry-points\.["']?opm\.skill["']?\]\s*\n\s*["']?[^"'=\s]+["']?\s*=\s*["']([^"':]+)/);
+    const cands = Object.keys(files).filter((p) => p.endsWith("__init__.py") && /class\s+\w+\s*\([^)]*Skill\b/.test(files[p]));
+    if (ep) {
+      const want = ep[1].replace(/\./g, "/") + "/__init__.py";
+      const hit = cands.find((p) => p === want || p.endsWith("/" + want));
+      if (hit) return hit;
+    }
+    return cands.sort((a, b) => a.split("/").length - b.split("/").length)[0] || null;
+  }
+
+  function requirements(files) {
+    const out = [];
+    const deps = (files["pyproject.toml"] || "").match(/^dependencies\s*=\s*\[([\s\S]*?)\]/m);
+    if (deps) out.push(...[...deps[1].matchAll(/["']([^"']+)["']/g)].map((m) => m[1]));
+    for (const l of (files["requirements.txt"] || "").split(/\r?\n/)) if (l.trim() && !/^[#-]/.test(l.trim())) out.push(l.trim());
+    return [...new Set(out)].filter((r) => !OVOS_PKGS.test(r));
+  }
+
+  const blockId = (s, taken) => {
+    let id = EB.pyName(s);
+    while (taken.has(id)) id += "_2";
+    taken.add(id);
+    return id;
+  };
+
+  // ------------------------------------------- a skill made in Blocks: back
+  /** my_blocks.py's functions: {name: body (dedented)} */
+  function myBlocksPy(text) {
+    const out = {};
+    const re = /^def\s+([A-Za-z_]\w*)\s*\(([^)]*)\)\s*:[^\n]*\n((?:(?:[ \t]+[^\n]*|)\n?)*)/gm;
+    for (const m of text.matchAll(re)) {
+      const body = m[3].replace(/\n+$/, "").split("\n");
+      out[m[1]] = body.map((l) => l.replace(/^ {4}/, "")).join("\n").trim() ? body.map((l) => l.replace(/^ {4}/, "")).join("\n") : "";
+    }
+    return out;
+  }
+
+  function roundTrip(files, p) {
+    const report = { roundTrip: true, updated: 0, initChanged: false };
+    const pkgDir = (findSkill(files) || "").replace(/__init__\.py$/, "");
+    const mine = files[`${pkgDir}my_blocks.py`];
+    if (mine && Array.isArray(p.myBlocks)) {
+      const fns = myBlocksPy(mine);
+      for (const b of p.myBlocks) {
+        const code = fns[EB.pyName(b.name)];
+        if (code !== undefined && code.trim() !== String(b.code || "").trim()) { b.code = code; report.updated++; }
+      }
+    }
+    load(p);
+    update(false);
+    const init = files[`${pkgDir}__init__.py`];
+    if (init && current.package["__init__.py"] && init.trim() !== current.package["__init__.py"].trim()) report.initChanged = true;
+    return report;
+  }
+
+  // ------------------------------------------------ any other skill: read it
+  async function readPython(src) {
+    if (!pySource) pySource = await (await fetch(vurl("importer.py"))).text();
+    if (!EmkayBridge.started) startEmkay();
+    if (!EmkayBridge.ready) await new Promise((res) => EmkayBridge.on("ready", res));
+    const reserved = G.reserved();
+    const r = await EmkayBridge.python(`
+import json as _json
+_ns = {"__name__": "emkay_importer"}
+exec(${JSON.stringify(pySource)}, _ns)
+_json.dumps(_ns["analyze"](${JSON.stringify(src)}, ${JSON.stringify(reserved)}), ensure_ascii=False)`);
+    return JSON.parse(r);
+  }
+
+  /** A say block for a dialog: "say" for one line, "say one of" for more. */
+  function sayBlock(lines, langs, data, ws) {
+    const n = Math.max(1, ...langs.map((l) => (lines[l] || []).length));
+    const line = (i) => JSON.stringify(Object.fromEntries(langs.map((l) => [l, (lines[l] || [])[i] ?? (lines[l] || [])[0] ?? ""])));
+    if (n === 1) return { type: "emkay_say", data: line(0) };
+    let chain = null;
+    for (let i = n - 1; i >= 0; i--) chain = { type: "emkay_sentence", data: line(i), ...(chain ? { next: { block: chain } } : {}) };
+    return { type: "emkay_say_one_of", inputs: { VARIANTS: { block: chain } } };
+  }
+
+  async function analyzeSkill(files, repoName, progress) {
+    const initPath = findSkill(files);
+    if (!initPath) throw new Error("ui.import.no_skill");
+    const pkgDir = initPath.replace(/__init__\.py$/, "");
+    const loc = locale(Object.fromEntries(Object.entries(files).filter(([p]) => p.startsWith(pkgDir) || !pkgDir)));
+    progress(t("ui.import.reading"));
+    const a = await readPython(files[initPath]);
+    if (!a.ok) throw new Error("ui.import.no_skill");
+
+    // the languages: those the intents have, and Blocks speaks
+    const langs = [...new Set(a.handlers.flatMap((h) => Object.keys(loc.intent[h.intent] || {})))];
+    if (!langs.length) langs.push(skillTag(pageLang));
+    langs.sort((x, y) => (sameLang(x, "en-US") ? -1 : sameLang(y, "en-US") ? 1 : 0));
+
+    const taken = new Set(), myBlocks = [], variables = new Map();
+    const pkgs = requirements(files);
+    const varId = (name) => {
+      if (!variables.has(name)) variables.set(name, `v_${EB.pyName(name)}`);
+      return variables.get(name);
+    };
+    // the class's other methods and the module's functions: own blocks, called from the Python
+    for (const h of a.helpers) {
+      myBlocks.push({ id: blockId(h.fname, taken), name: h.words, kind: h.value ? "value" : "do",
+                      inputs: h.inputs.map((n) => ({ name: n, type: "text" })), code: h.code, packages: [] });
+    }
+    const blocks = [];
+    let y = 30;
+    const sayUsed = new Set();
+    for (const h of a.handlers) {
+      const intent = loc.intent[h.intent] || {};
+      const n = Math.max(1, ...langs.map((l) => (intent[l] || []).length));
+      let sentences = null;
+      for (let i = n - 1; i >= 0; i--) {
+        const data = JSON.stringify(Object.fromEntries(langs.map((l) => [l, (intent[l] || [])[i] ?? ""])));
+        sentences = { type: "emkay_sentence", data, ...(sentences ? { next: { block: sentences } } : {}) };
+      }
+      const steps = [];
+      let k = 0;
+      for (const s of h.steps) {
+        if (s.say) {
+          sayUsed.add(s.say);
+          const lines = loc.dialog[s.say];
+          if (lines) steps.push(sayBlock(lines, langs, s.data));
+          else steps.push({ type: "emkay_say", data: JSON.stringify(Object.fromEntries(langs.map((l) => [l, s.say]))) });
+          for (const [key, v] of Object.entries(s.data || {})) if (v.var) varId(key);
+        } else if (s.text) {
+          steps.push({ type: "emkay_say", data: JSON.stringify(Object.fromEntries(langs.map((l) => [l, s.text]))) });
+        } else if (s.code) {
+          const id = blockId(`${h.words}${k ? ` ${k + 1}` : ""}`, taken);
+          k++;
+          // the handler's variables: skill.<name> – the blocks' own when the blocks have one
+          myBlocks.push({ id, name: `${h.words}${k > 1 ? ` ${k}` : ""}`, kind: "do",
+                          inputs: s.slots.map((slot) => ({ name: slot, type: "text" })), code: s.code, packages: [] });
+          const inputs = Object.fromEntries(s.slots.map((slot, i) => [`IN_${i}`, { block: { type: "emkay_heard", fields: { NAME: slot } } }]));
+          steps.push({ type: `emkay_my_${id}`, ...(s.slots.length ? { inputs } : {}) });
+        }
+      }
+      let chain = null;
+      for (let i = steps.length - 1; i >= 0; i--) chain = { ...steps[i], ...(chain ? { next: { block: chain } } : {}) };
+      blocks.push({ type: "emkay_when_said", x: 30, y, inputs: { SENTENCES: { block: sentences }, ...(chain ? { DO: { block: chain } } : {}) } });
+      y += 90 + 34 * (n + steps.length);
+    }
+    if (myBlocks.length && pkgs.length) myBlocks[0].packages = pkgs;
+
+    // the locale files the Python uses, as they are (the blocks make the rest)
+    const extraFiles = {};
+    const used = new Set([...a.dialogs.filter((d) => !sayUsed.has(d) || a.handlers.some((h) => h.steps.some((s) => s.code && s.code.includes(d)))), ...a.vocs]);
+    for (const f of loc.files) {
+      if (used.has(f.name) && f.ext !== "intent") extraFiles[`locale/${f.lang}/${f.sub ? f.sub + "/" : ""}${f.file}`] = f.text;
+    }
+
+    const title = (() => {
+      const sj = loc.files.find((f) => f.file === "skill.json" && sameLang(f.lang, "en-US")) || loc.files.find((f) => f.file === "skill.json");
+      try { return JSON.parse(sj.text).name; } catch {}
+      return repoName.replace(/^ovos-skill-|^skill-/, "").replace(/[-_]/g, " ");
+    })().replace(/^./, (c) => c.toUpperCase());
+    return {
+      project: {
+        emkayBlocks: 1, title, author: "", description: "", langs, myBlocks, extraFiles,
+        workspace: { blocks: { languageVersion: 0, blocks },
+                     variables: [...variables].map(([name, id]) => ({ name, id })) },
+      },
+      report: { handlers: a.handlers.length, mine: myBlocks.length, skipped: a.skipped, files: Object.keys(extraFiles).length },
+    };
+  }
+
+  /** files {path: text} -> the project loaded, and what happened. */
+  async function open(files, name, progress) {
+    if (files["blocks.json"]) {
+      try {
+        const p = JSON.parse(files["blocks.json"]);
+        if (p.emkayBlocks === 1) return roundTrip(files, p);
+      } catch {}
+    }
+    const { project: p, report } = await analyzeSkill(files, name, progress);
+    load(p);
+    // a variable Blockly names otherwise (a Python word: list -> list2): the own blocks say so too
+    for (const v of G.variables(python, ws)) {
+      const said = G.varAttr(v.name);
+      if (said !== v.attr) for (const b of project.myBlocks) b.code = b.code.replace(new RegExp(`\\bskill\\.${said}\\b`, "g"), `skill.${v.attr}`);
+    }
+    // one under the other, as Blockly lays them out
+    Blockly.Events.disable();
+    try { ws.cleanUp(); } finally { Blockly.Events.enable(); }
+    ws.scrollCenter();
+    update();
+    return report;
+  }
+
+  return { open, fromGitHub, parseRepo, wanted, myBlocksPy };
+})();

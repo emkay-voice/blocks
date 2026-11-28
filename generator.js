@@ -156,6 +156,8 @@
     ].join("\n").replace(/\n{4,}/g, "\n\n\n");
 
     const pkg = { "__init__.py": py };
+    // files that came with a skill opened as blocks (#8): what its Python uses, as they were
+    for (const [p, text] of Object.entries(project.extraFiles || {})) if (!(p in pkg)) pkg[p] = text;
     // your own blocks (emkay-voice/blocks#6): plain functions in my_blocks.py
     const mine = project.myBlocks || [];
     if (mine.length) {
@@ -277,5 +279,5 @@ Install: \`pip install git+https://github.com/<you>/${n.name}\`
     return { title: pick(ex.title), description: pick(ex.description), langs: ex.langs, workspace, myBlocks };
   }
 
-  return { skill, names, slug, example, variables, withSkillVars, varAttr };
+  return { skill, names, slug, example, variables, withSkillVars, varAttr, reserved: () => [...SKILL_HAS] };
 });

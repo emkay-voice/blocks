@@ -133,6 +133,8 @@
   #mb-monaco { height: 220px; border: 1px solid var(--line); border-top: 0; border-radius: 0 0 10px 10px; overflow: hidden; }
   #mb-check { margin-top: 6px; } #mb-check.ok { color: var(--good); } #mb-check.err { color: var(--bad); }
   #pkgpicker { width: min(620px, 94vw); }
+  #opendlg, #imported { width: min(560px, 94vw); } #im-report ul { margin: 6px 0 10px; padding-left: 20px; } #im-report code { font: 12px ui-monospace, Menlo, monospace; }
+  #od-status.bad { color: var(--bad); }
   #devgo { width: min(600px, 94vw); } #devgo ol.steps { margin: 0; padding-left: 22px; display: grid; gap: 8px; font-size: 14px; line-height: 1.5; }
   #devgo a { color: var(--accent); } #devgo a.btn { color: inherit; text-decoration: none; } #devgo a.btn.go { color: #fff; }
   dialog kbd { font: 12px ui-monospace, Menlo, monospace; background: var(--card2); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
@@ -175,7 +177,7 @@
   <button class="btn" id="download" data-t="ui.download"></button>
   <button class="btn" id="todev" data-t-title="ui.dev.btn">Emkay Dev →</button>
   <select class="btn" id="pagelang" aria-label="Language"></select>
-  <input type="file" id="file" accept=".json,application/json" hidden>
+  <input type="file" id="file" accept=".json,.zip,application/json,application/zip" hidden>
 </header>
 
 <div class="langs">
@@ -255,6 +257,28 @@
   <div id="mb-overflow" class="monaco-editor"></div>
 </dialog>
 
+<!-- open: your blocks, or any skill as blocks (emkay-voice/blocks#8) -->
+<dialog id="opendlg">
+  <form method="dialog" id="opendlg-form">
+    <h2 data-t="ui.import.title"></h2>
+    <div><span class="l" data-t="ui.import.file"></span>
+      <button type="button" class="btn" id="od-file" data-t="ui.import.file_btn"></button></div>
+    <div><label class="l" for="od-repo" data-t="ui.import.github"></label>
+      <div class="row"><input type="text" id="od-repo" data-t-ph="ui.import.github_ph" autocomplete="off" spellcheck="false">
+        <button type="submit" class="btn go" id="od-go" data-t="ui.import.go"></button></div></div>
+    <p class="help" data-t="ui.import.how"></p>
+    <p class="help" id="od-status" aria-live="polite"></p>
+    <div class="buttons"><button type="button" class="btn" id="od-cancel" data-t="ui.dev.close"></button></div>
+  </form>
+</dialog>
+<!-- what became blocks, and what is still Python -->
+<dialog id="imported">
+  <form method="dialog">
+    <h2 data-t="ui.import.done_title"></h2>
+    <div id="im-report" class="help"></div>
+    <div class="buttons"><button type="submit" class="btn go" data-t="ui.dev.close"></button></div>
+  </form>
+</dialog>
 <!-- from Blocks to Emkay Dev: the skill on the clipboard, and the way there (emkay-voice/blocks#9) -->
 <dialog id="devgo">
   <form method="dialog">
@@ -327,5 +351,6 @@
 <script src="app.js"></script>
 <script src="pyhelp.js"></script>
 <script src="myblocks.js"></script>
+<script src="importer.js"></script>
 </body>
 </html>
