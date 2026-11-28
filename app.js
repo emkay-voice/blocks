@@ -249,7 +249,8 @@ function soon() {
   timer = setTimeout(update, 300);
 }
 
-function update() {
+/** The skill from the blocks; reload = put it in Emkay again when it changed (live after the first try). */
+function update(reload = true) {
   project.title = $("title").value.trim();
   project.author = $("author").value.trim();
   current = G.skill(python, ws, project);
@@ -259,9 +260,9 @@ function update() {
   renderCode();
   marks();
   autosave();
-  if (live) { clearTimeout(liveTimer); liveTimer = setTimeout(() => tryIt(true), 1200); }
+  if (live && reload) { clearTimeout(liveTimer); liveTimer = setTimeout(() => tryIt(true), 1200); }
 }
-let liveTimer = null;
+let liveTimer = null, loaded = null;   // loaded: the skill as it is in Emkay now
 
 function renderCode() {
   const box = $("files");
@@ -311,6 +312,7 @@ function startEmkay() {
 $("start").onclick = startEmkay;
 
 EmkayBridge.on("ready", (m) => {
+  loaded = null;   // a new Emkay has none of it
   status("");
   checkLang();
   tryIt();
@@ -341,12 +343,15 @@ function checkLang() {
 async function tryIt(quiet = false) {
   if (!EmkayBridge.started) return startEmkay();
   if (!EmkayBridge.ready) return;
-  update();
+  update(false);
+  const what = JSON.stringify([current.skillId, current.package, current.requirements, EmkayBridge.lang]);
+  if (quiet && what === loaded) return;   // nothing new for Emkay
   if (!quiet) status(t("ui.trying"));
   try {
     const r = await EmkayBridge.load(current.skillId, current.package, current.requirements);
     if (r.ok) {
       live = true;
+      loaded = what;
       // Emkay speaking another language than the tab: checkLang says so (and offers to switch)
       if (!checkLang() || !sameLang(EmkayBridge.lang, project.lang)) return;
       const lang = project.langs.find((l) => sameLang(l, EmkayBridge.lang)) || project.lang;

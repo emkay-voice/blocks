@@ -153,7 +153,7 @@ const PyEditor = (() => {
   /** Compiled in Emkay's Python: a mistake is underlined where it is. */
   async function check() {
     const status = $("mb-check");
-    if (!window.EmkayBridge || !EmkayBridge.ready) {
+    if (typeof EmkayBridge === "undefined" || !EmkayBridge.ready) {   // a const: not on window
       status.className = "help";
       status.textContent = t("ui.my.check_off");
       if (editor) monaco.editor.setModelMarkers(editor.getModel(), "emkay", []);
@@ -311,6 +311,9 @@ json.dumps(_r)`));
     editor?.focus();
     check();
   }
+
+  // Emkay came up while the block was open: check it now
+  if (typeof EmkayBridge !== "undefined") EmkayBridge.on("ready", () => { if ($("myblock").open) check(); });
 
   return { open, getCode, setCode, setParams, check, guide, describe: () => packages().then(describe) };
 })();
