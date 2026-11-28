@@ -142,10 +142,46 @@
         },
         "next": {
          "block": {
-          "type": "emkay_say",
-          "data": "{\"da-DK\": \"{inside}\", \"en-US\": \"{inside}\"}",
-          "fields": {
-           "TEXT": "{inside}"
+          "type": "controls_if",
+          "extraState": {
+           "hasElse": true
+          },
+          "inputs": {
+           "IF0": {
+            "block": {
+             "type": "text_isEmpty",
+             "inputs": {
+              "VALUE": {
+               "block": {
+                "type": "variables_get",
+                "fields": {
+                 "VAR": {
+                  "id": "v_inside"
+                 }
+                }
+               }
+              }
+             }
+            }
+           },
+           "DO0": {
+            "block": {
+             "type": "emkay_say",
+             "data": "{\"da-DK\": \"Jeg fik ikke svar fra Home Assistant. Er Emkay forbundet til den?\", \"en-US\": \"I got no answer from Home Assistant. Is Emkay connected to it?\"}",
+             "fields": {
+              "TEXT": "I got no answer from Home Assistant. Is Emkay connected to it?"
+             }
+            }
+           },
+           "ELSE": {
+            "block": {
+             "type": "emkay_say",
+             "data": "{\"da-DK\": \"{inside}\", \"en-US\": \"{inside}\"}",
+             "fields": {
+              "TEXT": "{inside}"
+             }
+            }
+           }
           }
          }
         }
