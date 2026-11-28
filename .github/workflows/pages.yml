@@ -52,7 +52,8 @@ jobs:
         run: |
           node tools/build.js
           mkdir -p _site
-          cp index.html app.js myblocks.js pyhelp.js importer.js importer.py texts.json generator.js emkay.js zip.js icon.svg _site/
+          # every script of the page (a new one can't be forgotten here: teacher.js, talk.js … were)
+          cp index.html *.js importer.py texts.json icon.svg _site/
           cp -r blocks examples vendor poc _site/
           node tools/library.js _site/library.json
           [ -f CNAME ] && cp CNAME _site/ || true
