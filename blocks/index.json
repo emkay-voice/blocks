@@ -25,6 +25,8 @@
         "ask",
         "ask_choice",
         "yes",
+        "answer_is",
+        "number_in",
         "show_text",
         "show_picture"
       ]

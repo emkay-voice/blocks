@@ -10,7 +10,8 @@ install.
 and the issues here for the blocks to come.
 
 - **Blocks** – *When someone says* … *say*, *ask*, *show on the screen*,
-  *days until*, *remember* … plus if, repeat, numbers, text, lists and variables.
+  *days until*, *remember*, *is right if it is* and *the number in* for
+  quizzes and guessing games … plus if, repeat, numbers, text, lists and variables.
   More ways to start: *every day at*, *every few minutes*, *when Emkay starts*,
   and a timer (*in 5 minutes do*).
 - **More than sentences** – *When someone asks … the answer is …* makes the
@@ -91,8 +92,8 @@ and the issues here for the blocks to come.
   come along as they are. The store has *Open in Emkay Blocks* on every skill.
 
 **Examples** in all twelve of Emkay's languages – a counter, a dice, an egg
-timer, good morning, your own answers, *Did you mean …?*, your own radio, bedtime
-stories, the house – and CI loads every one in ovos-workshop and makes it answer, in
+timer, good morning, a quiz, guess the number, your own answers, *Did you mean …?*,
+your own radio, bedtime stories, the house – and CI loads every one in ovos-workshop and makes it answer, in
 every language, on every push.
 
 Emkay Blocks is one of the two ways of [Emkay Dev](https://dev.emkay.ai) –

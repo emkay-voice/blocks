@@ -126,6 +126,42 @@
   }
  },
  {
+  "id": "quiz",
+  "icon": "❓",
+  "name": {
+   "en": "A quiz",
+   "da": "En quiz",
+   "de": "Ein Quiz",
+   "nl": "Een quiz",
+   "fr": "Un quiz",
+   "es": "Un concurso",
+   "it": "Un quiz",
+   "pt-br": "Um quiz",
+   "pt": "Um quiz",
+   "ca": "Un concurs",
+   "gl": "Un concurso",
+   "eu": "Galdetegi bat"
+  }
+ },
+ {
+  "id": "guess",
+  "icon": "🔢",
+  "name": {
+   "en": "Guess the number",
+   "da": "Gæt et tal",
+   "de": "Zahlen raten",
+   "nl": "Raad het getal",
+   "fr": "Devine le nombre",
+   "es": "Adivina el número",
+   "it": "Indovina il numero",
+   "pt-br": "Adivinhe o número",
+   "pt": "Adivinha o número",
+   "ca": "Endevina el nombre",
+   "gl": "Adiviña o número",
+   "eu": "Asmatu zenbakia"
+  }
+ },
+ {
   "id": "did_you_mean",
   "icon": "🤔",
   "name": {
