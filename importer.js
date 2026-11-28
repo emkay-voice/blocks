@@ -125,6 +125,31 @@ const Importer = (() => {
     return out;
   }
 
+  /**
+   * locale/<lang>/skill.json and README.md into About the skill – those that
+   * differ from what the blocks make (made(lang), madeReadme). True if any did.
+   */
+  function takeAbout(files, pkgDir, langs, made = () => null, madeReadme = "") {
+    let took = false;
+    const loc = locale(Object.fromEntries(Object.entries(files).filter(([path]) => path.startsWith(pkgDir) || !pkgDir)));
+    for (const f of loc.files) {
+      if (f.file !== "skill.json" || !langs.includes(f.lang) || f.text.trim() === String(made(f.lang) || "").trim()) continue;
+      try {
+        const j = JSON.parse(f.text);
+        project.about ||= {};
+        project.about[f.lang] = { name: String(j.name || ""), description: String(j.description || ""),
+                                  examples: (Array.isArray(j.examples) ? j.examples : []).join("\n") };
+        took = true;
+      } catch {}
+    }
+    const readme = files["README.md"];
+    if (readme && readme.trim() !== String(madeReadme || "").trim() && readme.trim() !== String(project.readme || "").trim()) {
+      project.readme = readme;
+      took = true;
+    }
+    return took;
+  }
+
   function roundTrip(files, p) {
     const report = { roundTrip: true, updated: 0, initChanged: false };
     const pkgDir = (findSkill(files) || "").replace(/__init__\.py$/, "");
@@ -145,6 +170,8 @@ const Importer = (() => {
     }
     load(p);
     update(false);
+    // About the skill, as changed in Emkay Code: skill.json and README.md that aren't what the blocks make
+    if (takeAbout(files, pkgDir, project.langs, (lang) => current.package[`locale/${lang}/skill.json`], current.readme)) update(false);
     const init = files[`${pkgDir}__init__.py`];
     if (init && current.package["__init__.py"] && init.trim() !== current.package["__init__.py"].trim()) report.initChanged = true;
     return report;
@@ -362,6 +389,9 @@ _json.dumps(_ns["analyze"](${JSON.stringify(src)}, ${JSON.stringify(reserved)}),
     Blockly.Events.disable();
     try { ws.cleanUp(); } finally { Blockly.Events.enable(); }
     ws.scrollCenter();
+    // its own name, description, examples and README: About the skill
+    const pkgDir = (findSkill(files) || "").replace(/__init__\.py$/, "");
+    takeAbout(files, pkgDir, project.langs);
     update();
     return report;
   }

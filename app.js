@@ -73,6 +73,8 @@ function autosave() {
 function projectFile() {
   return { emkayBlocks: 1, title: project.title, author: project.author, description: project.description,
            langs: project.langs, myBlocks: project.myBlocks,
+           ...(project.about && Object.keys(project.about).length ? { about: project.about } : {}),
+           ...(String(project.readme || "").trim() ? { readme: project.readme } : {}),
            ...(project.extraFiles && Object.keys(project.extraFiles).length ? { extraFiles: project.extraFiles } : {}),
            ...(project.skillId ? { skillId: project.skillId } : {}),
            workspace: Blockly.serialization.workspaces.save(ws) };
@@ -169,6 +171,8 @@ function load(p) {
     langs: p.langs && p.langs.length ? p.langs : [skillTag(pageLang)],
     myBlocks: Array.isArray(p.myBlocks) ? p.myBlocks : [],
     extraFiles: p.extraFiles && typeof p.extraFiles === "object" ? p.extraFiles : {},
+    about: p.about && typeof p.about === "object" ? p.about : {},
+    readme: typeof p.readme === "string" ? p.readme : "",
     ...(p.skillId ? { skillId: p.skillId } : {}),
   };
   // your own blocks first: the workspace may hold them
@@ -271,6 +275,7 @@ function update(reload = true) {
   $("problems").innerHTML = shown.map((p) => fmt(p.key, { lang: p.lang ? langWord(p.lang) : "" })).join(" · ");
   renderLangs();
   renderCode();
+  if (!$("pane-about").hidden) renderAbout();
   marks();
   autosave();
   if (live && reload) { clearTimeout(liveTimer); liveTimer = setTimeout(() => tryIt(true), 1200); }
@@ -460,15 +465,54 @@ $("type").onsubmit = (e) => {
   EmkayBridge.say(text);
 };
 
-// the side's tabs: Emkay | the code
-for (const [btn, pane] of [["st-emkay", "pane-emkay"], ["st-code", "pane-code"]]) {
+// the side's tabs: Emkay | the code | about the skill
+const SIDE_TABS = [["st-emkay", "pane-emkay"], ["st-code", "pane-code"], ["st-about", "pane-about"]];
+for (const [btn, pane] of SIDE_TABS) {
   $(btn).onclick = () => {
-    for (const [b, p] of [["st-emkay", "pane-emkay"], ["st-code", "pane-code"]]) {
+    for (const [b, p] of SIDE_TABS) {
       $(b).classList.toggle("on", b === btn);
       $(p).hidden = p !== pane;
     }
+    if (pane === "pane-about") renderAbout();
   };
 }
+// ------------------------------------------------- About the skill
+// What the store, the control panel and GitHub show: per language a name, a
+// description and example sentences (locale/<lang>/skill.json), and the
+// README. Empty: made from the blocks, as before.
+function aboutOf(lang) {
+  project.about ||= {};
+  return (project.about[lang] ||= { name: "", description: "", examples: "" });
+}
+function renderAbout() {
+  if (!current) return;
+  const lang = project.lang;
+  const a = aboutOf(lang);
+  $("ab-lead").textContent = fmt("ui.about.lead", { lang: langName(lang) });
+  const made = JSON.parse(current.package[`locale/${lang}/skill.json`] || "{}");
+  const keep = (id, v) => { if (document.activeElement !== $(id)) $(id).value = v; };
+  keep("ab-name", a.name);
+  $("ab-name").placeholder = project.title || "";
+  keep("ab-desc", a.description);
+  keep("ab-examples", a.examples);
+  $("ab-examples").placeholder = a.examples ? "" : (made.examples || []).join("\n");
+  const own = !!String(project.readme || "").trim();
+  keep("ab-readme", own ? project.readme : current.readme);
+  $("ab-readme-reset").hidden = !own;
+  $("ab-readme-help").textContent = t(own ? "ui.about.readme_own" : "ui.about.readme_made");
+}
+for (const [id, key] of [["ab-name", "name"], ["ab-desc", "description"], ["ab-examples", "examples"]]) {
+  $(id).oninput = () => { aboutOf(project.lang)[key] = $(id).value; soon(); };
+}
+$("ab-readme").oninput = () => {
+  // the same as the one made from the blocks: not your own (it keeps following the blocks)
+  project.readme = $("ab-readme").value.trim() === (current?.readme || "").trim() ? "" : $("ab-readme").value;
+  $("ab-readme-reset").hidden = !project.readme;
+  $("ab-readme-help").textContent = t(project.readme ? "ui.about.readme_own" : "ui.about.readme_made");
+  soon();
+};
+$("ab-readme-reset").onclick = () => { project.readme = ""; update(false); renderAbout(); };
+
 
 // --------------------------------------------------------- new, open, save
 function download(name, blob) {

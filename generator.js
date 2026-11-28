@@ -245,16 +245,21 @@
       for (const i of intents) if (i.lines[lang].length) pkg[`locale/${lang}/${i.name}.intent`] = i.lines[lang].join("\n") + "\n";
       for (const [name, d] of Object.entries(dialogs)) if (d[lang].length) pkg[`locale/${lang}/${name}.dialog`] = d[lang].join("\n") + "\n";
       for (const [name, d] of Object.entries(lists)) if (d[lang].length) pkg[`locale/${lang}/${name}`] = d[lang].join("\n") + "\n";
-      const examples = [...intents.map((i) => i.lines[lang][0]), ...parts.flatMap((p) => p.examples?.[lang] || [])].filter(Boolean);
+      // what the store and the control panel show: About the skill, else made from the blocks
+      const about = aboutIn(project, lang);
+      const examples = about.examples.length ? about.examples
+        : [...intents.map((i) => i.lines[lang][0]), ...parts.flatMap((p) => p.examples?.[lang] || [])].filter(Boolean);
       pkg[`locale/${lang}/skill.json`] = JSON.stringify({
-        name: project.title || n.name, description: project.description || "", examples,
+        name: about.name || project.title || n.name, description: about.description || project.description || "", examples,
       }, null, 2) + "\n";
     }
 
     const files = {};
     for (const [p, text] of Object.entries(pkg)) files[`${n.module}/${p}`] = text;
     files["pyproject.toml"] = pyproject(n, project, requirements);
-    files["README.md"] = readme(n, project, intents, langs);
+    // README: your own (About the skill), else one made from the blocks
+    const madeReadme = readme(n, project, intents, langs);
+    files["README.md"] = String(project.readme || "").trim() ? project.readme.replace(/\s*$/, "\n") : madeReadme;
     files[".gitignore"] = "__pycache__/\n*.egg-info/\nbuild/\ndist/\n";
     // VS Code (and vscode.dev) offers Emkay Code when the folder is opened
     files[".vscode/extensions.json"] = JSON.stringify({ recommendations: ["emkay-voice.emkay-code"] }, null, 2) + "\n";
@@ -264,11 +269,23 @@
         JSON.stringify({ skill_id: n.skillId, utterance: u, lang, intent_label: `${i.name}.intent` })));
       if (rows.length) files[`test/end2end/golden_utterances_${lang}.jsonl`] = rows.join("\n") + "\n";
     }
-    return { ...n, files, package: pkg, requirements, problems, intents: intents.map((i) => ({ name: i.name, lines: i.lines })) };
+    return { ...n, files, package: pkg, requirements, problems, readme: madeReadme, intents: intents.map((i) => ({ name: i.name, lines: i.lines })) };
+  }
+
+  /** About the skill in one language: {name, description, examples: [lines]} (project.about). */
+  function aboutIn(project, lang) {
+    const a = (project.about || {})[lang] || {};
+    return { name: String(a.name || "").trim(), description: String(a.description || "").trim(),
+             examples: String(a.examples || "").split("\n").map((s) => s.trim()).filter(Boolean) };
+  }
+  /** The description: in English if there is one, else the skill's own, else in the first language that has one. */
+  function mainDescription(project) {
+    return aboutIn(project, "en-US").description || project.description ||
+      (project.langs || []).map((l) => aboutIn(project, l).description).find(Boolean) || "";
   }
 
   function pyproject(n, project, requirements = []) {
-    const desc = JSON.stringify(project.description || `${project.title || n.name}, made with Emkay Blocks`);
+    const desc = JSON.stringify(mainDescription(project) || `${project.title || n.name}, made with Emkay Blocks`);
     return `[build-system]
 requires = ["setuptools>=64"]
 build-backend = "setuptools.build_meta"
@@ -303,7 +320,7 @@ ${n.module} = ["locale/**/*"]
     const say = intents.map((i) => i.lines[lang][0]).filter(Boolean).map((s) => `- “${s}”`).join("\n");
     return `# ${project.title || n.name}
 
-${project.description || "An OpenVoiceOS skill made with blocks."}
+${mainDescription(project) || "An OpenVoiceOS skill made with blocks."}
 
 ${say ? `## Say\n\n${say}\n` : ""}
 ## Made with Emkay Blocks
@@ -350,5 +367,5 @@ Install: \`pip install git+https://github.com/<you>/${n.name}\`
     return { title: pick(ex.title), description: pick(ex.description), langs: ex.langs, workspace, myBlocks, tidy: true };
   }
 
-  return { skill, names, slug, example, variables, withSkillVars, varAttr, reserved: () => [...SKILL_HAS] };
+  return { skill, names, slug, example, variables, withSkillVars, varAttr, aboutIn, reserved: () => [...SKILL_HAS] };
 });

@@ -64,6 +64,11 @@
   .stabs button.on { color: #fff; border-bottom-color: var(--accent); }
   .pane { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: auto; }
   .pane[hidden] { display: none; }
+  .about { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; }
+  .about input, .about textarea { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; font: inherit; }
+  .about textarea#ab-readme { font: 12px/1.5 ui-monospace, Menlo, monospace; }
+  .about .l { margin-top: 8px; }
+  .ab-readme { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
 
   #emkay-box { position: relative; height: 330px; flex: none; background: #000; }
   #emkay-box iframe { width: 100%; height: 100%; border: 0; display: block; }
@@ -197,7 +202,7 @@
 <div class="work">
   <div id="blockly"></div>
   <aside>
-    <div class="stabs"><button id="st-emkay" class="on" data-t="ui.tab_emkay"></button><button id="st-code" data-t="ui.tab_code"></button></div>
+    <div class="stabs"><button id="st-emkay" class="on" data-t="ui.tab_emkay"></button><button id="st-code" data-t="ui.tab_code"></button><button id="st-about" data-t="ui.tab_about"></button></div>
     <div class="pane" id="pane-emkay">
       <div id="emkay-box">
         <div class="startcard" id="startcard">
@@ -217,6 +222,19 @@
     <div class="pane" id="pane-code" hidden>
       <div class="code"><p data-t="ui.code_lead"></p><div id="files"></div>
         <p><button type="button" class="btn todev" data-t="ui.dev.btn"></button></p></div>
+    </div>
+    <div class="pane" id="pane-about" hidden>
+      <form class="about" id="about" onsubmit="return false">
+        <p class="help" id="ab-lead"></p>
+        <label class="l" for="ab-name" data-t="ui.about.name"></label><input type="text" id="ab-name" maxlength="60">
+        <label class="l" for="ab-desc" data-t="ui.about.desc"></label><textarea id="ab-desc" rows="3" data-t-ph="ui.about.desc_ph"></textarea>
+        <label class="l" for="ab-examples" data-t="ui.about.examples"></label><textarea id="ab-examples" rows="4"></textarea>
+        <p class="help" data-t="ui.about.examples_help"></p>
+        <div class="ab-readme"><label class="l" for="ab-readme" data-t="ui.about.readme"></label>
+          <button type="button" class="btn small" id="ab-readme-reset" data-t="ui.about.readme_reset"></button></div>
+        <textarea id="ab-readme" rows="14" spellcheck="false"></textarea>
+        <p class="help" id="ab-readme-help"></p>
+      </form>
     </div>
   </aside>
 </div>
