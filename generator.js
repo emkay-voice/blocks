@@ -105,9 +105,15 @@
     gen.init(workspace);
     const used = new Set();
     const hats = workspace.getTopBlocks(true).filter((b) => b.type === "emkay_when_said" && b.isEnabled());
+    // blocks that make the skill another kind too (#1): one that answers questions,
+    // one for when nobody understood, one with something to play – each type builds its part
+    const kinds = new Map();
+    for (const b of workspace.getTopBlocks(true)) {
+      if (b.isEnabled() && EB.blocks.get(b.type)?.skill) kinds.set(b.type, [...(kinds.get(b.type) || []), b]);
+    }
     // the other starters: every day at, every few minutes, when Emkay starts (#1)
     const starters = workspace.getTopBlocks(true).filter((b) => b.isEnabled() && EB.blocks.get(b.type)?.hat);
-    if (!hats.length && !starters.length) problems.push({ key: "ui.problem.no_when" });
+    if (!hats.length && !starters.length && !kinds.size) problems.push({ key: "ui.problem.no_when" });
     const need = (key, code) => { gen.definitions_[key] = code; };
     for (const s of starters) {
       const hat = EB.blocks.get(s.type).hat;
@@ -133,17 +139,37 @@
       intents.push({ name, lines, code: gen.prefixLines(body, gen.INDENT) });
     }
 
+    const k = {
+      gen, langs, problems, need, slug,
+      texts: (b) => EB.texts(b), chain: EB.chain,
+      method: (base, body) => EB.state.method(base, body),
+      dialog: (b, kind, lines) => EB.state.dialog(b, kind, lines),
+      // per language, the texts of these blocks: {lang: [lines]}
+      lines: (list) => Object.fromEntries(langs.map((l) => [l, list.map((b) => (EB.texts(b)[l] || "").trim()).filter(Boolean)])),
+      // {"name": self.name} for the variables among these blocks' {placeholders}
+      vars(list) {
+        const ws = workspace;
+        const parts = EB.placeholders(list).map((p) => [p, ws.getVariableMap ? ws.getVariableMap().getVariable(p) : ws.getVariable(p)])
+          .filter(([, v]) => v).map(([p, v]) => `${JSON.stringify(p)}: ${gen.getVariableName(v.getId())}`);
+        return `{${parts.join(", ")}}`;
+      },
+    };
+    const parts = [...kinds].map(([type, list]) => EB.blocks.get(type).skill.build(list, k));
+    const lists = {};   // name -> {lang: [lines]}: a file of lines per language (.voc, .list)
+    for (const p of parts) Object.assign(lists, p.lists || {});
+
     // what is missing in which language
     for (const lang of langs) {
       const missing = intents.some((i) => !i.lines[lang].length) ||
-        Object.values(dialogs).some((d) => !d[lang].length);
+        Object.values(dialogs).some((d) => !d[lang].length) ||
+        Object.values(lists).some((d) => !d[lang].length);
       if (missing) problems.push({ key: "ui.problem.missing_lang", lang });
     }
 
     // the variables the blocks use (self.<name>), set up when the skill starts
     const vars = (workspace.getVariableMap ? workspace.getVariableMap().getAllVariables() : workspace.getAllVariables())
       .map((v) => gen.getVariableName(v.getId()))
-      .filter((v) => [...intents, ...methods].some((i) => i.code.includes(v)));
+      .filter((v) => [...intents, ...methods, ...parts.map((p) => ({ code: (p.members || []).join("\n") }))].some((i) => i.code.includes(v)));
 
     // imports first, then helpers; Blockly's own "x = None" for variables is not wanted at the top
     // a block's package (ctx.need("pip_<name>", "<pip name>")) goes into the requirements, not the Python
@@ -152,16 +178,22 @@
     const imports = defs.filter((d) => /^(import|from) /.test(d));
     const helpers = defs.filter((d) => !/^(import|from) /.test(d));
 
+    // the kind of skill: OVOSSkill, or one that is also a fallback and/or plays things
+    const bases = [...new Set(parts.map((p) => p.base).filter(Boolean))];
+    const baseImports = { FallbackSkill: "from ovos_workshop.skills.fallback import FallbackSkill",
+      OVOSCommonPlaybackSkill: "from ovos_workshop.skills.common_play import OVOSCommonPlaybackSkill" };
     const py = [
       `# ${project.title || n.name} – made with Emkay Blocks (https://blocks.emkay.ai).`,
       "# The blocks are in blocks.json in the repository; open it in Emkay Blocks to change them.",
-      ...imports.sort(),
-      "from ovos_workshop.decorators import intent_handler",
-      "from ovos_workshop.skills import OVOSSkill",
+      ...[...new Set([...imports, ...parts.flatMap((p) => p.imports || [])])].sort(),
+      ...(intents.length ? ["from ovos_workshop.decorators import intent_handler"] : []),
+      ...(bases.length ? bases.map((b) => baseImports[b]) : ["from ovos_workshop.skills import OVOSSkill"]),
       "",
       ...helpers.flatMap((h) => ["", h, ""]),
+      ...parts.flatMap((p) => (p.top || []).flatMap((h) => ["", h, ""])),
       "",
-      `class ${n.className}(OVOSSkill):`,
+      `class ${n.className}(${bases.length ? bases.join(", ") : "OVOSSkill"}):`,
+      ...parts.flatMap((p) => p.init ? [...p.init, ""] : []),
       ...(vars.length || initLines.length ? [
         "    def initialize(self):",
         ...(vars.length ? ["        # the skill's variables: there between sentences while the skill runs",
@@ -169,7 +201,8 @@
         ...initLines.map((l) => `        ${l}`),
         "",
       ] : []),
-      ...(intents.length || vars.length || initLines.length || methods.length ? [] : ["    pass", ""]),
+      ...(intents.length || vars.length || initLines.length || methods.length || parts.length ? [] : ["    pass", ""]),
+      ...parts.flatMap((p) => (p.members || []).flatMap((m) => [m, ""])),
       ...intents.flatMap((i) => [
         `    @intent_handler("${i.name}.intent")`,
         `    def handle_${i.name}(self, message):`,
@@ -202,7 +235,8 @@
     for (const lang of langs) {
       for (const i of intents) if (i.lines[lang].length) pkg[`locale/${lang}/${i.name}.intent`] = i.lines[lang].join("\n") + "\n";
       for (const [name, d] of Object.entries(dialogs)) if (d[lang].length) pkg[`locale/${lang}/${name}.dialog`] = d[lang].join("\n") + "\n";
-      const examples = intents.map((i) => i.lines[lang][0]).filter(Boolean);
+      for (const [name, d] of Object.entries(lists)) if (d[lang].length) pkg[`locale/${lang}/${name}`] = d[lang].join("\n") + "\n";
+      const examples = [...intents.map((i) => i.lines[lang][0]), ...parts.flatMap((p) => p.examples?.[lang] || [])].filter(Boolean);
       pkg[`locale/${lang}/skill.json`] = JSON.stringify({
         name: project.title || n.name, description: project.description || "", examples,
       }, null, 2) + "\n";

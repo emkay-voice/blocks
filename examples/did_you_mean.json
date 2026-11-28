@@ -1,0 +1,84 @@
+{
+ "emkayBlocks": 1,
+ "title": {
+  "en": "Did you mean …?",
+  "da": "Mente du …?"
+ },
+ "description": {
+  "en": "When nobody understood you, but you said a word it knows, it suggests what you could say. Otherwise the next skill gets to try.",
+  "da": "Når ingen forstod dig, men du sagde et ord, den kender, foreslår den, hvad du kunne sige. Ellers får næste skill lov at prøve."
+ },
+ "langs": [
+  "da-DK",
+  "en-US"
+ ],
+ "workspace": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "emkay_when_not_understood",
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "{\"da-DK\": \"klokken\", \"en-US\": \"clock\"}",
+        "next": {
+         "block": {
+          "type": "emkay_sentence",
+          "data": "{\"da-DK\": \"tid\", \"en-US\": \"time\"}"
+         }
+        }
+       }
+      },
+      "DO": {
+       "block": {
+        "type": "emkay_say",
+        "data": "{\"da-DK\": \"Mente du: hvad er klokken?\", \"en-US\": \"Did you mean: what time is it?\"}",
+        "fields": {
+         "TEXT": "Did you mean: what time is it?"
+        }
+       }
+      }
+     },
+     "x": 30,
+     "y": 30
+    },
+    {
+     "type": "emkay_when_not_understood",
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "{\"da-DK\": \"vejr\", \"en-US\": \"weather\"}",
+        "next": {
+         "block": {
+          "type": "emkay_sentence",
+          "data": "{\"da-DK\": \"regn\", \"en-US\": \"rain\"}",
+          "next": {
+           "block": {
+            "type": "emkay_sentence",
+            "data": "{\"da-DK\": \"paraply\", \"en-US\": \"umbrella\"}"
+           }
+          }
+         }
+        }
+       }
+      },
+      "DO": {
+       "block": {
+        "type": "emkay_say",
+        "data": "{\"da-DK\": \"Mente du: hvordan er vejret?\", \"en-US\": \"Did you mean: what's the weather like?\"}",
+        "fields": {
+         "TEXT": "Did you mean: what's the weather like?"
+        }
+       }
+      }
+     },
+     "x": 30,
+     "y": 220
+    }
+   ]
+  }
+ }
+}

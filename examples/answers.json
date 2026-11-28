@@ -1,0 +1,79 @@
+{
+ "emkayBlocks": 1,
+ "title": {
+  "en": "Your own answers",
+  "da": "Dine egne svar"
+ },
+ "description": {
+  "en": "Answers the house's questions. Ask your own way – a question almost like one finds the answer too. If it isn't one of yours, Wikipedia or another skill answers.",
+  "da": "Svarer på husets spørgsmål. Spørg på din egen måde – et spørgsmål, der næsten ligner, finder også svaret. Er det ikke et af dine, svarer Wikipedia eller en anden skill."
+ },
+ "langs": [
+  "da-DK",
+  "en-US"
+ ],
+ "workspace": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "emkay_when_asked",
+     "data": "{\"da-DK\": \"I den blå skål i entréen.\", \"en-US\": \"In the blue bowl in the hall.\"}",
+     "fields": {
+      "TEXT": "In the blue bowl in the hall."
+     },
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "{\"da-DK\": \"hvor er reservenøglerne\", \"en-US\": \"where are the spare keys\"}",
+        "next": {
+         "block": {
+          "type": "emkay_sentence",
+          "data": "{\"da-DK\": \"hvor har vi lagt reservenøglerne\", \"en-US\": \"where did we put the spare keys\"}"
+         }
+        }
+       }
+      }
+     },
+     "x": 30,
+     "y": 30
+    },
+    {
+     "type": "emkay_when_asked",
+     "data": "{\"da-DK\": \"Den står på kortet på køleskabet.\", \"en-US\": \"It's on the card on the fridge.\"}",
+     "fields": {
+      "TEXT": "It's on the card on the fridge."
+     },
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "{\"da-DK\": \"hvad er koden til wifi\", \"en-US\": \"what is the wifi password\"}"
+       }
+      }
+     },
+     "x": 30,
+     "y": 200
+    },
+    {
+     "type": "emkay_when_asked",
+     "data": "{\"da-DK\": \"Skraldespandene tømmes hver tirsdag morgen.\", \"en-US\": \"The bins are emptied every Tuesday morning.\"}",
+     "fields": {
+      "TEXT": "The bins are emptied every Tuesday morning."
+     },
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "{\"da-DK\": \"hvornår bliver skraldet hentet\", \"en-US\": \"when is the garbage collected\"}"
+       }
+      }
+     },
+     "x": 30,
+     "y": 340
+    }
+   ]
+  }
+ }
+}

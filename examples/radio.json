@@ -1,0 +1,55 @@
+{
+ "emkayBlocks": 1,
+ "title": {
+  "en": "Your own radio",
+  "da": "Din egen radio"
+ },
+ "description": {
+  "en": "Say “play Emkay Chill” and it plays. The stations are from SomaFM (listener-supported radio, somafm.com), under names of their own here.",
+  "da": "Sig “spil Emkay Chill”, og den spiller. Stationerne er fra SomaFM (lytterstøttet radio, somafm.com) under deres egne navne her."
+ },
+ "langs": [
+  "da-DK",
+  "en-US"
+ ],
+ "workspace": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "emkay_station",
+     "fields": {
+      "NAME": "Emkay Chill",
+      "WORDS": "groove, chill, ambient beats",
+      "URL": "https://ice2.somafm.com/groovesalad-128-mp3",
+      "IMAGE": "https://somafm.com/img3/groovesalad-400.jpg"
+     },
+     "x": 30,
+     "y": 30
+    },
+    {
+     "type": "emkay_station",
+     "fields": {
+      "NAME": "Emkay Space",
+      "WORDS": "drone, ambient, space",
+      "URL": "https://ice2.somafm.com/dronezone-128-mp3",
+      "IMAGE": "https://somafm.com/img3/dronezone-400.jpg"
+     },
+     "x": 30,
+     "y": 180
+    },
+    {
+     "type": "emkay_station",
+     "fields": {
+      "NAME": "Emkay Lounge",
+      "WORDS": "spy, lounge, jazz",
+      "URL": "https://ice2.somafm.com/secretagent-128-mp3",
+      "IMAGE": "https://somafm.com/img3/secretagent-400.jpg"
+     },
+     "x": 30,
+     "y": 330
+    }
+   ]
+  }
+ }
+}

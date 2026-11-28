@@ -31,6 +31,12 @@
    * @param {object} [b.hat]       a block that starts something other than a sentence (emkay-voice/blocks#1):
    *   its DO becomes a method of the skill, and hat.init(block, method, need) the lines that set it
    *   up in initialize(); hat.guard(block, need) optional lines first in the method.
+   * @param {object} [b.skill]     a block that makes the skill a kind of its own too (answers
+   *   questions, a fallback, something to play): skill.build(blocks, k) gets all the
+   *   workspace's blocks of this type and returns its part of the skill –
+   *   {base: "FallbackSkill" | "OVOSCommonPlaybackSkill", imports, top: [module code],
+   *   init: [class lines first], members: [methods, indented], lists: {file: {lang: [lines]}},
+   *   examples: {lang: [sentences]}}. k: generator.js (gen, langs, lines, vars, dialog, method …).
    */
   function block(b) { blocks.set(b.type, b); }
 

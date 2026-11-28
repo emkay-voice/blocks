@@ -8,6 +8,9 @@
         "when_said",
         "sentence",
         "heard",
+        "said",
+        "when_asked",
+        "when_not_understood",
         "every_day",
         "every_minutes",
         "on_start"
@@ -43,6 +46,13 @@
       "blocks": [
         "remember",
         "recall"
+      ]
+    },
+    {
+      "id": "play",
+      "colour": "#e0663f",
+      "blocks": [
+        "station"
       ]
     },
     {

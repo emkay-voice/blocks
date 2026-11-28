@@ -46,5 +46,29 @@
    "en": "Good morning – every day at seven",
    "da": "Godmorgen – hver dag kl. syv"
   }
+ },
+ {
+  "id": "answers",
+  "icon": "💡",
+  "name": {
+   "en": "Your own answers – questions for the house",
+   "da": "Dine egne svar – husets spørgsmål"
+  }
+ },
+ {
+  "id": "did_you_mean",
+  "icon": "🤔",
+  "name": {
+   "en": "Did you mean …? – when nobody understood",
+   "da": "Mente du …? – når ingen forstod"
+  }
+ },
+ {
+  "id": "radio",
+  "icon": "📻",
+  "name": {
+   "en": "Your own radio – something to play",
+   "da": "Din egen radio – noget at spille"
+  }
  }
 ]

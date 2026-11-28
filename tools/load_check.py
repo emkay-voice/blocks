@@ -20,7 +20,7 @@ for d in sorted(Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/emkay-blocks-ch
     pkg = next(p for p in d.iterdir() if p.is_dir() and (p / "__init__.py").exists())
     sys.path.insert(0, str(d))
     mod = importlib.import_module(pkg.name)
-    cls = next(v for k, v in vars(mod).items() if k.endswith("Skill") and k != "OVOSSkill" and isinstance(v, type))
+    cls = next(v for k, v in vars(mod).items() if isinstance(v, type) and v.__module__ == mod.__name__ and k.endswith("Skill"))
     bus = FakeBus()
     said, intents = [], []
     bus.on("speak", lambda m: said.append(m.data["utterance"]))
@@ -55,6 +55,38 @@ for d in sorted(Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/emkay-blocks-ch
         except Exception as e:
             bad += 1
             print(f"   ✗ {name}: {e!r}")
+    # a skill that answers questions (#1): its first question in each language finds its answer
+    if hasattr(skill, "match_common_query"):
+        for lang_dir in sorted((pkg / "locale").iterdir()):
+            for q in sorted(lang_dir.glob("asked_*.list")):
+                question = q.read_text(encoding="utf-8").splitlines()[0]
+                got = skill.match_common_query(question, lang_dir.name)
+                ok = bool(got and got[0] and "{" not in got[0])
+                bad += not ok
+                print(f"   {'✓' if ok else '✗'} {lang_dir.name} asked “{question}”: {got}")
+    # a fallback (#1): a sentence with one of its words is taken and spoken to; one without isn't
+    time.sleep(0.3)
+    if getattr(skill, "_fallback_handlers", None):
+        for lang_dir in sorted((pkg / "locale").iterdir()):
+            lang = lang_dir.name
+            for voc in sorted(lang_dir.glob("nobody_understood_*.voc")):
+                word = voc.read_text(encoding="utf-8").splitlines()[0]
+                for utterance, want in ((f"um the {word} thing", True), ("zzz qqq", False)):
+                    said.clear()
+                    m = Message("x", {"utterances": [utterance], "lang": lang}, {"session": {"lang": lang}})
+                    took = skill.can_answer(m) and any(h(m) for _, h in sorted(skill._fallback_handlers, key=lambda x: x[0]))
+                    time.sleep(0.2)
+                    ok = bool(took) == want and (bool(said) == want)
+                    bad += not ok
+                    print(f"   {'✓' if ok else '✗'} {lang} not understood “{utterance}”: {'taken' if took else 'not ours'} {said}")
+    # something to play (#3): "play <its name>" finds it
+    for search in getattr(skill, "_search_handlers", []):
+        mod_stations = getattr(mod, "STATIONS", [])
+        for name, *_ in mod_stations:
+            got = search(name.lower())
+            ok = bool(got) and got[0].title == name
+            bad += not ok
+            print(f"   {'✓' if ok else '✗'} play “{name.lower()}”: {[(e.title, e.match_confidence) for e in got][:2]}")
     skill.shutdown()
     sys.path.remove(str(d))
 sys.exit(1 if bad else 0)
