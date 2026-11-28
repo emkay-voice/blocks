@@ -2,7 +2,7 @@
 //
 // From GitHub (owner/repo, or a link) or a file (a zip, or .emkay-blocks.json):
 //   - a skill made in Blocks comes back as its blocks (blocks.json), with
-//     what was changed in my_blocks.py in Emkay Code;
+//     what was changed in my_blocks.py in Emkay Dev;
 //   - any other OpenVoiceOS skill: Emkay reads its Python (importer.py, with
 //     ast) and each @intent_handler("x.intent") becomes a "when someone says"
 //     with x.intent's sentences in every language, each speak_dialog a "say"
@@ -48,7 +48,7 @@ const Importer = (() => {
         progress(fmt("ui.import.fetching", { n: paths.length - ++done }));
       }));
     }
-    return { files, name: r.repo, owner: r.owner };
+    return { files, name: r.repo };
   }
 
   /** A file the blocks need: the Python, the sentences and answers in our languages, the project files. */
@@ -253,17 +253,8 @@ _json.dumps(_ns["analyze"](${JSON.stringify(src)}, ${JSON.stringify(reserved)}),
     };
   }
 
-  /** The skill's id: pyproject's opm.skill entry point, setup.py's, or <repository>.<owner> as OVOS makes it. */
-  function skillIdOf(files, repo, owner) {
-    const ep = (files["pyproject.toml"] || "").match(/\[project\.entry-points\.["']?opm\.skill["']?\]\s*\n\s*["']?([^"'=\s]+)["']?\s*=/);
-    if (ep) return ep[1];
-    const sp = (files["setup.py"] || "").match(/["']([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)\s*=\s*[A-Za-z0-9_.]+\s*:/);
-    if (sp) return sp[1];
-    return owner && repo ? `${repo}.${owner}`.toLowerCase() : null;
-  }
-
   /** files {path: text} -> the project loaded, and what happened. */
-  async function open(files, name, progress, owner = null) {
+  async function open(files, name, progress) {
     if (files["blocks.json"]) {
       try {
         const p = JSON.parse(files["blocks.json"]);
@@ -271,9 +262,6 @@ _json.dumps(_ns["analyze"](${JSON.stringify(src)}, ${JSON.stringify(reserved)}),
       } catch {}
     }
     const { project: p, report } = await analyzeSkill(files, name, progress);
-    const id = skillIdOf(files, name, owner);
-    if (id) p.skillId = id;
-    if (owner) p.author = owner;
     load(p);
     // a variable Blockly names otherwise (a Python word: list -> list2): the own blocks say so too
     for (const v of G.variables(python, ws)) {

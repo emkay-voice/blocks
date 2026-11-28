@@ -26,9 +26,8 @@
   .mark b span { color: var(--accent); }
   .field { display: flex; flex-direction: column; }
   .field label { font-size: 11px; color: var(--muted); padding-left: 10px; }
-  .field input { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 20px; padding: 5px 12px; width: 190px; }
-  .field input.small { width: 140px; }
-  #pagelang { max-width: 128px; text-overflow: ellipsis; }
+  .field input { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 20px; padding: 5px 12px; width: 210px; }
+  .field input.small { width: 150px; }
   .field input:focus { outline: none; border-color: var(--accent); }
   .grow { flex: 1; }
   .btn { background: #1b2430; color: var(--soft); border: 1px solid var(--line); border-radius: 20px; padding: 6px 14px; cursor: pointer; white-space: nowrap; }
@@ -176,7 +175,7 @@
   <button class="btn" id="open" data-t="ui.open"></button>
   <button class="btn" id="save" data-t="ui.save"></button>
   <button class="btn" id="download" data-t="ui.download"></button>
-  <button class="btn" id="todev" data-t-title="ui.dev.btn">Emkay Code →</button>
+  <button class="btn" id="todev" data-t-title="ui.dev.btn">Emkay Dev →</button>
   <select class="btn" id="pagelang" aria-label="Language"></select>
   <input type="file" id="file" accept=".json,.zip,application/json,application/zip" hidden>
 </header>
@@ -280,7 +279,7 @@
     <div class="buttons"><button type="submit" class="btn go" data-t="ui.dev.close"></button></div>
   </form>
 </dialog>
-<!-- from Blocks to Emkay Code: the skill on the clipboard, and the way there (emkay-voice/blocks#9) -->
+<!-- from Blocks to Emkay Dev: the skill on the clipboard, and the way there (emkay-voice/blocks#9) -->
 <dialog id="devgo">
   <form method="dialog">
     <h2 data-t="ui.dev.btn"></h2>
