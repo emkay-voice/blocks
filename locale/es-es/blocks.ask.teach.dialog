@@ -1,1 +1,1 @@
-Hago una pregunta, «{text}», y guardo la respuesta en una variable para que la skill pueda usarla después.
+Hago una pregunta, «{text}», y guardo la respuesta en la variable {var} para que la skill pueda usarla después.

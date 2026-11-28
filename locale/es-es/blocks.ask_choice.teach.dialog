@@ -1,1 +1,1 @@
-Pregunto, «{text}», leo las opciones en voz alta y guardo la que se eligió.
+Pregunto, «{text}», leo las opciones y guardo la elegida en la variable {var}.

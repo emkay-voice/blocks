@@ -175,16 +175,17 @@
   dialog .buttons { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
   dialog .buttons .left { margin-right: auto; display: flex; gap: 8px; }
   dialog pre.code .k { color: #569cd6; } dialog pre.code .s { color: #ce9178; } dialog pre.code .c { color: #6a9955; } dialog pre.code .f { color: #dcdcaa; }
-  #myblock { width: min(1180px, 96vw); }
+  #myblock { width: min(1360px, 97vw); overflow-x: hidden; }
   .mb-cols { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr); gap: 20px; min-height: 0; }
   .mb-main, .mb-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-  .mb-side { border-left: 1px solid var(--line); padding-left: 20px; max-height: calc(92vh - 150px); overflow: auto; }
+  .mb-side { border-left: 1px solid var(--line); padding-left: 20px; max-height: calc(92vh - 150px); overflow-y: auto; overflow-x: hidden; }
   .mb-side .help { margin: 0; }
   .mb-desc { width: 100%; box-sizing: border-box; }
   .mb-top { display: flex; gap: 20px; align-items: flex-end; flex-wrap: wrap; } .mb-namebox { flex: 1; min-width: 220px; }
   .mb-inrow { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; } .mb-inrow #mb-inputs:empty { display: none; }
   h3.mb-pkgh { font-size: 14px; font-weight: 500; margin: 4px 0 0; }
-  #mb-monaco, #myblock textarea.code { height: min(52vh, 460px) !important; }
+  /* the editor takes what the window leaves, so the dialog fits – Save in view, no scrolling */
+  #mb-monaco, #myblock textarea.code { height: clamp(180px, calc(92vh - 460px), 460px) !important; }
   @media (max-width: 820px) { .mb-cols { grid-template-columns: 1fr; } .mb-side { border-left: 0; padding-left: 0; max-height: none; }
     #mb-monaco, #myblock textarea.code { height: 260px !important; } }
   #mb-monaco { height: 220px; border: 1px solid var(--line); border-top: 0; border-radius: 0 0 10px 10px; overflow: hidden; }
@@ -232,7 +233,6 @@
   <span class="grow"></span>
   <div class="menu"><button class="btn" id="examples-btn">📚 <span data-t="ui.examples"></span></button><div class="list" id="examples" hidden></div></div>
   <button class="btn" id="talk" data-t-title="ui.talk.btn_title">🎙️ <span data-t="ui.talk.btn"></span></button>
-  <button class="btn" id="teach" data-t-title="ui.teach.btn_title"><img class="ico" src="icon.svg" alt=""><span data-t="ui.teach.btn"></span></button>
   <!-- the skill as a file: new, open, save, download -->
   <div class="menu"><button class="btn" id="skill-btn">📁 <span data-t="ui.skill_menu"></span> ▾</button>
     <div class="list right" id="skillmenu" hidden>
@@ -296,7 +296,8 @@
           <p data-t="ui.start_note"></p>
         </div>
       </div>
-      <div class="trybar"><button class="btn go" id="try" data-t="ui.try"></button></div>
+      <div class="trybar"><button class="btn go" id="try" data-t="ui.try"></button>
+        <button class="btn" id="teach" data-t-title="ui.teach.btn_title"><img class="ico" src="icon.svg" alt=""><span data-t="ui.teach.btn"></span></button></div>
       <div id="status"></div>
       <form class="type" id="type"><input id="said" autocomplete="off" data-t-ph="ui.type_placeholder"><button class="btn" data-t="ui.send"></button></form>
       <div id="chat" aria-live="polite"></div>

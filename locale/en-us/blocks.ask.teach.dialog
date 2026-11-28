@@ -1,1 +1,1 @@
-I ask a question – “{text}” – and keep the answer in a variable, so the skill can use it afterwards.
+I ask a question – “{text}” – and keep the answer in the variable {var}, so the skill can use it afterwards.

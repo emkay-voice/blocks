@@ -40,7 +40,7 @@ for (const b of EB.blocks.values()) {
   });
   if (!(`blocks.${short}.tip` in en)) { console.log(`✗ no English text blocks.${short}.tip`); bad++; }
   // what Emkay says about it in "Show me how it's made" (teacher.js, emkay-voice/blocks#12)
-  const teach = short === "sentence" ? ["teach_heard", "teach_said", "teach_or"] : ["teach"];
+  const teach = short === "sentence" ? ["teach_heard", "teach_said", "teach_or", "teach_or_said"] : ["teach"];
   for (const k of teach) if (!(`blocks.${short}.${k}` in en)) { console.log(`✗ no English text blocks.${short}.${k}`); bad++; }
 }
 
