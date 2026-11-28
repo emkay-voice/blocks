@@ -16,6 +16,7 @@ function myToolbox() {
   const out = [
     { kind: "button", text: t("ui.my.new"), callbackKey: "my-new" },
     { kind: "button", text: t("ui.my.import"), callbackKey: "my-import" },
+    { kind: "button", text: t("ui.my.gallery"), callbackKey: "my-gallery" },
   ];
   if (project.myBlocks.length) out.push({ kind: "label", text: t("ui.my.edit_hint") });
   for (const b of project.myBlocks) out.push({ kind: "block", type: `emkay_my_${b.id}` });
@@ -26,6 +27,8 @@ function myToolbox() {
 function registerMyButtons() {
   ws.registerButtonCallback("my-new", () => openBlockEditor(null));
   ws.registerButtonCallback("my-import", () => $("blockfile").click());
+  // the blocks gallery on dev.emkay.ai: blocks others share; Use in Emkay Blocks comes back here (?block=)
+  ws.registerButtonCallback("my-gallery", () => open("https://dev.emkay.ai/gallery/#blocks", "_blank", "noopener"));
 }
 
 /** The block of the Blocks category behind a block on the workspace or in the toolbox, or null. */
