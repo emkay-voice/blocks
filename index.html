@@ -132,6 +132,8 @@
   #mb-monaco { height: 220px; border: 1px solid var(--line); border-top: 0; border-radius: 0 0 10px 10px; overflow: hidden; }
   #mb-check { margin-top: 6px; } #mb-check.ok { color: var(--good); } #mb-check.err { color: var(--bad); }
   #pkgpicker { width: min(620px, 94vw); }
+  .pkinfo, #mb-pkginfo p { font-size: 13px; color: var(--soft); margin: 6px 0 0; } .pkinfo:empty { display: none; }
+  .pkinfo b, #mb-pkginfo b { color: #dcdcaa; font: 13px ui-monospace, Menlo, monospace; font-weight: 400; } .pkinfo a, #mb-pkginfo a { color: var(--accent); }
   #mb-pkglist { background: var(--card2); border: 1px solid var(--line); border-radius: 10px; padding: 0 12px 8px; max-height: 60vh; overflow: auto; }
   #mb-pkglist .none { color: var(--soft); font-size: 14px; padding: 12px 0 4px; }
   #mb-pkglist h3 { font-size: 13px; font-weight: 500; color: var(--soft); margin: 12px 0 4px; }
@@ -232,7 +234,8 @@
         <h3 class="mb-pkgh" data-t="ui.my.pkgs_btn"></h3>
         <p class="help" data-t="ui.my.pkgs_about"></p>
         <div><button type="button" class="btn" id="mb-pkgs" data-t="ui.my.pkgs_pick"></button></div>
-        <div><label class="l" for="mb-packages" data-t="ui.my.packages"></label><input type="text" id="mb-packages" placeholder="requests"></div>
+        <div><label class="l" for="mb-packages" data-t="ui.my.packages"></label><input type="text" id="mb-packages" placeholder="requests">
+          <div id="mb-pkginfo"></div></div>
       </aside>
     </div>
     <p class="err" id="mb-err"></p>
@@ -254,7 +257,8 @@
     <div id="mb-pkglist"></div>
     <div><label class="l" for="pk-own" data-t="ui.my.pkgs_own"></label>
       <div class="row"><input type="text" id="pk-own" placeholder="pyjokes" autocomplete="off" spellcheck="false">
-        <button type="button" class="btn" id="pk-add" data-t="ui.my.pkgs_add"></button></div></div>
+        <button type="button" class="btn" id="pk-add" data-t="ui.my.pkgs_add"></button></div>
+      <div class="pkinfo" id="pk-owninfo"></div></div>
     <div class="buttons"><button type="submit" class="btn" data-t="ui.my.cancel"></button></div>
   </form>
 </dialog>

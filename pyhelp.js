@@ -188,7 +188,7 @@ json.dumps(_r)`));
   /** The picker: the packages by group, filtered by what is typed. */
   async function guide() {
     await packages();
-    $("pk-search").value = $("pk-own").value = "";
+    $("pk-search").value = $("pk-own").value = $("pk-owninfo").textContent = "";
     render();
     $("pkgpicker").showModal();
     $("pk-search").focus();
@@ -226,12 +226,69 @@ json.dumps(_r)`));
   }
   $("pk-search").addEventListener("input", render);
 
+  // ---------------------------------------------- what pypi.org says a package is
+  const pypi = {};   // name -> Promise<{summary, version, url} | null>
+  const pipName = (s) => s.trim().split(/[\[<>=!~;\s]/)[0];
+  function lookup(name) {
+    const key = name.toLowerCase();
+    if (!(key in pypi)) {
+      pypi[key] = fetch(`https://pypi.org/pypi/${encodeURIComponent(name)}/json`)
+        .then((r) => r.status === 404 ? null : r.ok ? r.json() : Promise.reject(r.status))
+        .then((j) => j && { name: j.info.name, summary: j.info.summary || "", version: j.info.version, url: j.info.package_url || `https://pypi.org/project/${name}/` })
+        .catch(() => { delete pypi[key]; return undefined; });   // offline: unknown, not "missing"
+    }
+    return pypi[key];
+  }
+  /** One line about a package: ours from the list, else pypi.org's summary (in English). */
+  function aboutLine(box, info) {
+    box.innerHTML = `<b></b> – <span></span> <a target="_blank" rel="noopener">pypi.org</a>`;
+    box.querySelector("b").textContent = info.name + (info.version ? ` ${info.version}` : "");
+    box.querySelector("span").textContent = info.summary || "";
+    box.querySelector("a").href = info.url;
+  }
+  let ownTimer, ownFound;
+  $("pk-own").addEventListener("input", () => {
+    clearTimeout(ownTimer);
+    const name = pipName($("pk-own").value), box = $("pk-owninfo");
+    ownFound = undefined;
+    if (!name) { box.textContent = ""; return; }
+    box.textContent = t("ui.my.pkgs_looking");
+    ownTimer = setTimeout(async () => {
+      const info = await lookup(name);
+      if (pipName($("pk-own").value) !== name) return;
+      ownFound = info;
+      if (info) aboutLine(box, info);
+      else box.textContent = info === null ? t("ui.my.pkgs_notfound") : "";
+    }, 400);
+  });
+  /** Under the skill's packages: what each one is. */
+  let listTimer;
+  async function describe() {
+    const box = $("mb-pkginfo");
+    const names = $("mb-packages").value.split(/[,\s]+/).map(pipName).filter(Boolean);
+    box.innerHTML = "";
+    for (const name of names) {
+      const p = document.createElement("p");
+      box.append(p);
+      const ours = info?.packages.find((x) => x.pip === name);
+      if (ours) aboutLine(p, { name, summary: t(`pkg.${ours.id}.about`), url: `https://pypi.org/project/${name}/` });
+      else {
+        const found = await lookup(name);
+        if (found) aboutLine(p, found);
+        else { p.textContent = ""; if (found === null) { p.append(Object.assign(document.createElement("b"), { textContent: name })); p.append(" – " + t("ui.my.pkgs_notfound")); } }
+      }
+    }
+  }
+  $("mb-packages").addEventListener("input", () => { clearTimeout(listTimer); listTimer = setTimeout(describe, 500); });
+
   /** A package that isn't on the list: its pip name goes into the skill's dependencies. */
   function addOwn() {
     const name = $("pk-own").value.trim();
+    if (ownFound === null) { $("pk-own").focus(); return; }   // pypi.org doesn't know it
     if (!/^[A-Za-z0-9][A-Za-z0-9._-]*(\[[A-Za-z0-9,._-]+\])?([<>=!~]=?[A-Za-z0-9.*]+)?$/.test(name)) { $("pk-own").focus(); return; }
     const have = $("mb-packages").value.split(/[,\s]+/).filter(Boolean);
     if (!have.includes(name)) $("mb-packages").value = [...have, name].join(", ");
+    describe();
     $("pkgpicker").close();
     editor?.focus();
   }
@@ -249,10 +306,11 @@ json.dumps(_r)`));
     if (p.pip) {
       const have = $("mb-packages").value.split(/[,\s]+/).filter(Boolean);
       if (!have.includes(p.pip)) $("mb-packages").value = [...have, p.pip].join(", ");
+      describe();
     }
     editor?.focus();
     check();
   }
 
-  return { open, getCode, setCode, setParams, check, guide };
+  return { open, getCode, setCode, setParams, check, guide, describe: () => packages().then(describe) };
 })();

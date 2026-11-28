@@ -99,6 +99,7 @@ function openBlockEditor(b, start = null) {
   for (const i of b ? b.inputs : []) inputRow(i);
   PyEditor.open(b ? b.code : start?.code || 'skill.speak("Hello!")', (b ? b.inputs : []).map((i) => EB.pyName(i.name)));
   $("mb-packages").value = b ? (b.packages || []).join(", ") : "";
+  PyEditor.describe();
   $("mb-delete").hidden = $("mb-export").hidden = !b;
   $("mb-err").textContent = "";
   signature();
