@@ -230,8 +230,9 @@ let replacing = null;   // {id: the clicked block, inputs: {its input: IN_n}} wh
 function editFnBlock(block) {
   const short = block.type.replace(/^emkay_/, "");
   const f = EB.blocks.get(block.type).fn;
-  // the inputs by their names in the page's language, and the Python with those names
-  let code = f.code;
+  // the inputs by their names in the page's language, and the Python with those names;
+  // its docstring is the description (the block's tip, in the page's language)
+  let code = f.code.replace(/^"""[^\n]*"""\n/, "");
   const inputs = f.inputs.map((i) => {
     const said = t(`blocks.${short}.${i.key}`);
     const name = said && said !== `blocks.${short}.${i.key}` && /^[\p{L}_][\p{L}\p{N}_ ]*$/u.test(said) ? said : i.key;
