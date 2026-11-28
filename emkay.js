@@ -1,7 +1,7 @@
 // Emkay next to the blocks: app.emkay.ai with ?dev in a frame, driven the
 // same way as Emkay Dev drives it (emkay-voice/emkay web/dev.js):
 //
-//   to Emkay    {emkayDev: 1, op, id?, ...}   hello, load, say, translate, lang
+//   to Emkay    {emkayDev: 1, op, id?, ...}   hello, load, say, translate, lang, python
 //   from Emkay  {emkayDev: 1, op, ...}        hello, result, bus, log
 //
 // Emkay can't write first – it learns who we are from our first message –
@@ -76,6 +76,8 @@ const EmkayBridge = (() => {
       files: Object.fromEntries(Object.entries(pkg).map(([p, t]) => [p, b64(t)])),
     }),
     say: (text) => op("say", { text }),
+    /** Python in Emkay's OVOS (runPythonAsync); its last value, as text. */
+    python: (code) => op("python", { code }),
     /** {lang, files: {name: text}} – the skill's en-US files, translated on the device. */
     translate: (toLang, files) => op("translate", { lang: toLang, files }),
     currentLang: async () => (lang = await op("lang")),
