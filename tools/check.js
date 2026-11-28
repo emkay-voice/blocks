@@ -45,6 +45,12 @@ for (const b of EB.blocks.values()) {
 }
 
 const examples = JSON.parse(fs.readFileSync(path.join(root, "examples/index.json"), "utf8"));
+/** A saved workspace without the blocks' own ids – random each time – so an example's repository only changes when it does. */
+function withoutBlockIds(o) {
+  if (Array.isArray(o)) return o.map(withoutBlockIds);
+  if (!o || typeof o !== "object") return o;
+  return Object.fromEntries(Object.entries(o).filter(([k]) => !(k === "id" && typeof o.type === "string")).map(([k, v]) => [k, withoutBlockIds(v)]));
+}
 for (const lang of Object.keys(TEXTS)) {
   const t = (k) => TEXTS[lang][k] ?? en[k] ?? k;
   EB.define(Blockly, python, t, manifest);
@@ -81,7 +87,7 @@ for (const lang of Object.keys(TEXTS)) {
       fs.rmSync(repo, { recursive: true, force: true });
       const blocksJson = { emkayBlocks: 1, title: project.title, author: "emkay-voice", description: project.description,
                            langs: project.langs, myBlocks: project.myBlocks, skillId: ex.skillId,
-                           workspace: Blockly.serialization.workspaces.save(w) };
+                           workspace: withoutBlockIds(Blockly.serialization.workspaces.save(w)) };
       const readme = s.files["README.md"].replace(/<you>/g, "emkay-voice") +
         `\nOne of Emkay Blocks' examples – [open it as blocks](https://blocks.emkay.ai/?example=${id}), or start your own from it in\n` +
         "Emkay Code (*Emkay: New skill…*). This repository is made from the example by Emkay Blocks' CI\n" +
