@@ -1,4 +1,4 @@
-# Emkay Blocks
+# <img src='icon.svg' width='50' height='50' style='vertical-align:bottom'/> Emkay Blocks
 
 **[blocks.emkay.ai](https://blocks.emkay.ai)** – make an OpenVoiceOS skill
 from blocks, like Scratch, and hear [Emkay](https://emkay.ai) answer it a
@@ -17,7 +17,11 @@ and the issues here for the blocks to come.
   skill answer questions (common query: a question almost like yours finds it
   too), *When nobody understood* makes it a fallback, and *Something to play*
   a media skill (OCP). They mix: one skill can have all of them.
-  Built on [Blockly](https://blockly.com) (Apache-2.0, Raspberry Pi
+- **The house and the web** – *Home Assistant: turn on the light in the
+  kitchen* says a sentence to Home Assistant's Assist through Emkay's own
+  connection to it (or ovos-phal-plugin-ha-link on any OpenVoiceOS), and
+  *from the web* takes one value from a JSON address.
+- **Built on [Blockly](https://blockly.com)** (Apache-2.0, Raspberry Pi
   Foundation), vendored in `vendor/blockly/` – nothing is loaded from
   anyone else.
 - **A normal skill comes out** – not a "blocks runtime": the blocks become
@@ -31,15 +35,28 @@ and the issues here for the blocks to come.
 - **Emkay next to the blocks** – *Try it* puts the skill into Emkay
   (app.emkay.ai with `?dev`, the same bridge as [Emkay Code](https://dev.emkay.ai/code)),
   and it reloads as you change the blocks.
-- **The code** – the *The code* tab shows the Python as you snap blocks
+- **The code** – the *The code* tab shows the skill's files as the tree
+  they are in the repository, the Python first, as you snap blocks
   together. Want more? Take the skill to [Emkay Code](https://dev.emkay.ai/code);
   once you change the Python you've graduated, and that's fine.
 
-- **Your own blocks** – when something is advanced, make a block of your
-  own: a name, a few inputs and a small Python function (*My blocks → + New
-  block*). In the skill it is a plain function in `my_blocks.py`. Share it as
-  a `.emkay-block.json` file; a block from someone else shows all of its
-  Python before you use it. When your Python grows, it's time for Emkay Code.
+- **Every block is a small Python function** – Blocks' own *from the web*,
+  *days until*, *today's date*, *remember* … are functions with inputs, the
+  same as a block you make yourself: right-click → *Edit the block* opens it
+  in the **Block editor** – name, description, inputs, Python, packages – and
+  it becomes yours, in its place. When something is advanced, make a new one
+  (*Blocks → + New block*). In the skill they are plain functions in
+  `my_blocks.py`, with the description as their docstring. When your Python
+  grows, it's time for Emkay Code.
+- **Share a block** – as a `.emkay-block.json` file (Block editor → *Share*),
+  or in the blocks gallery on [dev.emkay.ai](https://dev.emkay.ai/gallery/#blocks):
+  a skill made in Blocks with the topic `emkay-skill` shares its blocks by
+  itself, and so does a `.emkay-block.json` in a repository with the topic
+  `emkay-block` (like [`shared/`](shared/) here). A block from someone else
+  shows all of its Python before you use it (`?block=owner/repo/x.emkay-block.json`).
+- **About the skill** – a name, what it does and example sentences per
+  language (`locale/<lang>/skill.json`), and the README – made from the
+  blocks until you change them.
 - **Python the real way** – the Python of your own blocks is written in VS
   Code's editor (Monaco), which knows the skill (`skill.speak`, `skill.settings`
   …) and a short list of good packages: suggestions after a dot, what a name
@@ -65,13 +82,19 @@ and the issues here for the blocks to come.
   blocks (Adapt intents, events …) is named, and the files the Python uses
   come along as they are. The store has *Open in Emkay Blocks* on every skill.
 
+**Examples** in all twelve of Emkay's languages – a counter, a dice, an egg
+timer, good morning, your own answers, *Did you mean …?*, your own radio, the
+house – and CI loads every one in ovos-workshop and makes it answer, in
+every language, on every push.
+
 Emkay Blocks is one of the two ways of [Emkay Dev](https://dev.emkay.ai) –
 making skills for Emkay – next to [Emkay Code](https://github.com/emkay-voice/code),
 and shares its machinery. Blocks stays small on purpose: simple blocks, your own
 block for the advanced bit, and Emkay Code after that – blocks → a little
 Python → all the code, and back.
 
-`https://blocks.emkay.ai/?open=owner/repo` opens a skill on GitHub as blocks.
+`https://blocks.emkay.ai/?open=owner/repo` opens a skill on GitHub as blocks,
+`?example=<id>` one of the examples, and `?block=…` a shared block.
 
 ## How it's made
 
@@ -90,6 +113,8 @@ Python → all the code, and back.
 | Emkay next to the blocks | `emkay.js` (Emkay's side: `web/dev.js` in [emkay-voice/emkay](https://github.com/emkay-voice/emkay)) |
 | Download skill | `zip.js` |
 | Examples | `examples/` |
+| Blocks' function blocks for others (Emkay Code's *Insert a block*) | `tools/library.js` → `blocks.emkay.ai/library.json` |
+| Shared blocks (the blocks gallery) | `shared/*.emkay-block.json` |
 | Checks | `tools/check.js` makes a skill from every example with the same files the page uses; `tools/load_check.py` loads it with ovos-workshop and runs it |
 
 ### Adding a block
@@ -108,6 +133,12 @@ Python → all the code, and back.
        `self.wave(${Number(block.getFieldValue("TIMES"))})\n`,
    });
    ```
+
+   A block that is a small Python function – most are – gives `fn` instead of
+   `python`: `{kind: "value" | "do", inputs: [{key, input | field, type, default}],
+   code, packages}` (see `blocks/house/from_the_web.js`). Its Python is then a
+   function in the skill, *Edit the block* works on it, and it is in
+   `library.json` for Emkay Code.
 
    `t("label")` is the text `blocks.wave.label`; the tooltip is
    `blocks.wave.tip`. A block whose TEXT field is something Emkay says or
