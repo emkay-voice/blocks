@@ -2,19 +2,59 @@
  "emkayBlocks": 1,
  "title": {
   "en": "Good morning",
-  "da": "Godmorgen"
+  "da": "Godmorgen",
+  "de": "Guten Morgen",
+  "nl": "Goedemorgen",
+  "fr": "Bonjour",
+  "es": "Buenos días",
+  "it": "Buongiorno",
+  "pt-br": "Bom dia",
+  "pt": "Bom dia",
+  "ca": "Bon dia",
+  "gl": "Bos días",
+  "eu": "Egun on"
  },
  "description": {
   "en": "Says good morning and today's date at seven on weekdays – a skill that starts by itself.",
-  "da": "Siger godmorgen og dagens dato kl. syv på hverdage – en skill, der starter af sig selv."
+  "da": "Siger godmorgen og dagens dato kl. syv på hverdage – en skill, der starter af sig selv.",
+  "de": "Sagt an Wochentagen um sieben Guten Morgen und das heutige Datum – ein Skill, der von selbst startet.",
+  "nl": "Zegt op werkdagen om zeven uur goedemorgen en de datum van vandaag – een skill die vanzelf begint.",
+  "fr": "Dit bonjour et la date du jour à sept heures en semaine – une skill qui démarre toute seule.",
+  "es": "Dice buenos días y la fecha de hoy a las siete los días laborables: una skill que empieza sola.",
+  "it": "Dice buongiorno e la data di oggi alle sette nei giorni feriali – una skill che parte da sola.",
+  "pt-br": "Diz bom dia e a data de hoje às sete nos dias úteis – uma skill que começa sozinha.",
+  "pt": "Diz bom dia e a data de hoje às sete nos dias úteis – uma skill que começa sozinha.",
+  "ca": "Diu bon dia i la data d'avui a les set els dies feiners: una skill que comença sola.",
+  "gl": "Di bos días e a data de hoxe ás sete os días laborables: unha skill que comeza soa.",
+  "eu": "Lanegunetan zazpietan egun on eta gaurko data esaten ditu: berez hasten den skill bat."
  },
  "langs": [
+  "en-US",
   "da-DK",
-  "en-US"
+  "de-DE",
+  "nl-NL",
+  "fr-FR",
+  "es-ES",
+  "it-IT",
+  "pt-BR",
+  "pt-PT",
+  "ca-ES",
+  "gl-ES",
+  "eu-ES"
  ],
  "names": {
   "date": {
-   "da": "dato"
+   "da": "dato",
+   "de": "datum",
+   "nl": "datum",
+   "fr": "date",
+   "es": "fecha",
+   "it": "data",
+   "pt-br": "data",
+   "pt": "data",
+   "ca": "data",
+   "gl": "data",
+   "eu": "data"
   }
  },
  "workspace": {
@@ -49,7 +89,7 @@
         "next": {
          "block": {
           "type": "emkay_say",
-          "data": "{\"da-DK\": \"Godmorgen! I dag er det {date}.\", \"en-US\": \"Good morning! Today is {date}.\"}"
+          "data": "{\"da-DK\": \"Godmorgen! I dag er det {date}.\", \"en-US\": \"Good morning! Today is {date}.\", \"de-DE\": \"Guten Morgen! Heute ist {date}.\", \"nl-NL\": \"Goedemorgen! Vandaag is het {date}.\", \"fr-FR\": \"Bonjour ! Aujourd'hui, nous sommes {date}.\", \"es-ES\": \"¡Buenos días! Hoy es {date}.\", \"it-IT\": \"Buongiorno! Oggi è {date}.\", \"pt-BR\": \"Bom dia! Hoje é {date}.\", \"pt-PT\": \"Bom dia! Hoje é {date}.\", \"ca-ES\": \"Bon dia! Avui és {date}.\", \"gl-ES\": \"Bos días! Hoxe é {date}.\", \"eu-ES\": \"Egun on! Gaur {date} da.\"}"
          }
         }
        }
@@ -64,7 +104,7 @@
       "SENTENCES": {
        "block": {
         "type": "emkay_sentence",
-        "data": "{\"da-DK\": \"hvilken dag er det\", \"en-US\": \"what day is it\"}"
+        "data": "{\"da-DK\": \"hvilken dag er det\", \"en-US\": \"what day is it\", \"de-DE\": \"welcher tag ist heute\", \"nl-NL\": \"welke dag is het\", \"fr-FR\": \"quel jour sommes-nous\", \"es-ES\": \"qué día es hoy\", \"it-IT\": \"che giorno è oggi\", \"pt-BR\": \"que dia é hoje\", \"pt-PT\": \"que dia é hoje\", \"ca-ES\": \"quin dia és avui\", \"gl-ES\": \"que día é hoxe\", \"eu-ES\": \"zer egun da gaur\"}"
        }
       },
       "DO": {
@@ -85,7 +125,7 @@
         "next": {
          "block": {
           "type": "emkay_say",
-          "data": "{\"da-DK\": \"I dag er det {date}.\", \"en-US\": \"Today is {date}.\"}"
+          "data": "{\"da-DK\": \"I dag er det {date}.\", \"en-US\": \"Today is {date}.\", \"de-DE\": \"Heute ist {date}.\", \"nl-NL\": \"Vandaag is het {date}.\", \"fr-FR\": \"Nous sommes {date}.\", \"es-ES\": \"Hoy es {date}.\", \"it-IT\": \"Oggi è {date}.\", \"pt-BR\": \"Hoje é {date}.\", \"pt-PT\": \"Hoje é {date}.\", \"ca-ES\": \"Avui és {date}.\", \"gl-ES\": \"Hoxe é {date}.\", \"eu-ES\": \"Gaur {date} da.\"}"
          }
         }
        }

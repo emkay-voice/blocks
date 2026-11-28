@@ -2,19 +2,59 @@
  "emkayBlocks": 1,
  "title": {
   "en": "Days until Christmas Eve",
-  "da": "Dage til juleaften"
+  "da": "Dage til juleaften",
+  "de": "Tage bis Heiligabend",
+  "nl": "Dagen tot kerstavond",
+  "fr": "Jours avant le réveillon",
+  "es": "Días hasta Nochebuena",
+  "it": "Giorni alla vigilia",
+  "pt-br": "Dias até o Natal",
+  "pt": "Dias até ao Natal",
+  "ca": "Dies per a Nadal",
+  "gl": "Días ata o Nadal",
+  "eu": "Gabonetarako egunak"
  },
  "description": {
   "en": "Counts the days until Christmas Eve.",
-  "da": "Tæller dagene til juleaften."
+  "da": "Tæller dagene til juleaften.",
+  "de": "Zählt die Tage bis Heiligabend.",
+  "nl": "Telt de dagen tot kerstavond.",
+  "fr": "Compte les jours jusqu'au réveillon de Noël.",
+  "es": "Cuenta los días que faltan para Nochebuena.",
+  "it": "Conta i giorni che mancano alla vigilia di Natale.",
+  "pt-br": "Conta os dias até a véspera de Natal.",
+  "pt": "Conta os dias até à véspera de Natal.",
+  "ca": "Compta els dies que falten per a la nit de Nadal.",
+  "gl": "Conta os días que faltan para a noite de Nadal.",
+  "eu": "Gabonetarako falta diren egunak zenbatzen ditu."
  },
  "langs": [
+  "en-US",
   "da-DK",
-  "en-US"
+  "de-DE",
+  "nl-NL",
+  "fr-FR",
+  "es-ES",
+  "it-IT",
+  "pt-BR",
+  "pt-PT",
+  "ca-ES",
+  "gl-ES",
+  "eu-ES"
  ],
  "names": {
   "days": {
-   "da": "dage"
+   "da": "dage",
+   "de": "tage",
+   "nl": "dagen",
+   "fr": "jours",
+   "es": "dias",
+   "it": "giorni",
+   "pt-br": "dias",
+   "pt": "dias",
+   "ca": "dies",
+   "gl": "dias",
+   "eu": "egunak"
   }
  },
  "workspace": {
@@ -29,15 +69,15 @@
       "SENTENCES": {
        "block": {
         "type": "emkay_sentence",
-        "data": "{\"da-DK\":\"hvor mange dage er der til jul\",\"en-US\":\"how many days until christmas eve\"}",
+        "data": "{\"da-DK\": \"hvor mange dage er der til jul\", \"en-US\": \"how many days until christmas eve\", \"de-DE\": \"wie viele tage bis heiligabend\", \"nl-NL\": \"hoeveel dagen tot kerstavond\", \"fr-FR\": \"combien de jours avant le réveillon de noël\", \"es-ES\": \"cuántos días faltan para nochebuena\", \"it-IT\": \"quanti giorni mancano alla vigilia di natale\", \"pt-BR\": \"quantos dias faltam para a véspera de natal\", \"pt-PT\": \"quantos dias faltam para a véspera de natal\", \"ca-ES\": \"quants dies falten per a la nit de nadal\", \"gl-ES\": \"cantos días faltan para a noite de nadal\", \"eu-ES\": \"zenbat egun falta dira gabonetarako\"}",
         "next": {
          "block": {
           "type": "emkay_sentence",
-          "data": "{\"da-DK\":\"hvornår er det jul\",\"en-US\":\"when is christmas eve\"}",
+          "data": "{\"da-DK\": \"hvornår er det jul\", \"en-US\": \"when is christmas eve\", \"de-DE\": \"wann ist heiligabend\", \"nl-NL\": \"wanneer is het kerstavond\", \"fr-FR\": \"quand est le réveillon de noël\", \"es-ES\": \"cuándo es nochebuena\", \"it-IT\": \"quando è la vigilia di natale\", \"pt-BR\": \"quando é a véspera de natal\", \"pt-PT\": \"quando é a véspera de natal\", \"ca-ES\": \"quan és la nit de nadal\", \"gl-ES\": \"cando é a noite de nadal\", \"eu-ES\": \"noiz da gabon gaua\"}",
           "next": {
            "block": {
             "type": "emkay_sentence",
-            "data": "{\"da-DK\":\"hvor længe er der til juleaften\",\"en-US\":\"how long until christmas eve\"}"
+            "data": "{\"da-DK\": \"hvor længe er der til juleaften\", \"en-US\": \"how long until christmas eve\", \"de-DE\": \"wie lange noch bis heiligabend\", \"nl-NL\": \"hoe lang nog tot kerstavond\", \"fr-FR\": \"combien de temps avant le réveillon de noël\", \"es-ES\": \"cuánto falta para nochebuena\", \"it-IT\": \"quanto manca alla vigilia di natale\", \"pt-BR\": \"quanto falta para a véspera de natal\", \"pt-PT\": \"quanto falta para a véspera de natal\", \"ca-ES\": \"quant falta per a la nit de nadal\", \"gl-ES\": \"canto falta para a noite de nadal\", \"eu-ES\": \"zenbat falta da gabonetarako\"}"
            }
           }
          }
@@ -115,13 +155,13 @@
            "DO0": {
             "block": {
              "type": "emkay_say",
-             "data": "{\"da-DK\":\"Det er juleaften i dag! Glædelig jul!\",\"en-US\":\"It's Christmas Eve today! Merry Christmas!\"}"
+             "data": "{\"da-DK\": \"Det er juleaften i dag! Glædelig jul!\", \"en-US\": \"It's Christmas Eve today! Merry Christmas!\", \"de-DE\": \"Heute ist Heiligabend! Frohe Weihnachten!\", \"nl-NL\": \"Het is vandaag kerstavond! Vrolijk kerstfeest!\", \"fr-FR\": \"C'est le réveillon de Noël aujourd'hui ! Joyeux Noël !\", \"es-ES\": \"¡Hoy es Nochebuena! ¡Feliz Navidad!\", \"it-IT\": \"Oggi è la vigilia di Natale! Buon Natale!\", \"pt-BR\": \"Hoje é véspera de Natal! Feliz Natal!\", \"pt-PT\": \"Hoje é véspera de Natal! Feliz Natal!\", \"ca-ES\": \"Avui és la nit de Nadal! Bon Nadal!\", \"gl-ES\": \"Hoxe é a noite de Nadal! Bo Nadal!\", \"eu-ES\": \"Gaur Gabon da! Eguberri on!\"}"
             }
            },
            "ELSE": {
             "block": {
              "type": "emkay_say",
-             "data": "{\"da-DK\":\"Der er {days} dage til juleaften\",\"en-US\":\"There are {days} days until Christmas Eve\"}",
+             "data": "{\"da-DK\": \"Der er {days} dage til juleaften\", \"en-US\": \"There are {days} days until Christmas Eve\", \"de-DE\": \"Es sind noch {days} Tage bis Heiligabend\", \"nl-NL\": \"Het is nog {days} dagen tot kerstavond\", \"fr-FR\": \"Il reste {days} jours avant le réveillon de Noël\", \"es-ES\": \"Faltan {days} días para Nochebuena\", \"it-IT\": \"Mancano {days} giorni alla vigilia di Natale\", \"pt-BR\": \"Faltam {days} dias para a véspera de Natal\", \"pt-PT\": \"Faltam {days} dias para a véspera de Natal\", \"ca-ES\": \"Falten {days} dies per a la nit de Nadal\", \"gl-ES\": \"Faltan {days} días para a noite de Nadal\", \"eu-ES\": \"{days} egun falta dira Gabonetarako\"}",
              "next": {
               "block": {
                "type": "emkay_show_text",

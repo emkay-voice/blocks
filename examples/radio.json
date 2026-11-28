@@ -2,15 +2,45 @@
  "emkayBlocks": 1,
  "title": {
   "en": "Your own radio",
-  "da": "Din egen radio"
+  "da": "Din egen radio",
+  "de": "Dein eigenes Radio",
+  "nl": "Je eigen radio",
+  "fr": "Ta propre radio",
+  "es": "Tu propia radio",
+  "it": "La tua radio",
+  "pt-br": "Sua própria rádio",
+  "pt": "A tua rádio",
+  "ca": "La teva ràdio",
+  "gl": "A túa radio",
+  "eu": "Zure irratia"
  },
  "description": {
   "en": "Say “play Emkay Chill” and it plays. The stations are from SomaFM (listener-supported radio, somafm.com), under names of their own here.",
-  "da": "Sig “spil Emkay Chill”, og den spiller. Stationerne er fra SomaFM (lytterstøttet radio, somafm.com) under deres egne navne her."
+  "da": "Sig “spil Emkay Chill”, og den spiller. Stationerne er fra SomaFM (lytterstøttet radio, somafm.com) under deres egne navne her.",
+  "de": "Sag „spiel Emkay Chill“ und es läuft. Die Sender kommen von SomaFM (hörerfinanziertes Radio, somafm.com), hier unter eigenen Namen.",
+  "nl": "Zeg “speel Emkay Chill” en het speelt. De zenders komen van SomaFM (luisteraarsradio, somafm.com), hier onder eigen namen.",
+  "fr": "Dis « joue Emkay Chill » et ça joue. Les stations viennent de SomaFM (radio financée par ses auditeurs, somafm.com), ici sous leurs propres noms.",
+  "es": "Di «pon Emkay Chill» y suena. Las emisoras son de SomaFM (radio financiada por sus oyentes, somafm.com), aquí con nombres propios.",
+  "it": "Di “metti Emkay Chill” e suona. Le stazioni sono di SomaFM (radio sostenuta dagli ascoltatori, somafm.com), qui con nomi propri.",
+  "pt-br": "Diga “toque Emkay Chill” e toca. As estações são da SomaFM (rádio mantida pelos ouvintes, somafm.com), aqui com nomes próprios.",
+  "pt": "Diz “toca Emkay Chill” e toca. As estações são da SomaFM (rádio apoiada pelos ouvintes, somafm.com), aqui com nomes próprios.",
+  "ca": "Digues «posa Emkay Chill» i sona. Les emissores són de SomaFM (ràdio pagada pels oients, somafm.com), aquí amb noms propis.",
+  "gl": "Di «pon Emkay Chill» e soa. As emisoras son de SomaFM (radio financiada polos oíntes, somafm.com), aquí con nomes propios.",
+  "eu": "Esan «jarri Emkay Chill» eta jotzen du. Kateak SomaFM-koak dira (entzuleek ordaindutako irratia, somafm.com), hemen izen propioekin."
  },
  "langs": [
+  "en-US",
   "da-DK",
-  "en-US"
+  "de-DE",
+  "nl-NL",
+  "fr-FR",
+  "es-ES",
+  "it-IT",
+  "pt-BR",
+  "pt-PT",
+  "ca-ES",
+  "gl-ES",
+  "eu-ES"
  ],
  "workspace": {
   "blocks": {

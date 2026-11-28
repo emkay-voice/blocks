@@ -2,22 +2,72 @@
  "emkayBlocks": 1,
  "title": {
   "en": "The house",
-  "da": "Huset"
+  "da": "Huset",
+  "de": "Das Haus",
+  "nl": "Het huis",
+  "fr": "La maison",
+  "es": "La casa",
+  "it": "La casa",
+  "pt-br": "A casa",
+  "pt": "A casa",
+  "ca": "La casa",
+  "gl": "A casa",
+  "eu": "Etxea"
  },
  "description": {
   "en": "Good night turns off the light through Home Assistant, and the temperature outside comes from the web (Open-Meteo, here for Copenhagen – change the address to your own place).",
-  "da": "Godnat slukker lyset gennem Home Assistant, og temperaturen ude kommer fra nettet (Open-Meteo, her for København – ret adressen til dit eget sted)."
+  "da": "Godnat slukker lyset gennem Home Assistant, og temperaturen ude kommer fra nettet (Open-Meteo, her for København – ret adressen til dit eget sted).",
+  "de": "Gute Nacht schaltet das Licht über Home Assistant aus, und die Temperatur draußen kommt aus dem Web (Open-Meteo, hier für Kopenhagen – trag deinen eigenen Ort ein).",
+  "nl": "Welterusten doet het licht uit via Home Assistant, en de temperatuur buiten komt van het web (Open-Meteo, hier voor Kopenhagen – zet je eigen plek in het adres).",
+  "fr": "Bonne nuit éteint la lumière via Home Assistant, et la température extérieure vient du web (Open-Meteo, ici pour Copenhague – mettez votre propre lieu dans l'adresse).",
+  "es": "Buenas noches apaga la luz mediante Home Assistant, y la temperatura exterior viene de la web (Open-Meteo, aquí para Copenhague: cambia la dirección a tu lugar).",
+  "it": "Buonanotte spegne la luce tramite Home Assistant, e la temperatura esterna arriva dal web (Open-Meteo, qui per Copenaghen – cambia l'indirizzo con il tuo luogo).",
+  "pt-br": "Boa noite apaga a luz pelo Home Assistant, e a temperatura lá fora vem da web (Open-Meteo, aqui para Copenhague – troque o endereço pelo seu lugar).",
+  "pt": "Boa noite apaga a luz através do Home Assistant, e a temperatura lá fora vem da web (Open-Meteo, aqui para Copenhaga – muda o endereço para o teu sítio).",
+  "ca": "Bona nit apaga el llum amb el Home Assistant, i la temperatura de fora ve del web (Open-Meteo, aquí per a Copenhaguen: canvia l'adreça al teu lloc).",
+  "gl": "Boas noites apaga a luz a través de Home Assistant, e a temperatura de fóra vén da web (Open-Meteo, aquí para Copenhague: cambia o enderezo ao teu lugar).",
+  "eu": "Gabonek argia itzaltzen dute Home Assistant bidez, eta kanpoko tenperatura webetik dator (Open-Meteo, hemen Kopenhagerako: aldatu helbidea zure tokira)."
  },
  "langs": [
+  "en-US",
   "da-DK",
-  "en-US"
+  "de-DE",
+  "nl-NL",
+  "fr-FR",
+  "es-ES",
+  "it-IT",
+  "pt-BR",
+  "pt-PT",
+  "ca-ES",
+  "gl-ES",
+  "eu-ES"
  ],
  "names": {
   "temp": {
-   "da": "grader"
+   "da": "grader",
+   "de": "grad",
+   "nl": "graden",
+   "fr": "degres",
+   "es": "grados",
+   "it": "gradi",
+   "pt-br": "graus",
+   "pt": "graus",
+   "ca": "graus",
+   "gl": "graos",
+   "eu": "graduak"
   },
   "inside": {
-   "da": "inde"
+   "da": "inde",
+   "de": "drinnen",
+   "nl": "binnen",
+   "fr": "dedans",
+   "es": "dentro",
+   "it": "dentro",
+   "pt-br": "dentro",
+   "pt": "dentro",
+   "ca": "dins",
+   "gl": "dentro",
+   "eu": "barruan"
   }
  },
  "workspace": {
@@ -32,11 +82,11 @@
       "SENTENCES": {
        "block": {
         "type": "emkay_sentence",
-        "data": "{\"da-DK\": \"godnat huset\", \"en-US\": \"good night house\"}",
+        "data": "{\"da-DK\": \"godnat huset\", \"en-US\": \"good night house\", \"de-DE\": \"gute nacht haus\", \"nl-NL\": \"welterusten huis\", \"fr-FR\": \"bonne nuit la maison\", \"es-ES\": \"buenas noches casa\", \"it-IT\": \"buonanotte casa\", \"pt-BR\": \"boa noite casa\", \"pt-PT\": \"boa noite casa\", \"ca-ES\": \"bona nit casa\", \"gl-ES\": \"boas noites casa\", \"eu-ES\": \"gabon etxea\"}",
         "next": {
          "block": {
           "type": "emkay_sentence",
-          "data": "{\"da-DK\": \"vi går i seng\", \"en-US\": \"we are going to bed\"}"
+          "data": "{\"da-DK\": \"vi går i seng\", \"en-US\": \"we are going to bed\", \"de-DE\": \"wir gehen ins bett\", \"nl-NL\": \"we gaan naar bed\", \"fr-FR\": \"on va se coucher\", \"es-ES\": \"nos vamos a la cama\", \"it-IT\": \"andiamo a letto\", \"pt-BR\": \"vamos dormir\", \"pt-PT\": \"vamos para a cama\", \"ca-ES\": \"anem a dormir\", \"gl-ES\": \"imos para a cama\", \"eu-ES\": \"ohera goaz\"}"
          }
         }
        }
@@ -44,14 +94,14 @@
       "DO": {
        "block": {
         "type": "emkay_home_assistant",
-        "data": "{\"da-DK\": \"sluk lyset i stuen\", \"en-US\": \"turn off the lights in the living room\"}",
+        "data": "{\"da-DK\": \"sluk lyset i stuen\", \"en-US\": \"turn off the lights in the living room\", \"de-DE\": \"schalte das licht im wohnzimmer aus\", \"nl-NL\": \"doe het licht in de woonkamer uit\", \"fr-FR\": \"éteins la lumière du salon\", \"es-ES\": \"apaga la luz del salón\", \"it-IT\": \"spegni la luce in soggiorno\", \"pt-BR\": \"apague a luz da sala\", \"pt-PT\": \"apaga a luz da sala\", \"ca-ES\": \"apaga el llum de la sala\", \"gl-ES\": \"apaga a luz da sala\", \"eu-ES\": \"itzali egongelako argia\"}",
         "fields": {
          "TEXT": "turn off the lights in the living room"
         },
         "next": {
          "block": {
           "type": "emkay_say",
-          "data": "{\"da-DK\": \"Sov godt!\", \"en-US\": \"Sleep well!\"}",
+          "data": "{\"da-DK\": \"Sov godt!\", \"en-US\": \"Sleep well!\", \"de-DE\": \"Schlaf gut!\", \"nl-NL\": \"Slaap lekker!\", \"fr-FR\": \"Dors bien !\", \"es-ES\": \"¡Que duermas bien!\", \"it-IT\": \"Dormi bene!\", \"pt-BR\": \"Durma bem!\", \"pt-PT\": \"Dorme bem!\", \"ca-ES\": \"Que dormis bé!\", \"gl-ES\": \"Que durmas ben!\", \"eu-ES\": \"Lo ondo!\"}",
           "fields": {
            "TEXT": "Sleep well!"
           }
@@ -69,11 +119,11 @@
       "SENTENCES": {
        "block": {
         "type": "emkay_sentence",
-        "data": "{\"da-DK\": \"hvor varmt er det ude\", \"en-US\": \"how warm is it outside\"}",
+        "data": "{\"da-DK\": \"hvor varmt er det ude\", \"en-US\": \"how warm is it outside\", \"de-DE\": \"wie warm ist es draußen\", \"nl-NL\": \"hoe warm is het buiten\", \"fr-FR\": \"quelle température fait-il dehors\", \"es-ES\": \"qué temperatura hace fuera\", \"it-IT\": \"quanto fa caldo fuori\", \"pt-BR\": \"qual a temperatura lá fora\", \"pt-PT\": \"que temperatura está lá fora\", \"ca-ES\": \"quina temperatura fa a fora\", \"gl-ES\": \"que temperatura fai fóra\", \"eu-ES\": \"zenbat gradu daude kanpoan\"}",
         "next": {
          "block": {
           "type": "emkay_sentence",
-          "data": "{\"da-DK\": \"hvad er temperaturen ude\", \"en-US\": \"what is the temperature outside\"}"
+          "data": "{\"da-DK\": \"hvad er temperaturen ude\", \"en-US\": \"what is the temperature outside\", \"de-DE\": \"wie ist die temperatur draußen\", \"nl-NL\": \"wat is de temperatuur buiten\", \"fr-FR\": \"quelle est la température dehors\", \"es-ES\": \"cuál es la temperatura fuera\", \"it-IT\": \"qual è la temperatura fuori\", \"pt-BR\": \"qual é a temperatura lá fora\", \"pt-PT\": \"qual é a temperatura lá fora\", \"ca-ES\": \"quina és la temperatura a fora\", \"gl-ES\": \"cal é a temperatura fóra\", \"eu-ES\": \"zein da kanpoko tenperatura\"}"
          }
         }
        }
@@ -114,7 +164,7 @@
         "next": {
          "block": {
           "type": "emkay_say",
-          "data": "{\"da-DK\": \"Det er {temp} grader ude.\", \"en-US\": \"It's {temp} degrees outside.\"}",
+          "data": "{\"da-DK\": \"Det er {temp} grader ude.\", \"en-US\": \"It's {temp} degrees outside.\", \"de-DE\": \"Draußen sind es {temp} Grad.\", \"nl-NL\": \"Het is buiten {temp} graden.\", \"fr-FR\": \"Il fait {temp} degrés dehors.\", \"es-ES\": \"Fuera hace {temp} grados.\", \"it-IT\": \"Fuori ci sono {temp} gradi.\", \"pt-BR\": \"Lá fora está {temp} graus.\", \"pt-PT\": \"Lá fora estão {temp} graus.\", \"ca-ES\": \"A fora fa {temp} graus.\", \"gl-ES\": \"Fóra fai {temp} graos.\", \"eu-ES\": \"Kanpoan {temp} gradu daude.\"}",
           "fields": {
            "TEXT": "It's {temp} degrees outside."
           }
@@ -132,7 +182,7 @@
       "SENTENCES": {
        "block": {
         "type": "emkay_sentence",
-        "data": "{\"da-DK\": \"hvor varmt er det inde\", \"en-US\": \"how warm is it inside\"}"
+        "data": "{\"da-DK\": \"hvor varmt er det inde\", \"en-US\": \"how warm is it inside\", \"de-DE\": \"wie warm ist es drinnen\", \"nl-NL\": \"hoe warm is het binnen\", \"fr-FR\": \"quelle température fait-il dedans\", \"es-ES\": \"qué temperatura hace dentro\", \"it-IT\": \"quanto fa caldo dentro\", \"pt-BR\": \"qual a temperatura dentro de casa\", \"pt-PT\": \"que temperatura está dentro de casa\", \"ca-ES\": \"quina temperatura fa a dins\", \"gl-ES\": \"que temperatura fai dentro\", \"eu-ES\": \"zenbat gradu daude barruan\"}"
        }
       },
       "DO": {
@@ -147,7 +197,7 @@
          "VALUE": {
           "block": {
            "type": "emkay_home_assistant_answer",
-           "data": "{\"da-DK\": \"hvad er temperaturen i stuen\", \"en-US\": \"what is the temperature in the living room\"}",
+           "data": "{\"da-DK\": \"hvad er temperaturen i stuen\", \"en-US\": \"what is the temperature in the living room\", \"de-DE\": \"wie warm ist es im wohnzimmer\", \"nl-NL\": \"wat is de temperatuur in de woonkamer\", \"fr-FR\": \"quelle est la température dans le salon\", \"es-ES\": \"cuál es la temperatura en el salón\", \"it-IT\": \"qual è la temperatura in soggiorno\", \"pt-BR\": \"qual é a temperatura na sala\", \"pt-PT\": \"qual é a temperatura na sala\", \"ca-ES\": \"quina temperatura fa a la sala\", \"gl-ES\": \"cal é a temperatura na sala\", \"eu-ES\": \"zein da egongelako tenperatura\"}",
            "fields": {
             "TEXT": "what is the temperature in the living room"
            }
@@ -181,7 +231,7 @@
            "DO0": {
             "block": {
              "type": "emkay_say",
-             "data": "{\"da-DK\": \"Jeg fik ikke svar fra Home Assistant. Er Emkay forbundet til den?\", \"en-US\": \"I got no answer from Home Assistant. Is Emkay connected to it?\"}",
+             "data": "{\"da-DK\": \"Jeg fik ikke svar fra Home Assistant. Er Emkay forbundet til den?\", \"en-US\": \"I got no answer from Home Assistant. Is Emkay connected to it?\", \"de-DE\": \"Ich habe keine Antwort von Home Assistant bekommen. Ist Emkay damit verbunden?\", \"nl-NL\": \"Ik kreeg geen antwoord van Home Assistant. Is Emkay ermee verbonden?\", \"fr-FR\": \"Je n'ai pas eu de réponse de Home Assistant. Emkay y est-il connecté ?\", \"es-ES\": \"No obtuve respuesta de Home Assistant. ¿Está Emkay conectado?\", \"it-IT\": \"Non ho avuto risposta da Home Assistant. Emkay è collegato?\", \"pt-BR\": \"Não recebi resposta do Home Assistant. O Emkay está conectado a ele?\", \"pt-PT\": \"Não recebi resposta do Home Assistant. O Emkay está ligado a ele?\", \"ca-ES\": \"No he rebut resposta del Home Assistant. L'Emkay hi està connectat?\", \"gl-ES\": \"Non recibín resposta de Home Assistant. O Emkay está conectado?\", \"eu-ES\": \"Ez dut Home Assistant-en erantzunik jaso. Emkay konektatuta dago?\"}",
              "fields": {
               "TEXT": "I got no answer from Home Assistant. Is Emkay connected to it?"
              }
@@ -190,7 +240,7 @@
            "ELSE": {
             "block": {
              "type": "emkay_say",
-             "data": "{\"da-DK\": \"{inside}\", \"en-US\": \"{inside}\"}",
+             "data": "{\"da-DK\": \"{inside}\", \"en-US\": \"{inside}\", \"de-DE\": \"{inside}\", \"nl-NL\": \"{inside}\", \"fr-FR\": \"{inside}\", \"es-ES\": \"{inside}\", \"it-IT\": \"{inside}\", \"pt-BR\": \"{inside}\", \"pt-PT\": \"{inside}\", \"ca-ES\": \"{inside}\", \"gl-ES\": \"{inside}\", \"eu-ES\": \"{inside}\"}",
              "fields": {
               "TEXT": "{inside}"
              }

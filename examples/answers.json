@@ -2,15 +2,45 @@
  "emkayBlocks": 1,
  "title": {
   "en": "Your own answers",
-  "da": "Dine egne svar"
+  "da": "Dine egne svar",
+  "de": "Eigene Antworten",
+  "nl": "Je eigen antwoorden",
+  "fr": "Tes propres réponses",
+  "es": "Tus propias respuestas",
+  "it": "Le tue risposte",
+  "pt-br": "Suas próprias respostas",
+  "pt": "As tuas respostas",
+  "ca": "Les teves respostes",
+  "gl": "As túas respostas",
+  "eu": "Zure erantzunak"
  },
  "description": {
   "en": "Answers the house's questions. Ask your own way – a question almost like one finds the answer too. If it isn't one of yours, Wikipedia or another skill answers.",
-  "da": "Svarer på husets spørgsmål. Spørg på din egen måde – et spørgsmål, der næsten ligner, finder også svaret. Er det ikke et af dine, svarer Wikipedia eller en anden skill."
+  "da": "Svarer på husets spørgsmål. Spørg på din egen måde – et spørgsmål, der næsten ligner, finder også svaret. Er det ikke et af dine, svarer Wikipedia eller en anden skill.",
+  "de": "Beantwortet die Fragen im Haus. Frag auf deine Art – eine fast gleiche Frage findet die Antwort auch. Ist es keine deiner Fragen, antwortet Wikipedia oder ein anderer Skill.",
+  "nl": "Beantwoordt de vragen van het huis. Vraag het op je eigen manier – een vraag die er bijna op lijkt, vindt het antwoord ook. Is het er niet een van jou, dan antwoordt Wikipedia of een andere skill.",
+  "fr": "Répond aux questions de la maison. Demande à ta façon – une question presque pareille trouve aussi la réponse. Sinon, Wikipédia ou une autre skill répond.",
+  "es": "Responde a las preguntas de la casa. Pregunta a tu manera: una pregunta casi igual también encuentra la respuesta. Si no es tuya, responde Wikipedia u otra skill.",
+  "it": "Risponde alle domande di casa. Chiedi a modo tuo – anche una domanda quasi uguale trova la risposta. Se non è tua, risponde Wikipedia o un'altra skill.",
+  "pt-br": "Responde às perguntas da casa. Pergunte do seu jeito – uma pergunta quase igual também encontra a resposta. Se não for sua, responde a Wikipédia ou outra skill.",
+  "pt": "Responde às perguntas da casa. Pergunta à tua maneira – uma pergunta quase igual também encontra a resposta. Se não for tua, responde a Wikipédia ou outra skill.",
+  "ca": "Respon les preguntes de casa. Pregunta a la teva manera: una pregunta gairebé igual també troba la resposta. Si no és teva, respon la Viquipèdia o una altra skill.",
+  "gl": "Responde ás preguntas da casa. Pregunta á túa maneira: unha pregunta case igual tamén atopa a resposta. Se non é túa, responde a Wikipedia ou outra skill.",
+  "eu": "Etxeko galderei erantzuten die. Galdetu zure erara: ia berdina den galdera batek ere aurkitzen du erantzuna. Zurea ez bada, Wikipediak edo beste skill batek erantzuten du."
  },
  "langs": [
+  "en-US",
   "da-DK",
-  "en-US"
+  "de-DE",
+  "nl-NL",
+  "fr-FR",
+  "es-ES",
+  "it-IT",
+  "pt-BR",
+  "pt-PT",
+  "ca-ES",
+  "gl-ES",
+  "eu-ES"
  ],
  "workspace": {
   "blocks": {
@@ -18,7 +48,7 @@
    "blocks": [
     {
      "type": "emkay_when_asked",
-     "data": "{\"da-DK\": \"I den blå skål i entréen.\", \"en-US\": \"In the blue bowl in the hall.\"}",
+     "data": "{\"da-DK\": \"I den blå skål i entréen.\", \"en-US\": \"In the blue bowl in the hall.\", \"de-DE\": \"In der blauen Schale im Flur.\", \"nl-NL\": \"In de blauwe schaal in de gang.\", \"fr-FR\": \"Dans le bol bleu de l'entrée.\", \"es-ES\": \"En el cuenco azul del recibidor.\", \"it-IT\": \"Nella ciotola blu nell'ingresso.\", \"pt-BR\": \"Na tigela azul do corredor.\", \"pt-PT\": \"Na taça azul da entrada.\", \"ca-ES\": \"Al bol blau del rebedor.\", \"gl-ES\": \"Na cunca azul do recibidor.\", \"eu-ES\": \"Atariko ontzi urdinean.\"}",
      "fields": {
       "TEXT": "In the blue bowl in the hall."
      },
@@ -26,11 +56,11 @@
       "SENTENCES": {
        "block": {
         "type": "emkay_sentence",
-        "data": "{\"da-DK\": \"hvor er reservenøglerne\", \"en-US\": \"where are the spare keys\"}",
+        "data": "{\"da-DK\": \"hvor er reservenøglerne\", \"en-US\": \"where are the spare keys\", \"de-DE\": \"wo sind die ersatzschlüssel\", \"nl-NL\": \"waar zijn de reservesleutels\", \"fr-FR\": \"où sont les doubles des clés\", \"es-ES\": \"dónde están las llaves de repuesto\", \"it-IT\": \"dove sono le chiavi di riserva\", \"pt-BR\": \"onde estão as chaves reserva\", \"pt-PT\": \"onde estão as chaves suplentes\", \"ca-ES\": \"on són les claus de recanvi\", \"gl-ES\": \"onde están as chaves de reserva\", \"eu-ES\": \"non daude ordezko giltzak\"}",
         "next": {
          "block": {
           "type": "emkay_sentence",
-          "data": "{\"da-DK\": \"hvor har vi lagt reservenøglerne\", \"en-US\": \"where did we put the spare keys\"}"
+          "data": "{\"da-DK\": \"hvor har vi lagt reservenøglerne\", \"en-US\": \"where did we put the spare keys\", \"de-DE\": \"wo haben wir die ersatzschlüssel hingelegt\", \"nl-NL\": \"waar hebben we de reservesleutels gelegd\", \"fr-FR\": \"où avons-nous mis les doubles des clés\", \"es-ES\": \"dónde pusimos las llaves de repuesto\", \"it-IT\": \"dove abbiamo messo le chiavi di riserva\", \"pt-BR\": \"onde colocamos as chaves reserva\", \"pt-PT\": \"onde pusemos as chaves suplentes\", \"ca-ES\": \"on vam posar les claus de recanvi\", \"gl-ES\": \"onde puxemos as chaves de reserva\", \"eu-ES\": \"non utzi genituen ordezko giltzak\"}"
          }
         }
        }
@@ -41,7 +71,7 @@
     },
     {
      "type": "emkay_when_asked",
-     "data": "{\"da-DK\": \"Den står på kortet på køleskabet.\", \"en-US\": \"It's on the card on the fridge.\"}",
+     "data": "{\"da-DK\": \"Den står på kortet på køleskabet.\", \"en-US\": \"It's on the card on the fridge.\", \"de-DE\": \"Es steht auf der Karte am Kühlschrank.\", \"nl-NL\": \"Het staat op de kaart op de koelkast.\", \"fr-FR\": \"Il est sur la carte sur le frigo.\", \"es-ES\": \"Está en la tarjeta de la nevera.\", \"it-IT\": \"È sul biglietto sul frigo.\", \"pt-BR\": \"Está no cartão na geladeira.\", \"pt-PT\": \"Está no cartão no frigorífico.\", \"ca-ES\": \"És a la targeta de la nevera.\", \"gl-ES\": \"Está na tarxeta da neveira.\", \"eu-ES\": \"Hozkailuko txartelean dago.\"}",
      "fields": {
       "TEXT": "It's on the card on the fridge."
      },
@@ -49,7 +79,7 @@
       "SENTENCES": {
        "block": {
         "type": "emkay_sentence",
-        "data": "{\"da-DK\": \"hvad er koden til wifi\", \"en-US\": \"what is the wifi password\"}"
+        "data": "{\"da-DK\": \"hvad er koden til wifi\", \"en-US\": \"what is the wifi password\", \"de-DE\": \"wie ist das wlan passwort\", \"nl-NL\": \"wat is het wifi wachtwoord\", \"fr-FR\": \"quel est le mot de passe du wifi\", \"es-ES\": \"cuál es la contraseña del wifi\", \"it-IT\": \"qual è la password del wifi\", \"pt-BR\": \"qual é a senha do wifi\", \"pt-PT\": \"qual é a palavra-passe do wifi\", \"ca-ES\": \"quina és la contrasenya del wifi\", \"gl-ES\": \"cal é o contrasinal da wifi\", \"eu-ES\": \"zein da wifi-aren pasahitza\"}"
        }
       }
      },
@@ -58,7 +88,7 @@
     },
     {
      "type": "emkay_when_asked",
-     "data": "{\"da-DK\": \"Skraldespandene tømmes hver tirsdag morgen.\", \"en-US\": \"The bins are emptied every Tuesday morning.\"}",
+     "data": "{\"da-DK\": \"Skraldespandene tømmes hver tirsdag morgen.\", \"en-US\": \"The bins are emptied every Tuesday morning.\", \"de-DE\": \"Die Mülltonnen werden jeden Dienstagmorgen geleert.\", \"nl-NL\": \"De vuilnisbakken worden elke dinsdagochtend geleegd.\", \"fr-FR\": \"Les poubelles sont vidées tous les mardis matin.\", \"es-ES\": \"Los cubos se vacían todos los martes por la mañana.\", \"it-IT\": \"I bidoni vengono svuotati ogni martedì mattina.\", \"pt-BR\": \"O lixo é recolhido toda terça de manhã.\", \"pt-PT\": \"O lixo é recolhido todas as terças de manhã.\", \"ca-ES\": \"Les escombraries es buiden cada dimarts al matí.\", \"gl-ES\": \"O lixo recóllese cada martes pola mañá.\", \"eu-ES\": \"Zaborrontziak astearte goizero husten dira.\"}",
      "fields": {
       "TEXT": "The bins are emptied every Tuesday morning."
      },
@@ -66,7 +96,7 @@
       "SENTENCES": {
        "block": {
         "type": "emkay_sentence",
-        "data": "{\"da-DK\": \"hvornår bliver skraldet hentet\", \"en-US\": \"when is the garbage collected\"}"
+        "data": "{\"da-DK\": \"hvornår bliver skraldet hentet\", \"en-US\": \"when is the garbage collected\", \"de-DE\": \"wann wird der müll abgeholt\", \"nl-NL\": \"wanneer wordt het vuilnis opgehaald\", \"fr-FR\": \"quand passent les éboueurs\", \"es-ES\": \"cuándo recogen la basura\", \"it-IT\": \"quando passano a ritirare la spazzatura\", \"pt-BR\": \"quando o lixo é recolhido\", \"pt-PT\": \"quando é recolhido o lixo\", \"ca-ES\": \"quan recullen les escombraries\", \"gl-ES\": \"cando recollen o lixo\", \"eu-ES\": \"noiz biltzen da zaborra\"}"
        }
       }
      },

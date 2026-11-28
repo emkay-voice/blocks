@@ -2,19 +2,59 @@
  "emkayBlocks": 1,
  "title": {
   "en": "Counter",
-  "da": "Tælleren"
+  "da": "Tælleren",
+  "de": "Der Zähler",
+  "nl": "De teller",
+  "fr": "Le compteur",
+  "es": "El contador",
+  "it": "Il contatore",
+  "pt-br": "O contador",
+  "pt": "O contador",
+  "ca": "El comptador",
+  "gl": "O contador",
+  "eu": "Kontagailua"
  },
  "description": {
   "en": "Counts up each time you say it – a variable belongs to the skill, so it is there between sentences.",
-  "da": "Tæller op, hver gang du siger det – en variabel hører til skillen, så den er der mellem sætningerne."
+  "da": "Tæller op, hver gang du siger det – en variabel hører til skillen, så den er der mellem sætningerne.",
+  "de": "Zählt jedes Mal hoch, wenn du es sagst – eine Variable gehört zum Skill und ist zwischen den Sätzen noch da.",
+  "nl": "Telt op elke keer dat je het zegt – een variabele hoort bij de skill, dus hij blijft tussen de zinnen.",
+  "fr": "Compte à chaque fois que tu le dis – une variable appartient à la skill, elle reste donc entre les phrases.",
+  "es": "Cuenta cada vez que lo dices: una variable pertenece a la skill, así que sigue ahí entre frases.",
+  "it": "Conta ogni volta che lo dici – una variabile appartiene alla skill, quindi resta tra una frase e l'altra.",
+  "pt-br": "Conta toda vez que você fala – uma variável pertence à skill, então continua lá entre as frases.",
+  "pt": "Conta sempre que o dizes – uma variável pertence à skill, por isso continua lá entre as frases.",
+  "ca": "Compta cada vegada que ho dius: una variable és de l'skill, així que hi és entre frases.",
+  "gl": "Conta cada vez que o dis: unha variable é da skill, así que segue aí entre frases.",
+  "eu": "Esaten duzun bakoitzean zenbatzen du: aldagaia skill-arena da, beraz esaldien artean ere hor dago."
  },
  "langs": [
+  "en-US",
   "da-DK",
-  "en-US"
+  "de-DE",
+  "nl-NL",
+  "fr-FR",
+  "es-ES",
+  "it-IT",
+  "pt-BR",
+  "pt-PT",
+  "ca-ES",
+  "gl-ES",
+  "eu-ES"
  ],
  "names": {
   "count": {
-   "da": "antal"
+   "da": "antal",
+   "de": "anzahl",
+   "nl": "aantal",
+   "fr": "compte",
+   "es": "cuenta",
+   "it": "conteggio",
+   "pt-br": "contagem",
+   "pt": "contagem",
+   "ca": "compte",
+   "gl": "conta",
+   "eu": "kopurua"
   }
  },
  "workspace": {
@@ -29,11 +69,11 @@
       "SENTENCES": {
        "block": {
         "type": "emkay_sentence",
-        "data": "{\"da-DK\": \"tæl op\", \"en-US\": \"count up\"}",
+        "data": "{\"da-DK\": \"tæl op\", \"en-US\": \"count up\", \"de-DE\": \"zähl hoch\", \"nl-NL\": \"tel op\", \"fr-FR\": \"compte\", \"es-ES\": \"cuenta\", \"it-IT\": \"conta\", \"pt-BR\": \"conte\", \"pt-PT\": \"conta\", \"ca-ES\": \"compta\", \"gl-ES\": \"conta\", \"eu-ES\": \"zenbatu\"}",
         "next": {
          "block": {
           "type": "emkay_sentence",
-          "data": "{\"da-DK\": \"en til\", \"en-US\": \"one more\"}"
+          "data": "{\"da-DK\": \"en til\", \"en-US\": \"one more\", \"de-DE\": \"noch eins\", \"nl-NL\": \"nog een\", \"fr-FR\": \"encore un\", \"es-ES\": \"uno más\", \"it-IT\": \"ancora uno\", \"pt-BR\": \"mais um\", \"pt-PT\": \"mais um\", \"ca-ES\": \"un més\", \"gl-ES\": \"un máis\", \"eu-ES\": \"bat gehiago\"}"
          }
         }
        }
@@ -59,7 +99,7 @@
         "next": {
          "block": {
           "type": "emkay_say",
-          "data": "{\"da-DK\": \"Nu er vi på {count}\", \"en-US\": \"Now we are at {count}\"}",
+          "data": "{\"da-DK\": \"Nu er vi på {count}\", \"en-US\": \"Now we are at {count}\", \"de-DE\": \"Jetzt sind wir bei {count}\", \"nl-NL\": \"Nu zijn we bij {count}\", \"fr-FR\": \"Nous en sommes à {count}\", \"es-ES\": \"Ya vamos por {count}\", \"it-IT\": \"Ora siamo a {count}\", \"pt-BR\": \"Agora estamos em {count}\", \"pt-PT\": \"Agora vamos em {count}\", \"ca-ES\": \"Ara som a {count}\", \"gl-ES\": \"Agora imos en {count}\", \"eu-ES\": \"Orain: {count}\"}",
           "next": {
            "block": {
             "type": "emkay_show_text",
@@ -91,7 +131,7 @@
       "SENTENCES": {
        "block": {
         "type": "emkay_sentence",
-        "data": "{\"da-DK\": \"start forfra\", \"en-US\": \"start over\"}"
+        "data": "{\"da-DK\": \"start forfra\", \"en-US\": \"start over\", \"de-DE\": \"fang von vorne an\", \"nl-NL\": \"begin opnieuw\", \"fr-FR\": \"recommence\", \"es-ES\": \"empieza de nuevo\", \"it-IT\": \"ricomincia\", \"pt-BR\": \"comece de novo\", \"pt-PT\": \"começa de novo\", \"ca-ES\": \"torna a començar\", \"gl-ES\": \"comeza de novo\", \"eu-ES\": \"hasi berriro\"}"
        }
       },
       "DO": {
@@ -115,7 +155,7 @@
         "next": {
          "block": {
           "type": "emkay_say",
-          "data": "{\"da-DK\": \"Så starter vi forfra\", \"en-US\": \"Back to zero\"}"
+          "data": "{\"da-DK\": \"Så starter vi forfra\", \"en-US\": \"Back to zero\", \"de-DE\": \"Zurück auf null\", \"nl-NL\": \"Terug naar nul\", \"fr-FR\": \"Retour à zéro\", \"es-ES\": \"Volvemos a cero\", \"it-IT\": \"Si riparte da zero\", \"pt-BR\": \"De volta ao zero\", \"pt-PT\": \"De volta ao zero\", \"ca-ES\": \"Tornem a zero\", \"gl-ES\": \"Volvemos a cero\", \"eu-ES\": \"Zerora itzuli gara\"}"
          }
         }
        }

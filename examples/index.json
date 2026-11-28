@@ -4,7 +4,17 @@
   "icon": "🎄",
   "name": {
    "en": "Days until Christmas Eve",
-   "da": "Dage til juleaften"
+   "da": "Dage til juleaften",
+   "de": "Tage bis Heiligabend",
+   "nl": "Dagen tot kerstavond",
+   "fr": "Jours avant le réveillon de Noël",
+   "es": "Días hasta Nochebuena",
+   "it": "Giorni alla vigilia di Natale",
+   "pt-br": "Dias até a véspera de Natal",
+   "pt": "Dias até à véspera de Natal",
+   "ca": "Dies per a la nit de Nadal",
+   "gl": "Días ata a noite de Nadal",
+   "eu": "Gabonetarako egunak"
   }
  },
  {
@@ -12,7 +22,17 @@
   "icon": "👋",
   "name": {
    "en": "Nice to meet you",
-   "da": "Dejligt at møde dig"
+   "da": "Dejligt at møde dig",
+   "de": "Schön, dich kennenzulernen",
+   "nl": "Leuk je te ontmoeten",
+   "fr": "Ravi de te rencontrer",
+   "es": "Encantado de conocerte",
+   "it": "Piacere di conoscerti",
+   "pt-br": "Prazer em te conhecer",
+   "pt": "Muito prazer",
+   "ca": "Encantat de conèixer-te",
+   "gl": "Encantado de coñecerte",
+   "eu": "Pozten naiz zu ezagutzeaz"
   }
  },
  {
@@ -20,7 +40,17 @@
   "icon": "🔢",
   "name": {
    "en": "Counter – a variable between sentences",
-   "da": "Tælleren – en variabel mellem sætningerne"
+   "da": "Tælleren – en variabel mellem sætningerne",
+   "de": "Der Zähler – eine Variable zwischen den Sätzen",
+   "nl": "De teller – een variabele tussen de zinnen",
+   "fr": "Le compteur – une variable entre les phrases",
+   "es": "El contador – una variable entre frases",
+   "it": "Il contatore – una variabile tra le frasi",
+   "pt-br": "O contador – uma variável entre frases",
+   "pt": "O contador – uma variável entre frases",
+   "ca": "El comptador – una variable entre frases",
+   "gl": "O contador – unha variable entre frases",
+   "eu": "Kontagailua – aldagai bat esaldien artean"
   }
  },
  {
@@ -28,7 +58,17 @@
   "icon": "🎲",
   "name": {
    "en": "Roll a dice – with your own block",
-   "da": "Slå med en terning – med din egen blok"
+   "da": "Slå med en terning – med din egen blok",
+   "de": "Würfeln – mit deinem eigenen Block",
+   "nl": "Dobbelen – met je eigen blok",
+   "fr": "Lancer un dé – avec ton propre bloc",
+   "es": "Tirar un dado – con tu propio bloque",
+   "it": "Tirare un dado – con il tuo blocco",
+   "pt-br": "Jogar um dado – com o seu próprio bloco",
+   "pt": "Lançar um dado – com o teu próprio bloco",
+   "ca": "Tirar un dau – amb el teu propi bloc",
+   "gl": "Tirar un dado – co teu propio bloque",
+   "eu": "Dadoa bota – zure bloke propioarekin"
   }
  },
  {
@@ -36,7 +76,17 @@
   "icon": "⏰",
   "name": {
    "en": "Egg timer – a timer",
-   "da": "Æggeuret – en timer"
+   "da": "Æggeuret – en timer",
+   "de": "Eieruhr – ein Timer",
+   "nl": "Eierwekker – een timer",
+   "fr": "Minuteur à œufs – un minuteur",
+   "es": "Temporizador de huevos – un temporizador",
+   "it": "Timer per le uova – un timer",
+   "pt-br": "Timer dos ovos – um timer",
+   "pt": "Temporizador dos ovos – um temporizador",
+   "ca": "Temporitzador dels ous – un temporitzador",
+   "gl": "Temporizador dos ovos – un temporizador",
+   "eu": "Arrautza-tenporizadorea – tenporizadore bat"
   }
  },
  {
@@ -44,7 +94,17 @@
   "icon": "🌅",
   "name": {
    "en": "Good morning – every day at seven",
-   "da": "Godmorgen – hver dag kl. syv"
+   "da": "Godmorgen – hver dag kl. syv",
+   "de": "Guten Morgen – jeden Tag um sieben",
+   "nl": "Goedemorgen – elke dag om zeven uur",
+   "fr": "Bonjour – chaque jour à sept heures",
+   "es": "Buenos días – cada día a las siete",
+   "it": "Buongiorno – ogni giorno alle sette",
+   "pt-br": "Bom dia – todo dia às sete",
+   "pt": "Bom dia – todos os dias às sete",
+   "ca": "Bon dia – cada dia a les set",
+   "gl": "Bos días – cada día ás sete",
+   "eu": "Egun on – egunero zazpietan"
   }
  },
  {
@@ -52,7 +112,17 @@
   "icon": "💡",
   "name": {
    "en": "Your own answers – questions for the house",
-   "da": "Dine egne svar – husets spørgsmål"
+   "da": "Dine egne svar – husets spørgsmål",
+   "de": "Eigene Antworten – Fragen fürs Haus",
+   "nl": "Je eigen antwoorden – vragen voor het huis",
+   "fr": "Tes propres réponses – les questions de la maison",
+   "es": "Tus propias respuestas – preguntas de la casa",
+   "it": "Le tue risposte – domande per la casa",
+   "pt-br": "Suas próprias respostas – perguntas da casa",
+   "pt": "As tuas respostas – perguntas da casa",
+   "ca": "Les teves respostes – preguntes de casa",
+   "gl": "As túas respostas – preguntas da casa",
+   "eu": "Zure erantzunak – etxeko galderak"
   }
  },
  {
@@ -60,7 +130,17 @@
   "icon": "🤔",
   "name": {
    "en": "Did you mean …? – when nobody understood",
-   "da": "Mente du …? – når ingen forstod"
+   "da": "Mente du …? – når ingen forstod",
+   "de": "Meintest du …? – wenn niemand verstand",
+   "nl": "Bedoelde je …? – als niemand het begreep",
+   "fr": "Vouliez-vous dire … ? – quand personne n'a compris",
+   "es": "¿Querías decir …? – cuando nadie entendió",
+   "it": "Intendevi …? – quando nessuno ha capito",
+   "pt-br": "Você quis dizer …? – quando ninguém entendeu",
+   "pt": "Queria dizer …? – quando ninguém percebeu",
+   "ca": "Volies dir …? – quan ningú no ha entès",
+   "gl": "Querías dicir …? – cando ninguén entendeu",
+   "eu": "Hau esan nahi zenuen …? – inork ulertu ez duenean"
   }
  },
  {
@@ -68,7 +148,17 @@
   "icon": "📻",
   "name": {
    "en": "Your own radio – something to play",
-   "da": "Din egen radio – noget at spille"
+   "da": "Din egen radio – noget at spille",
+   "de": "Dein eigenes Radio – etwas zum Abspielen",
+   "nl": "Je eigen radio – iets om af te spelen",
+   "fr": "Ta propre radio – quelque chose à jouer",
+   "es": "Tu propia radio – algo para reproducir",
+   "it": "La tua radio – qualcosa da suonare",
+   "pt-br": "Sua própria rádio – algo para tocar",
+   "pt": "A tua rádio – algo para tocar",
+   "ca": "La teva ràdio – alguna cosa per reproduir",
+   "gl": "A túa radio – algo para reproducir",
+   "eu": "Zure irratia – jotzeko zerbait"
   }
  },
  {
@@ -76,7 +166,17 @@
   "icon": "🏠",
   "name": {
    "en": "The house – Home Assistant and the web",
-   "da": "Huset – Home Assistant og nettet"
+   "da": "Huset – Home Assistant og nettet",
+   "de": "Das Haus – Home Assistant und das Web",
+   "nl": "Het huis – Home Assistant en het web",
+   "fr": "La maison – Home Assistant et le web",
+   "es": "La casa – Home Assistant y la web",
+   "it": "La casa – Home Assistant e il web",
+   "pt-br": "A casa – Home Assistant e a web",
+   "pt": "A casa – Home Assistant e a web",
+   "ca": "La casa – Home Assistant i el web",
+   "gl": "A casa – Home Assistant e a web",
+   "eu": "Etxea – Home Assistant eta weba"
   }
  }
 ]

@@ -2,15 +2,45 @@
  "emkayBlocks": 1,
  "title": {
   "en": "Did you mean …?",
-  "da": "Mente du …?"
+  "da": "Mente du …?",
+  "de": "Meintest du …?",
+  "nl": "Bedoelde je …?",
+  "fr": "Vouliez-vous dire … ?",
+  "es": "¿Querías decir …?",
+  "it": "Intendevi …?",
+  "pt-br": "Você quis dizer …?",
+  "pt": "Queria dizer …?",
+  "ca": "Volies dir …?",
+  "gl": "Querías dicir …?",
+  "eu": "Hau esan nahi zenuen …?"
  },
  "description": {
   "en": "When nobody understood you, but you said a word it knows, it suggests what you could say. Otherwise the next skill gets to try.",
-  "da": "Når ingen forstod dig, men du sagde et ord, den kender, foreslår den, hvad du kunne sige. Ellers får næste skill lov at prøve."
+  "da": "Når ingen forstod dig, men du sagde et ord, den kender, foreslår den, hvad du kunne sige. Ellers får næste skill lov at prøve.",
+  "de": "Wenn dich niemand verstand, du aber ein bekanntes Wort sagtest, schlägt er vor, was du sagen könntest. Sonst darf der nächste Skill es versuchen.",
+  "nl": "Als niemand je begreep, maar je een woord zei dat hij kent, stelt hij voor wat je kunt zeggen. Anders mag de volgende skill het proberen.",
+  "fr": "Quand personne ne t'a compris mais que tu as dit un mot qu'elle connaît, elle propose ce que tu pourrais dire. Sinon, la skill suivante essaie.",
+  "es": "Cuando nadie te entendió pero dijiste una palabra que conoce, sugiere lo que podrías decir. Si no, lo intenta la siguiente skill.",
+  "it": "Quando nessuno ti ha capito ma hai detto una parola che conosce, suggerisce cosa potresti dire. Altrimenti prova la skill successiva.",
+  "pt-br": "Quando ninguém te entendeu, mas você disse uma palavra que ela conhece, sugere o que você poderia dizer. Senão, a próxima skill tenta.",
+  "pt": "Quando ninguém te percebeu, mas disseste uma palavra que conhece, sugere o que podias dizer. Senão, a skill seguinte tenta.",
+  "ca": "Quan ningú no t'ha entès però has dit una paraula que coneix, suggereix què podries dir. Si no, ho prova la skill següent.",
+  "gl": "Cando ninguén te entendeu pero dixeches unha palabra que coñece, suxire o que poderías dicir. Se non, próbao a seguinte skill.",
+  "eu": "Inork ulertu ez zaitunean baina ezagutzen duen hitz bat esan duzunean, zer esan zenezakeen iradokitzen du. Bestela, hurrengo skill-ak saiatzen du."
  },
  "langs": [
+  "en-US",
   "da-DK",
-  "en-US"
+  "de-DE",
+  "nl-NL",
+  "fr-FR",
+  "es-ES",
+  "it-IT",
+  "pt-BR",
+  "pt-PT",
+  "ca-ES",
+  "gl-ES",
+  "eu-ES"
  ],
  "workspace": {
   "blocks": {
@@ -22,11 +52,11 @@
       "SENTENCES": {
        "block": {
         "type": "emkay_sentence",
-        "data": "{\"da-DK\": \"klokken\", \"en-US\": \"clock\"}",
+        "data": "{\"da-DK\": \"klokken\", \"en-US\": \"clock\", \"de-DE\": \"uhr\", \"nl-NL\": \"klok\", \"fr-FR\": \"horloge\", \"es-ES\": \"reloj\", \"it-IT\": \"orologio\", \"pt-BR\": \"relógio\", \"pt-PT\": \"relógio\", \"ca-ES\": \"rellotge\", \"gl-ES\": \"reloxo\", \"eu-ES\": \"erlojua\"}",
         "next": {
          "block": {
           "type": "emkay_sentence",
-          "data": "{\"da-DK\": \"tid\", \"en-US\": \"time\"}"
+          "data": "{\"da-DK\": \"tid\", \"en-US\": \"time\", \"de-DE\": \"zeit\", \"nl-NL\": \"tijd\", \"fr-FR\": \"heure\", \"es-ES\": \"hora\", \"it-IT\": \"ora\", \"pt-BR\": \"hora\", \"pt-PT\": \"horas\", \"ca-ES\": \"hora\", \"gl-ES\": \"hora\", \"eu-ES\": \"ordua\"}"
          }
         }
        }
@@ -34,7 +64,7 @@
       "DO": {
        "block": {
         "type": "emkay_say",
-        "data": "{\"da-DK\": \"Mente du: hvad er klokken?\", \"en-US\": \"Did you mean: what time is it?\"}",
+        "data": "{\"da-DK\": \"Mente du: hvad er klokken?\", \"en-US\": \"Did you mean: what time is it?\", \"de-DE\": \"Meintest du: wie spät ist es?\", \"nl-NL\": \"Bedoelde je: hoe laat is het?\", \"fr-FR\": \"Vouliez-vous dire : quelle heure est-il ?\", \"es-ES\": \"¿Querías decir: qué hora es?\", \"it-IT\": \"Intendevi: che ore sono?\", \"pt-BR\": \"Você quis dizer: que horas são?\", \"pt-PT\": \"Queria dizer: que horas são?\", \"ca-ES\": \"Volies dir: quina hora és?\", \"gl-ES\": \"Querías dicir: que hora é?\", \"eu-ES\": \"Hau esan nahi zenuen: zer ordu da?\"}",
         "fields": {
          "TEXT": "Did you mean: what time is it?"
         }
@@ -50,15 +80,15 @@
       "SENTENCES": {
        "block": {
         "type": "emkay_sentence",
-        "data": "{\"da-DK\": \"vejr\", \"en-US\": \"weather\"}",
+        "data": "{\"da-DK\": \"vejr\", \"en-US\": \"weather\", \"de-DE\": \"wetter\", \"nl-NL\": \"weer\", \"fr-FR\": \"météo\", \"es-ES\": \"tiempo\", \"it-IT\": \"tempo\", \"pt-BR\": \"tempo\", \"pt-PT\": \"tempo\", \"ca-ES\": \"temps\", \"gl-ES\": \"tempo\", \"eu-ES\": \"eguraldia\"}",
         "next": {
          "block": {
           "type": "emkay_sentence",
-          "data": "{\"da-DK\": \"regn\", \"en-US\": \"rain\"}",
+          "data": "{\"da-DK\": \"regn\", \"en-US\": \"rain\", \"de-DE\": \"regen\", \"nl-NL\": \"regen\", \"fr-FR\": \"pluie\", \"es-ES\": \"lluvia\", \"it-IT\": \"pioggia\", \"pt-BR\": \"chuva\", \"pt-PT\": \"chuva\", \"ca-ES\": \"pluja\", \"gl-ES\": \"choiva\", \"eu-ES\": \"euria\"}",
           "next": {
            "block": {
             "type": "emkay_sentence",
-            "data": "{\"da-DK\": \"paraply\", \"en-US\": \"umbrella\"}"
+            "data": "{\"da-DK\": \"paraply\", \"en-US\": \"umbrella\", \"de-DE\": \"regenschirm\", \"nl-NL\": \"paraplu\", \"fr-FR\": \"parapluie\", \"es-ES\": \"paraguas\", \"it-IT\": \"ombrello\", \"pt-BR\": \"guarda-chuva\", \"pt-PT\": \"guarda-chuva\", \"ca-ES\": \"paraigua\", \"gl-ES\": \"paraugas\", \"eu-ES\": \"aterkia\"}"
            }
           }
          }
@@ -68,7 +98,7 @@
       "DO": {
        "block": {
         "type": "emkay_say",
-        "data": "{\"da-DK\": \"Mente du: hvordan er vejret?\", \"en-US\": \"Did you mean: what's the weather like?\"}",
+        "data": "{\"da-DK\": \"Mente du: hvordan er vejret?\", \"en-US\": \"Did you mean: what's the weather like?\", \"de-DE\": \"Meintest du: wie ist das Wetter?\", \"nl-NL\": \"Bedoelde je: wat voor weer is het?\", \"fr-FR\": \"Vouliez-vous dire : quel temps fait-il ?\", \"es-ES\": \"¿Querías decir: qué tiempo hace?\", \"it-IT\": \"Intendevi: che tempo fa?\", \"pt-BR\": \"Você quis dizer: como está o tempo?\", \"pt-PT\": \"Queria dizer: como está o tempo?\", \"ca-ES\": \"Volies dir: quin temps fa?\", \"gl-ES\": \"Querías dicir: que tempo fai?\", \"eu-ES\": \"Hau esan nahi zenuen: zer eguraldi dago?\"}",
         "fields": {
          "TEXT": "Did you mean: what's the weather like?"
         }
