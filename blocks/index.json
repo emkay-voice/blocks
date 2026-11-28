@@ -1,36 +1,279 @@
 {
   "_": "The toolbox, in order. An Emkay category lists its blocks (blocks/<category>/<block>.js, type emkay_<block>) and its colour; a Blockly category lists Blockly's own blocks as toolbox JSON; mine: true is My blocks, the blocks you make yourself. A category's name is the text ui.category.<id>.",
   "categories": [
-    { "id": "listen", "colour": "#e8a33d", "blocks": ["when_said", "sentence", "heard"] },
-    { "id": "speak", "colour": "#22a7f0", "blocks": ["say", "say_one_of", "ask", "yes", "show_text", "show_picture"] },
-    { "id": "time", "colour": "#3fb47a", "blocks": ["wait", "days_until", "now"] },
-    { "id": "memory", "colour": "#8f6fd8", "blocks": ["remember", "recall"] },
-    { "id": "my", "colour": "#d4537e", "mine": true },
-    { "sep": true },
-    { "id": "logic", "style": "logic_category", "blockly": [
-      { "kind": "block", "type": "controls_if" },
-      { "kind": "block", "type": "controls_if", "extraState": { "hasElse": true } },
-      { "kind": "block", "type": "logic_compare" },
-      { "kind": "block", "type": "logic_operation" },
-      { "kind": "block", "type": "logic_negate" },
-      { "kind": "block", "type": "logic_boolean" }
-    ] },
-    { "id": "loops", "style": "loop_category", "blockly": [
-      { "kind": "block", "type": "controls_repeat_ext", "inputs": { "TIMES": { "shadow": { "type": "math_number", "fields": { "NUM": 3 } } } } },
-      { "kind": "block", "type": "controls_whileUntil" }
-    ] },
-    { "id": "math", "style": "math_category", "blockly": [
-      { "kind": "block", "type": "math_number" },
-      { "kind": "block", "type": "math_arithmetic", "inputs": { "A": { "shadow": { "type": "math_number", "fields": { "NUM": 1 } } }, "B": { "shadow": { "type": "math_number", "fields": { "NUM": 1 } } } } },
-      { "kind": "block", "type": "math_random_int", "inputs": { "FROM": { "shadow": { "type": "math_number", "fields": { "NUM": 1 } } }, "TO": { "shadow": { "type": "math_number", "fields": { "NUM": 10 } } } } },
-      { "kind": "block", "type": "math_round" },
-      { "kind": "block", "type": "math_modulo", "inputs": { "DIVIDEND": { "shadow": { "type": "math_number", "fields": { "NUM": 10 } } }, "DIVISOR": { "shadow": { "type": "math_number", "fields": { "NUM": 3 } } } } }
-    ] },
-    { "id": "text", "style": "text_category", "blockly": [
-      { "kind": "block", "type": "text" },
-      { "kind": "block", "type": "text_join" },
-      { "kind": "block", "type": "text_length", "inputs": { "VALUE": { "shadow": { "type": "text", "fields": { "TEXT": "" } } } } }
-    ] },
-    { "id": "variables", "style": "variable_category", "custom": "VARIABLE" }
+    {
+      "id": "listen",
+      "colour": "#e8a33d",
+      "blocks": [
+        "when_said",
+        "sentence",
+        "heard",
+        "every_day",
+        "every_minutes",
+        "on_start"
+      ]
+    },
+    {
+      "id": "speak",
+      "colour": "#22a7f0",
+      "blocks": [
+        "say",
+        "say_one_of",
+        "ask",
+        "ask_choice",
+        "yes",
+        "show_text",
+        "show_picture"
+      ]
+    },
+    {
+      "id": "time",
+      "colour": "#3fb47a",
+      "blocks": [
+        "wait",
+        "in_minutes",
+        "days_until",
+        "now",
+        "today"
+      ]
+    },
+    {
+      "id": "memory",
+      "colour": "#8f6fd8",
+      "blocks": [
+        "remember",
+        "recall"
+      ]
+    },
+    {
+      "id": "my",
+      "colour": "#d4537e",
+      "mine": true
+    },
+    {
+      "sep": true
+    },
+    {
+      "id": "logic",
+      "style": "logic_category",
+      "blockly": [
+        {
+          "kind": "block",
+          "type": "controls_if"
+        },
+        {
+          "kind": "block",
+          "type": "controls_if",
+          "extraState": {
+            "hasElse": true
+          }
+        },
+        {
+          "kind": "block",
+          "type": "logic_compare"
+        },
+        {
+          "kind": "block",
+          "type": "logic_operation"
+        },
+        {
+          "kind": "block",
+          "type": "logic_negate"
+        },
+        {
+          "kind": "block",
+          "type": "logic_boolean"
+        }
+      ]
+    },
+    {
+      "id": "loops",
+      "style": "loop_category",
+      "blockly": [
+        {
+          "kind": "block",
+          "type": "controls_repeat_ext",
+          "inputs": {
+            "TIMES": {
+              "shadow": {
+                "type": "math_number",
+                "fields": {
+                  "NUM": 3
+                }
+              }
+            }
+          }
+        },
+        {
+          "kind": "block",
+          "type": "controls_whileUntil"
+        },
+        {
+          "kind": "block",
+          "type": "controls_forEach"
+        }
+      ]
+    },
+    {
+      "id": "math",
+      "style": "math_category",
+      "blockly": [
+        {
+          "kind": "block",
+          "type": "math_number"
+        },
+        {
+          "kind": "block",
+          "type": "math_arithmetic",
+          "inputs": {
+            "A": {
+              "shadow": {
+                "type": "math_number",
+                "fields": {
+                  "NUM": 1
+                }
+              }
+            },
+            "B": {
+              "shadow": {
+                "type": "math_number",
+                "fields": {
+                  "NUM": 1
+                }
+              }
+            }
+          }
+        },
+        {
+          "kind": "block",
+          "type": "math_random_int",
+          "inputs": {
+            "FROM": {
+              "shadow": {
+                "type": "math_number",
+                "fields": {
+                  "NUM": 1
+                }
+              }
+            },
+            "TO": {
+              "shadow": {
+                "type": "math_number",
+                "fields": {
+                  "NUM": 10
+                }
+              }
+            }
+          }
+        },
+        {
+          "kind": "block",
+          "type": "math_round"
+        },
+        {
+          "kind": "block",
+          "type": "math_modulo",
+          "inputs": {
+            "DIVIDEND": {
+              "shadow": {
+                "type": "math_number",
+                "fields": {
+                  "NUM": 10
+                }
+              }
+            },
+            "DIVISOR": {
+              "shadow": {
+                "type": "math_number",
+                "fields": {
+                  "NUM": 3
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "text",
+      "style": "text_category",
+      "blockly": [
+        {
+          "kind": "block",
+          "type": "text"
+        },
+        {
+          "kind": "block",
+          "type": "text_join"
+        },
+        {
+          "kind": "block",
+          "type": "text_length",
+          "inputs": {
+            "VALUE": {
+              "shadow": {
+                "type": "text",
+                "fields": {
+                  "TEXT": ""
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "lists",
+      "style": "list_category",
+      "blockly": [
+        {
+          "kind": "block",
+          "type": "lists_create_with",
+          "extraState": {
+            "itemCount": 3
+          }
+        },
+        {
+          "kind": "block",
+          "type": "lists_create_with",
+          "extraState": {
+            "itemCount": 0
+          }
+        },
+        {
+          "kind": "block",
+          "type": "lists_getIndex",
+          "fields": {
+            "MODE": "GET",
+            "WHERE": "RANDOM"
+          }
+        },
+        {
+          "kind": "block",
+          "type": "lists_getIndex"
+        },
+        {
+          "kind": "block",
+          "type": "lists_setIndex"
+        },
+        {
+          "kind": "block",
+          "type": "lists_length"
+        },
+        {
+          "kind": "block",
+          "type": "lists_isEmpty"
+        },
+        {
+          "kind": "block",
+          "type": "lists_indexOf"
+        }
+      ]
+    },
+    {
+      "id": "variables",
+      "style": "variable_category",
+      "custom": "VARIABLE"
+    }
   ]
 }

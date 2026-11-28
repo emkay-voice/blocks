@@ -28,11 +28,14 @@
    * @param {(t: (part: string) => string) => object} b.json   Blockly's JSON definition, without colour
    * @param {(block, gen, ctx) => string | [string, number]} b.python   the Python it becomes
    * @param {object} [b.toolbox]   extra for its toolbox entry (inputs, extraState)
+   * @param {object} [b.hat]       a block that starts something other than a sentence (emkay-voice/blocks#1):
+   *   its DO becomes a method of the skill, and hat.init(block, method, need) the lines that set it
+   *   up in initialize(); hat.guard(block, need) optional lines first in the method.
    */
   function block(b) { blocks.set(b.type, b); }
 
   /** What the generator is working on (set by generator.js). */
-  const state = { lang: "en-US", langs: ["en-US"], dialog: null };
+  const state = { lang: "en-US", langs: ["en-US"], dialog: null, method: null };
 
   const textBlocks = () => [...blocks.values()].filter((b) => b.text).map((b) => b.type);
   const isText = (type) => !!blocks.get(type)?.text;
@@ -100,6 +103,8 @@
       },
       str: (s) => JSON.stringify(String(s)),
       need: (key, code) => { gen.definitions_[key] = code; },
+      /** A method of the skill with this body (statementToCode's): its name, for self.<name>. */
+      method: (base, body) => state.method(base, body),
       chain,
     };
   }

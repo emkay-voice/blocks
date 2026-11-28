@@ -1,0 +1,69 @@
+{
+ "emkayBlocks": 1,
+ "title": {
+  "en": "Egg timer",
+  "da": "Æggeuret"
+ },
+ "description": {
+  "en": "A timer: Emkay goes on with other things, and says when the eggs are done.",
+  "da": "En timer: Emkay laver andet imens og siger til, når æggene er færdige."
+ },
+ "langs": [
+  "da-DK",
+  "en-US"
+ ],
+ "names": {},
+ "workspace": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "emkay_when_said",
+     "x": 30,
+     "y": 30,
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "{\"da-DK\": \"sæt æggeuret\", \"en-US\": \"start the egg timer\"}",
+        "next": {
+         "block": {
+          "type": "emkay_sentence",
+          "data": "{\"da-DK\": \"jeg koger æg\", \"en-US\": \"i am boiling eggs\"}"
+         }
+        }
+       }
+      },
+      "DO": {
+       "block": {
+        "type": "emkay_say",
+        "data": "{\"da-DK\": \"Okay, jeg siger til om fem minutter.\", \"en-US\": \"Okay, I'll tell you in five minutes.\"}",
+        "next": {
+         "block": {
+          "type": "emkay_in_minutes",
+          "inputs": {
+           "MINUTES": {
+            "shadow": {
+             "type": "math_number",
+             "fields": {
+              "NUM": 5
+             }
+            }
+           },
+           "DO": {
+            "block": {
+             "type": "emkay_say",
+             "data": "{\"da-DK\": \"Æggene er færdige!\", \"en-US\": \"The eggs are done!\"}"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   ]
+  }
+ }
+}

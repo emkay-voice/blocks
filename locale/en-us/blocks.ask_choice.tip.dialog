@@ -1,0 +1,1 @@
+Asks, reads the choices out, and puts what was chosen in the variable – "one", "the second" and the word itself all work. Empty when nobody chose.

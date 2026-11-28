@@ -1,0 +1,104 @@
+{
+ "emkayBlocks": 1,
+ "title": {
+  "en": "Good morning",
+  "da": "Godmorgen"
+ },
+ "description": {
+  "en": "Says good morning and today's date at seven on weekdays – a skill that starts by itself.",
+  "da": "Siger godmorgen og dagens dato kl. syv på hverdage – en skill, der starter af sig selv."
+ },
+ "langs": [
+  "da-DK",
+  "en-US"
+ ],
+ "names": {
+  "date": {
+   "da": "dato"
+  }
+ },
+ "workspace": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "emkay_every_day",
+     "x": 30,
+     "y": 30,
+     "fields": {
+      "HOUR": 7,
+      "MINUTE": 0,
+      "WEEKDAYS": true
+     },
+     "inputs": {
+      "DO": {
+       "block": {
+        "type": "variables_set",
+        "fields": {
+         "VAR": {
+          "id": "v_date"
+         }
+        },
+        "inputs": {
+         "VALUE": {
+          "block": {
+           "type": "emkay_today"
+          }
+         }
+        },
+        "next": {
+         "block": {
+          "type": "emkay_say",
+          "data": "{\"da-DK\": \"Godmorgen! I dag er det {date}.\", \"en-US\": \"Good morning! Today is {date}.\"}"
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "type": "emkay_when_said",
+     "x": 30,
+     "y": 230,
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "{\"da-DK\": \"hvilken dag er det\", \"en-US\": \"what day is it\"}"
+       }
+      },
+      "DO": {
+       "block": {
+        "type": "variables_set",
+        "fields": {
+         "VAR": {
+          "id": "v_date"
+         }
+        },
+        "inputs": {
+         "VALUE": {
+          "block": {
+           "type": "emkay_today"
+          }
+         }
+        },
+        "next": {
+         "block": {
+          "type": "emkay_say",
+          "data": "{\"da-DK\": \"I dag er det {date}.\", \"en-US\": \"Today is {date}.\"}"
+         }
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  "variables": [
+   {
+    "name": "date",
+    "id": "v_date"
+   }
+  ]
+ }
+}

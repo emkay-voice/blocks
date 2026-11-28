@@ -93,11 +93,28 @@
       return name;
     };
 
+    // methods of the skill that blocks make (a timer's, a starter's): {name, code}
+    const methods = [], initLines = [];
+    EB.state.method = (base, body) => {
+      let name = `_${base}`, i = 1;
+      while (methods.some((m) => m.name === name)) name = `_${base}_${++i}`;
+      methods.push({ name, code: gen.prefixLines(body.trim() ? body : `${gen.INDENT}pass\n`, gen.INDENT) });
+      return name;
+    };
     gen.INDENT = "    ";
     gen.init(workspace);
     const used = new Set();
     const hats = workspace.getTopBlocks(true).filter((b) => b.type === "emkay_when_said" && b.isEnabled());
-    if (!hats.length) problems.push({ key: "ui.problem.no_when" });
+    // the other starters: every day at, every few minutes, when Emkay starts (#1)
+    const starters = workspace.getTopBlocks(true).filter((b) => b.isEnabled() && EB.blocks.get(b.type)?.hat);
+    if (!hats.length && !starters.length) problems.push({ key: "ui.problem.no_when" });
+    const need = (key, code) => { gen.definitions_[key] = code; };
+    for (const s of starters) {
+      const hat = EB.blocks.get(s.type).hat;
+      const guard = hat.guard ? hat.guard(s, need) : "";
+      const name = EB.state.method(s.type.replace(/^emkay_/, ""), guard + gen.statementToCode(s, "DO"));
+      initLines.push(...hat.init(s, name, need));
+    }
     for (const hat of hats) {
       const sentences = EB.chain(hat, "SENTENCES");
       const lines = {};
@@ -126,10 +143,12 @@
     // the variables the blocks use (self.<name>), set up when the skill starts
     const vars = (workspace.getVariableMap ? workspace.getVariableMap().getAllVariables() : workspace.getAllVariables())
       .map((v) => gen.getVariableName(v.getId()))
-      .filter((v) => intents.some((i) => i.code.includes(v)));
+      .filter((v) => [...intents, ...methods].some((i) => i.code.includes(v)));
 
     // imports first, then helpers; Blockly's own "x = None" for variables is not wanted at the top
-    const defs = Object.entries(gen.definitions_ || {}).filter(([k]) => k !== "variables").map(([, v]) => v);
+    // a block's package (ctx.need("pip_<name>", "<pip name>")) goes into the requirements, not the Python
+    const blockPkgs = Object.entries(gen.definitions_ || {}).filter(([k]) => k.startsWith("pip_")).map(([, v]) => v);
+    const defs = Object.entries(gen.definitions_ || {}).filter(([k]) => k !== "variables" && !k.startsWith("pip_")).map(([, v]) => v);
     const imports = defs.filter((d) => /^(import|from) /.test(d));
     const helpers = defs.filter((d) => !/^(import|from) /.test(d));
 
@@ -143,17 +162,23 @@
       ...helpers.flatMap((h) => ["", h, ""]),
       "",
       `class ${n.className}(OVOSSkill):`,
-      ...(vars.length ? [
+      ...(vars.length || initLines.length ? [
         "    def initialize(self):",
-        "        # the skill's variables: there between sentences while the skill runs",
-        ...vars.map((v) => `        ${v} = None`),
+        ...(vars.length ? ["        # the skill's variables: there between sentences while the skill runs",
+                           ...vars.map((v) => `        ${v} = None`)] : []),
+        ...initLines.map((l) => `        ${l}`),
         "",
       ] : []),
-      ...(intents.length || vars.length ? [] : ["    pass", ""]),
+      ...(intents.length || vars.length || initLines.length || methods.length ? [] : ["    pass", ""]),
       ...intents.flatMap((i) => [
         `    @intent_handler("${i.name}.intent")`,
         `    def handle_${i.name}(self, message):`,
         i.code.replace(/\n$/, ""),
+        "",
+      ]),
+      ...methods.flatMap((m) => [
+        `    def ${m.name}(self, message=None):`,
+        m.code.replace(/\n$/, ""),
         "",
       ]),
     ].join("\n").replace(/\n{4,}/g, "\n\n\n");
@@ -173,7 +198,7 @@
         ...mine.map((b) => "\n" + EB.myBlockPython(b)),
       ].join("\n");
     }
-    const requirements = [...new Set(mine.flatMap((b) => b.packages || []).map((x) => String(x).trim()).filter(Boolean))];
+    const requirements = [...new Set([...blockPkgs, ...mine.flatMap((b) => b.packages || [])].map((x) => String(x).trim()).filter(Boolean))];
     for (const lang of langs) {
       for (const i of intents) if (i.lines[lang].length) pkg[`locale/${lang}/${i.name}.intent`] = i.lines[lang].join("\n") + "\n";
       for (const [name, d] of Object.entries(dialogs)) if (d[lang].length) pkg[`locale/${lang}/${name}.dialog`] = d[lang].join("\n") + "\n";

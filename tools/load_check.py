@@ -6,6 +6,7 @@ and run the intents that need no answer from a person: they must speak.
 """
 import importlib
 import json
+import re
 import sys
 import time
 from pathlib import Path
@@ -33,7 +34,7 @@ for d in sorted(Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/emkay-blocks-ch
             # an intent that asks something waits for a person: not run here
             src = (pkg / "__init__.py").read_text()
             handler = src.split(f'@intent_handler("{intent}")')[1].split("@intent_handler")[0]
-            if "get_response" in handler or "ask_yesno" in handler:
+            if "get_response" in handler or "ask_yesno" in handler or "ask_selection" in handler:
                 print(f"   {lang} {intent}: asks – not run")
                 continue
             # twice: the skill's variables are there between sentences (emkay-voice/blocks#10)
@@ -44,6 +45,16 @@ for d in sorted(Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/emkay-blocks-ch
             ok = bool(said) and not any("{" in s for s in said)
             bad += not ok
             print(f"   {'✓' if ok else '✗'} {lang} {intent}: {said}")
+    # the starters and timers (#1, #4): their methods, called now instead of waiting
+    for name in sorted(n for n in vars(cls) if re.match(r"_(every_day|every_minutes|on_start|in_minutes)", n)):
+        said.clear()
+        try:
+            getattr(skill, name)()
+            time.sleep(0.3)
+            print(f"   ✓ {name}: {said or '(nothing now – e.g. not a weekday)'}")
+        except Exception as e:
+            bad += 1
+            print(f"   ✗ {name}: {e!r}")
     skill.shutdown()
     sys.path.remove(str(d))
 sys.exit(1 if bad else 0)

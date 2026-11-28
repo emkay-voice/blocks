@@ -30,5 +30,21 @@
    "en": "Roll a dice – with your own block",
    "da": "Slå med en terning – med din egen blok"
   }
+ },
+ {
+  "id": "egg_timer",
+  "icon": "⏰",
+  "name": {
+   "en": "Egg timer – a timer",
+   "da": "Æggeuret – en timer"
+  }
+ },
+ {
+  "id": "morning",
+  "icon": "🌅",
+  "name": {
+   "en": "Good morning – every day at seven",
+   "da": "Godmorgen – hver dag kl. syv"
+  }
  }
 ]

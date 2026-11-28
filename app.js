@@ -90,7 +90,7 @@ const theme = Blockly.Theme.defineTheme("emkay", {
   fontStyle: { family: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif", weight: "500", size: 12 },
   categoryStyles: {
     logic_category: { colour: "#5b80a5" }, loop_category: { colour: "#5ba55b" }, math_category: { colour: "#5b67a5" },
-    text_category: { colour: "#5ba58c" }, variable_category: { colour: "#a55b80" },
+    text_category: { colour: "#5ba58c" }, list_category: { colour: "#745ba5" }, variable_category: { colour: "#a55b80" },
   },
 });
 
