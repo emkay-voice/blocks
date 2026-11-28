@@ -78,6 +78,9 @@
   body.talk-mode .ls-bar { justify-content: flex-end; }
   .ls-heard { margin: 0; color: var(--soft); font-size: 14px; font-style: italic; }
   .ls-type { display: flex; gap: 6px; }
+  .ls-modelrow { font-size: 12px; color: var(--muted); }
+  .ls-modelrow[hidden] { display: none; }
+  .ls-modelrow select { background: var(--card2); color: var(--soft); border: 1px solid var(--line); border-radius: 12px; padding: 2px 8px; font-size: 12px; max-width: 100%; }
   .ls-type[hidden] { display: none; }
   .ls-type input { flex: 1; background: var(--card2); color: var(--ink); border: 1px solid var(--line); border-radius: 20px; padding: 6px 14px; }
   .ls-type input:focus { outline: none; border-color: var(--accent); }
@@ -265,6 +268,7 @@
         <pre id="ls-code" hidden></pre>
         <p class="ls-note" id="ls-quiet" data-t="ui.teach.quiet" hidden></p>
         <p class="ls-heard" id="ls-heard" hidden></p>
+        <div class="ls-modelrow" id="ls-modelrow" hidden><label for="ls-model" data-t="ui.model.label"></label> <select id="ls-model"></select></div>
         <form class="ls-type" id="ls-type" hidden><input id="ls-said" autocomplete="off" data-t-ph="ui.talk.type_ph"><button class="btn go" data-t="ui.send"></button></form>
         <div class="ls-bar">
           <span id="ls-step"></span>
@@ -460,5 +464,6 @@
 <script src="teacher.js"></script>
 <script src="plan.js"></script>
 <script src="talk.js"></script>
+<script src="model.js"></script>
 </body>
 </html>

@@ -99,5 +99,16 @@ for (const lang of Object.keys(TEXTS)) {
   console.log(`${pp.length ? "✗" : "✓"} ${lang}: a plan → ${ps.skillId}, ${pw.getAllBlocks(false).length} blocks` + (pp.length ? ` – ${pp.join(", ")}` : ""));
   if (pp.length) bad++;
   pw.dispose();
+  // … and in two languages – what describing it to a model gives, translated on the device (model.js)
+  const two = EmkayPlan.toWorkspace({ title: { "en-US": "Hello", "da-DK": "Hej" }, lang: "da-DK", when: [
+    { said: [{ "en-US": "hello emkay", "da-DK": "hej emkay" }], do: [{ say: { "en-US": "Hello there!", "da-DK": "Hej med dig!" } }] }] });
+  const tw = new Blockly.Workspace();
+  Blockly.serialization.workspaces.load(two.workspace, tw);
+  const ts = G.skill(python, tw, { ...two, author: "emkay-voice", lang: "da-DK" });
+  const tp = ts.problems.map((p) => p.key + (p.lang ? ` ${p.lang}` : ""));
+  const ok2 = !tp.length && two.langs.length === 2 && ts.files[`${ts.module}/locale/da-DK/say_1.dialog`]?.includes("Hej med dig");
+  console.log(`${ok2 ? "✓" : "✗"} ${lang}: a plan in two languages → ${two.langs.join(", ")}` + (tp.length ? ` – ${tp.join(", ")}` : ""));
+  if (!ok2) bad++;
+  tw.dispose();
 }
 process.exit(bad ? 1 : 0);
