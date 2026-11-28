@@ -65,7 +65,7 @@ for (const lang of Object.keys(TEXTS)) {
       fs.writeFileSync(path.join(dir, p), text);
     }
     fs.writeFileSync(path.join(dir, "skill_id"), s.skillId);
-    fs.writeFileSync(path.join(dir, "requirements.txt"), s.requirements.join("\n"));
+    fs.writeFileSync(path.join(dir, "requirements.txt"), s.requirements.map((r) => r + "\n").join(""));
     const problems = s.problems.map((p) => p.key + (p.lang ? ` ${p.lang}` : ""));
     console.log(`${problems.length ? "✗" : "✓"} ${lang}: ${id} → ${s.skillId}, ${Object.keys(s.files).length} files` +
       (problems.length ? ` – ${problems.join(", ")}` : ""));

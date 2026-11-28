@@ -36,7 +36,7 @@ jobs:
       - name: The skills load in ovos-workshop and answer
         run: |
           pip install ovos-workshop
-          cat /tmp/check/*/requirements.txt 2>/dev/null | sort -u | grep . | xargs -r pip install
+          awk 1 /tmp/check/*/requirements.txt 2>/dev/null | sort -u | grep . | xargs -r pip install
           python tools/load_check.py /tmp/check
 
   publish:
