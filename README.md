@@ -10,7 +10,13 @@ install.
 and the issues here for the blocks to come.
 
 - **Blocks** – *When someone says* … *say*, *ask*, *show on the screen*,
-  *days until*, *remember* … plus if, repeat, numbers, text and variables.
+  *days until*, *remember* … plus if, repeat, numbers, text, lists and variables.
+  More ways to start: *every day at*, *every few minutes*, *when Emkay starts*,
+  and a timer (*in 5 minutes do*).
+- **More than sentences** – *When someone asks … the answer is …* makes the
+  skill answer questions (common query: a question almost like yours finds it
+  too), *When nobody understood* makes it a fallback, and *Something to play*
+  a media skill (OCP). They mix: one skill can have all of them.
   Built on [Blockly](https://blockly.com) (Apache-2.0, Raspberry Pi
   Foundation), vendored in `vendor/blockly/` – nothing is loaded from
   anyone else.
@@ -53,8 +59,11 @@ and the issues here for the blocks to come.
   a zip): Emkay reads its Python (`importer.py`, with `ast`), and each
   `@intent_handler("x.intent")` becomes *when someone says* with its
   sentences in every language, each `speak_dialog` a *say* with its lines,
-  and the rest your own blocks. What can't be blocks (Adapt intents, events
-  …) is named, and the files the Python uses come along as they are.
+  and the rest your own blocks. Answers in a `.list` (`question | answer`),
+  hints (`word, word | sentence`) and a list of stations become *when someone
+  asks*, *when nobody understood* and *something to play*. What can't be
+  blocks (Adapt intents, events …) is named, and the files the Python uses
+  come along as they are. The store has *Open in Emkay Blocks* on every skill.
 
 Emkay Blocks is one of the two ways of [Emkay Dev](https://dev.emkay.ai) –
 making skills for Emkay – next to [Emkay Code](https://github.com/emkay-voice/code),
