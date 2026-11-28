@@ -1,0 +1,1 @@
+Questo blocco ascolta il bus dei messaggi, dove skill, plugin e Home Assistant si parlano. Quando arriva questo messaggio, succedono i blocchi al suo interno.

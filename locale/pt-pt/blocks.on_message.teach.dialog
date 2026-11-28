@@ -1,0 +1,1 @@
+Este bloco ouve o barramento de mensagens, onde skills, plugins e o Home Assistant falam entre si. Quando esta mensagem chega, os blocos lá dentro acontecem.

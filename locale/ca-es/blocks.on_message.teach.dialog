@@ -1,0 +1,1 @@
+Aquest bloc escolta el bus de missatges, on les skills, els plugins i Home Assistant parlen entre ells. Quan arriba aquest missatge, passen els blocs de dins.

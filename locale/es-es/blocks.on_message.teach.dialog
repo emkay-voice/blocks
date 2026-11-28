@@ -1,0 +1,1 @@
+Este bloque escucha el bus de mensajes, donde las skills, los plugins y Home Assistant hablan entre sí. Cuando llega este mensaje, pasan los bloques de dentro.
