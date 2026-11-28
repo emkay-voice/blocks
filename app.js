@@ -121,7 +121,8 @@ function inject() {
     toolbox: toolbox(), theme, renderer: "zelos", trashcan: true, sounds: false,
     zoom: { controls: true, wheel: true, startScale: 0.85, maxScale: 2, minScale: 0.4 },
     grid: { spacing: 28, length: 2, colour: "#151c25", snap: false },
-    move: { scrollbars: true, drag: true, wheel: false },
+    // the wheel scrolls, Ctrl + wheel zooms
+    move: { scrollbars: true, drag: true, wheel: true },
   });
   ws.addChangeListener(onChange);
 }
@@ -168,6 +169,47 @@ function marks() {
   }
 }
 
+/** The top blocks in columns, as many as fit the view, each block in the shortest column (masonry). */
+function arrange() {
+  const blocks = ws.getTopBlocks(true);
+  if (!blocks.length) return;
+  const gap = 40;
+  const size = blocks.map((b) => b.getHeightWidth());
+  // about as many columns as rows: an overview, not one long list
+  const n = Math.max(1, Math.min(4, Math.ceil(Math.sqrt(blocks.length))));
+  const cols = Array.from({ length: n }, () => ({ height: 0, width: 0, blocks: [] }));
+  blocks.forEach((b, i) => {
+    const col = cols.reduce((a, c) => (c.height < a.height ? c : a));
+    col.blocks.push([b, col.height]);
+    col.height += size[i].height + gap;
+    col.width = Math.max(col.width, size[i].width);
+  });
+  let x = 20;
+  for (const col of cols) {
+    for (const [b, y] of col.blocks) {
+      const at = b.getRelativeToSurfaceXY();
+      b.moveBy(x - at.x, 20 + y - at.y);
+    }
+    x += col.width + gap;
+  }
+  // all of it in view when it can be read like that, else from the top left
+  ws.zoomToFit();
+  if (ws.scale < 0.6) {
+    ws.setScale(0.6);
+    ws.scroll(0, 0);
+  }
+}
+
+// Right-click the workspace: Arrange the blocks – side by side and under each other
+Blockly.ContextMenuRegistry.registry.register({
+  id: "emkay_arrange",
+  scopeType: Blockly.ContextMenuRegistry.ScopeType.WORKSPACE,
+  displayText: () => t("ui.arrange"),
+  preconditionFn: (scope) => (scope.workspace === ws && ws.getTopBlocks(false).length > 1 ? "enabled" : "hidden"),
+  callback: () => arrange(),
+  weight: 5,
+});
+
 function load(p) {
   project = {
     title: p.title || "", author: p.author || project.author || "", description: p.description || "",
@@ -195,12 +237,11 @@ function load(p) {
   $("title").value = project.title;
   $("author").value = project.author;
   showLang(project.lang);
-  // an example: one block under the other, as long as its texts are in this language
+  // an example, or a skill opened as blocks: side by side and under each other, to fill the view
   if (p.tidy) {
     Blockly.Events.disable();
-    try { ws.cleanUp(); } finally { Blockly.Events.enable(); }
-  }
-  ws.scrollCenter();
+    try { arrange(); } finally { Blockly.Events.enable(); }
+  } else ws.scrollCenter();
 }
 
 // --------------------------------------------------------- the skill's languages

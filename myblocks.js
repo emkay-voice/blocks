@@ -337,6 +337,12 @@ function pythonOfBlock(block) {
   }
   const value = Array.isArray(out);
   const line = value ? out[0] : String(out || "").replace(/\n+$/, "");
+  // a block that makes no Python of its own – When someone says, a starter, Something to read …, or a
+  // sentence inside one: what its top block becomes in the skill's __init__.py
+  if (!line.trim() && !defs.length) {
+    const section = current.sections?.[block.getRootBlock().id];
+    if (section) return { code: section, value: false, own: null, dialogs: /speak_dialog|get_response\(|ask_yesno\(/.test(section) };
+  }
   const code = [...defs, ...(defs.length ? [""] : []), line].join("\n");
   // your own block can't use the skill's dialogs or what was said: those stay blocks
   const ownable = !/speak_dialog|get_response\(|ask_yesno\(|message\.|my_blocks\./.test(code) && line.trim();

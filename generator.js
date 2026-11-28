@@ -124,11 +124,17 @@
     const starters = workspace.getTopBlocks(true).filter((b) => b.isEnabled() && EB.blocks.get(b.type)?.hat);
     if (!hats.length && !starters.length && !kinds.size) problems.push({ key: "ui.problem.no_when" });
     const need = (key, code) => { gen.definitions_[key] = code; };
+    // what each top block becomes, for Show its Python on one that has no Python of its own
+    const sections = {};
     for (const s of starters) {
       const hat = EB.blocks.get(s.type).hat;
       const guard = hat.guard ? hat.guard(s, need) : "";
       const name = EB.state.method(s.type.replace(/^emkay_/, ""), docstring(s, gen) + guard + gen.statementToCode(s, "DO"));
-      initLines.push(...hat.init(s, name, need));
+      const init = hat.init(s, name, need);
+      initLines.push(...init);
+      const m = methods.find((x) => x.name === name);
+      sections[s.id] = ["    def initialize(self):", ...init.map((l) => `        ${l}`), "",
+                        `    def ${name}(self, message=None):`, m.code.replace(/\n$/, "")].join("\n");
     }
     for (const hat of hats) {
       const sentences = EB.chain(hat, "SENTENCES");
@@ -146,6 +152,8 @@
       let body = docstring(hat, gen) + gen.statementToCode(hat, "DO");
       if (!body.trim()) body = `${gen.INDENT}pass\n`;
       intents.push({ name, lines, code: gen.prefixLines(body, gen.INDENT) });
+      sections[hat.id] = [`    @intent_handler("${name}.intent")`, `    def handle_${name}(self, message):`,
+                          gen.prefixLines(body, gen.INDENT).replace(/\n$/, "")].join("\n");
     }
 
     const k = {
@@ -164,6 +172,13 @@
       },
     };
     const parts = [...kinds].map(([type, list]) => EB.blocks.get(type).skill.build(list, k));
+    [...kinds].forEach(([, list], i) => {
+      const p = parts[i];
+      const text = [...(p.top || []), ...(p.init || []),
+                    ...(p.initialize?.length ? ["    def initialize(self):", ...p.initialize.map((l) => `        ${l}`)] : []),
+                    ...(p.members || [])].join("\n\n");
+      for (const b of list) sections[b.id] = text;
+    });
     const lists = {};   // name -> {lang: [lines]}: a file of lines per language (.voc, .list)
     for (const p of parts) Object.assign(lists, p.lists || {});
     for (const p of parts) initLines.push(...(p.initialize || []));
@@ -284,7 +299,7 @@
         JSON.stringify({ skill_id: n.skillId, utterance: u, lang, intent_label: `${i.name}.intent` })));
       if (rows.length) files[`test/end2end/golden_utterances_${lang}.jsonl`] = rows.join("\n") + "\n";
     }
-    return { ...n, files, package: pkg, requirements, problems, readme: madeReadme, intents: intents.map((i) => ({ name: i.name, lines: i.lines })) };
+    return { ...n, files, package: pkg, requirements, problems, readme: madeReadme, sections, intents: intents.map((i) => ({ name: i.name, lines: i.lines })) };
   }
 
   /** About the skill in one language: {name, description, examples: [lines]} (project.about). */
