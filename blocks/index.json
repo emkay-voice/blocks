@@ -45,7 +45,9 @@
       "colour": "#8f6fd8",
       "blocks": [
         "remember",
-        "recall"
+        "recall",
+        "setting",
+        "setting_value"
       ]
     },
     {

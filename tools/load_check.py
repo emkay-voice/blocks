@@ -92,6 +92,13 @@ for d in sorted(Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/emkay-blocks-ch
             ok = bool(got) and got[0].title == name
             bad += not ok
             print(f"   {'✓' if ok else '✗'} play “{name.lower()}”: {[(e.title, e.match_confidence) for e in got][:2]}")
+    # settings (#6): settingsmeta.json is the OVOS standard, and each setting has its value from the start
+    meta = pkg / "settingsmeta.json"
+    if meta.exists():
+        for field in json.loads(meta.read_text())["skillMetadata"]["sections"][0]["fields"]:
+            ok = field["name"] in skill.settings
+            bad += not ok
+            print(f"   {'✓' if ok else '✗'} setting {field['name']} ({field['type']}): {skill.settings.get(field['name'])!r}")
     # something to read (#11): "tell me a story" and "read <title>" find a text, and its paragraphs come
     if hasattr(skill, "_read_search"):
         got = []

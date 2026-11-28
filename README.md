@@ -71,6 +71,11 @@ and the issues here for the blocks to come.
 - **Variables belong to the skill** – a variable `point` is `self.point`,
   there between sentences while the skill runs; your own blocks use it as
   `skill.point`. *Remember* keeps something for good.
+- **Settings** – *⚙ Setting* is something the person using the skill can
+  change in the control panel: a text, a number, yes or no, with its label
+  in each language. It becomes `settingsmeta.json` (the OVOS standard) and
+  `locale/<lang>/controlpanel.json`; *setting* gives its value. A skill
+  opened as blocks brings its settings along as Setting blocks.
 - **On to Emkay Code, and back** – *Emkay Code →* puts the skill on the
   clipboard, and [Emkay Code](https://dev.emkay.ai/code) opens it in an empty
   folder. *Open* takes it back – from GitHub or a zip – with what was

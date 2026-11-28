@@ -65,7 +65,7 @@ const Importer = (() => {
   /** A file the blocks need: the Python, the sentences and answers in our languages, the project files. */
   function wanted(p) {
     if (/(^|\/)(tests?|docs?|\.github|node_modules|build|dist)\//i.test(p)) return false;
-    if (/(^|\/)(blocks\.json|pyproject\.toml|setup\.py|requirements\.txt)$/.test(p)) return true;
+    if (/(^|\/)(blocks\.json|pyproject\.toml|setup\.py|requirements\.txt|settingsmeta\.json)$/.test(p)) return true;
     if (p.endsWith(".py")) return true;
     const parts = p.split("/");
     const lang = parts.slice(0, -1).find((s) => LANG_DIR.test(s));
@@ -340,6 +340,28 @@ _json.dumps(_ns["analyze"](${JSON.stringify(src)}, ${JSON.stringify(reserved)}),
       y += 150;
       kinds.play++;
     }
+    // its settings (#6): settingsmeta.json's text, number and yes/no fields as Setting blocks,
+    // their labels in each language from controlpanel.json; anything else stays the file it is
+    const settingsFile = Object.keys(files).find((p) => p.startsWith(pkgDir) && p.endsWith("settingsmeta.json"));
+    let settingsAsBlocks = false;
+    if (settingsFile) {
+      let fields = [];
+      try { fields = JSON.parse(files[settingsFile]).skillMetadata.sections.flatMap((s) => s.fields || []).filter((f) => f.name); } catch { fields = []; }
+      if (fields.length && fields.every((f) => ["text", "number", "checkbox"].includes(f.type))) {
+        const panel = {};
+        for (const f of loc.files) if (f.file === "controlpanel.json") { try { panel[f.lang] = JSON.parse(f.text); } catch {} }
+        for (const f of fields) {
+          const labels = Object.fromEntries(langs.map((l) => [l, panel[l]?.[`settings.${f.name}`] || (sameLang(l, "en-US") || !Object.keys(panel).length ? f.label || "" : "")]));
+          const value = f.type === "checkbox" ? (String(f.value).toLowerCase() === "true" ? "yes" : "no") : String(f.value ?? "");
+          blocks.push({ type: "emkay_setting", x: 30, y, data: JSON.stringify(labels),
+                        fields: { KEY: f.name, KIND: f.type, DEFAULT: value, TEXT: labels[langs[0]] || f.label || "" } });
+          y += 110;
+        }
+        settingsAsBlocks = true;
+        kinds.settings = fields.length;
+      }
+    }
+
     // made into blocks, a skill of only these kinds needs none of its Python
     const madeOver = !a.handlers.length && (kinds.asked || kinds.nobody || kinds.play);
     if (madeOver) myBlocks.length = 0;
@@ -351,6 +373,7 @@ _json.dumps(_ns["analyze"](${JSON.stringify(src)}, ${JSON.stringify(reserved)}),
     for (const f of madeOver ? [] : loc.files) {
       if (used.has(f.name) && f.ext !== "intent") extraFiles[`locale/${f.lang}/${f.sub ? f.sub + "/" : ""}${f.file}`] = f.text;
     }
+    if (settingsFile && !settingsAsBlocks) extraFiles["settingsmeta.json"] = files[settingsFile];
 
     const title = (() => {
       const sj = loc.files.find((f) => f.file === "skill.json" && sameLang(f.lang, "en-US")) || loc.files.find((f) => f.file === "skill.json");

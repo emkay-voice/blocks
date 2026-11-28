@@ -36,7 +36,7 @@
    *   workspace's blocks of this type and returns its part of the skill –
    *   {base: "FallbackSkill" | "OVOSCommonPlaybackSkill", imports, top: [module code],
    *   init: [class lines first], initialize: [lines in initialize()], members: [methods, indented],
-   *   lists: {file: {lang: [lines]}},
+   *   lists: {file: {lang: [lines]}}, files: {path in the package: text},
    *   examples: {lang: [sentences]}}. k: generator.js (gen, langs, lines, vars, dialog, method …).
    */
   /**

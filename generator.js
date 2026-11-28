@@ -227,6 +227,8 @@
     ].join("\n").replace(/\n{4,}/g, "\n\n\n");
 
     const pkg = { "__init__.py": py };
+    // a part's own files (settingsmeta.json, controlpanel.json …)
+    for (const p of parts) Object.assign(pkg, p.files || {});
     // files that came with a skill opened as blocks (#8): what its Python uses, as they were
     for (const [p, text] of Object.entries(project.extraFiles || {})) if (!(p in pkg)) pkg[p] = text;
     // your own blocks (emkay-voice/blocks#6): plain functions in my_blocks.py
