@@ -39,6 +39,13 @@ const fmt = (key, vars = {}) => t(key).replace(/\{(\w+)\}/g, (m, k) => (k in var
 /** "da-DK" -> "Dansk" */
 const langName = (tag) => TEXTS[tag.toLowerCase()]?.["ui.lang_name"] || tag;
 const sameLang = (a, b) => !!a && !!b && a.toLowerCase() === b.toLowerCase();
+/** "en-US" -> "engelsk" on a Danish page: a language's name inside a sentence (the browser's names) */
+function langWord(tag) {
+  try {
+    const code = /^pt-/i.test(tag) ? tag : tag.split("-")[0];
+    return new Intl.DisplayNames([skillTag(pageLang)], { type: "language" }).of(code) || langName(tag);
+  } catch { return langName(tag); }
+}
 
 // ------------------------------------------------------------- the project
 /** {title, author, description, langs: ["da-DK", …], lang: the one being edited} */
@@ -127,7 +134,9 @@ function onChange(e) {
 
 /** Show every text block's text in a language, and mark the ones that have none there. */
 function showLang(lang) {
+  const changed = project.lang !== lang;
   project.lang = lang;
+  if (changed && EmkayBridge.ready) setTimeout(checkLang);
   Blockly.Events.disable();
   try {
     for (const b of ws.getAllBlocks(false)) {
@@ -239,7 +248,7 @@ function update() {
   project.author = $("author").value.trim();
   current = G.skill(python, ws, project);
   const shown = current.problems.filter((p) => !p.lang || p.lang === project.lang);
-  $("problems").innerHTML = shown.map((p) => fmt(p.key, { lang: p.lang ? langName(p.lang) : "" })).join(" · ");
+  $("problems").innerHTML = shown.map((p) => fmt(p.key, { lang: p.lang ? langWord(p.lang) : "" })).join(" · ");
   renderLangs();
   renderCode();
   marks();
@@ -284,9 +293,12 @@ function status(html, kind = "") {
   $("status").innerHTML = kind ? `<span class="${kind}">${html}</span>` : html;
 }
 
+// Emkay speaks the language of the tab being edited (?dev&lang=, emkay-voice/emkay#135)
 function startEmkay() {
-  $("startcard").remove();
-  EmkayBridge.start($("emkay-box"));
+  $("startcard")?.remove();
+  live = false;
+  if (EmkayBridge.started) EmkayBridge.restart($("emkay-box"), project.lang);
+  else EmkayBridge.start($("emkay-box"), project.lang);
   status(t("ui.starting"));
 }
 $("start").onclick = startEmkay;
@@ -297,13 +309,26 @@ EmkayBridge.on("ready", (m) => {
   tryIt();
 });
 
+/**
+ * Whether Emkay speaks the language being edited. If not: offer to start it
+ * again in that language – or say it can't, when it was asked and didn't.
+ */
 function checkLang() {
   const lang = EmkayBridge.lang;
-  if (lang && !project.langs.some((l) => sameLang(l, lang))) {
-    status(fmt("ui.emkay_speaks", { lang: langName(lang) }), "bad");
-    return false;
+  if (!lang || sameLang(lang, project.lang)) return true;
+  if (sameLang(EmkayBridge.asked, project.lang)) {
+    status(fmt("ui.emkay_cant", { lang: langWord(project.lang), emkay: langWord(lang) }), "bad");
+    return project.langs.some((l) => sameLang(l, lang));
   }
-  return true;
+  $("status").innerHTML = "";
+  const b = document.createElement("button");
+  b.className = "btn";
+  b.textContent = fmt("ui.emkay_switch", { lang: langWord(project.lang) });
+  b.onclick = startEmkay;
+  const s = document.createElement("span");
+  s.textContent = fmt("ui.emkay_other", { emkay: langWord(lang), lang: langWord(project.lang) }) + " ";
+  $("status").append(s, b);
+  return project.langs.some((l) => sameLang(l, lang));
 }
 
 async function tryIt(quiet = false) {
@@ -315,7 +340,8 @@ async function tryIt(quiet = false) {
     const r = await EmkayBridge.load(current.skillId, current.package);
     if (r.ok) {
       live = true;
-      if (!checkLang()) return;
+      // Emkay speaking another language than the tab: checkLang says so (and offers to switch)
+      if (!checkLang() || !sameLang(EmkayBridge.lang, project.lang)) return;
       const lang = project.langs.find((l) => sameLang(l, EmkayBridge.lang)) || project.lang;
       const say = current.intents.map((i) => i.lines[lang]?.[0]).filter(Boolean);
       const e = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");

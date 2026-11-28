@@ -8,15 +8,19 @@
 // so we say hello until it answers. A dev Emkay in a frame has its own
 // storage, apart from the Emkay you use day to day.
 const EmkayBridge = (() => {
-  const url = new URL(new URLSearchParams(location.search).get("emkay") || "https://app.emkay.ai/");
-  url.searchParams.set("dev", "");
-  const ORIGIN = url.origin;
+  const base = new URLSearchParams(location.search).get("emkay") || "https://app.emkay.ai/";
+  const ORIGIN = new URL(base).origin;
 
-  let frame = null, ready = false, lang = null, nextId = 1, hello = null;
+  let frame = null, ready = false, lang = null, asked = null, nextId = 1, hello = null;
   const waiting = new Map(), readyWaiters = [], listeners = { bus: [], ready: [] };
 
-  function start(box) {
+  /** Start Emkay in `box`, speaking `want` ("da-DK") if it can (?dev&lang=, emkay-voice/emkay#135). */
+  function start(box, want = null) {
     if (frame) return;
+    const url = new URL(base);
+    url.searchParams.set("dev", "");
+    if (want) url.searchParams.set("lang", want);
+    asked = want;
     frame = document.createElement("iframe");
     frame.src = url.toString().replace("dev=", "dev");
     frame.allow = "autoplay; microphone; fullscreen; screen-wake-lock";
@@ -47,6 +51,18 @@ const EmkayBridge = (() => {
 
   const whenReady = () => (ready ? Promise.resolve() : new Promise((r) => readyWaiters.push(r)));
 
+  /** Start Emkay again in another language (its downloads are kept, so it's quicker). */
+  function restart(box, want) {
+    clearInterval(hello);
+    for (const w of waiting.values()) w.reject(new Error("Emkay restarted"));
+    waiting.clear();
+    frame?.remove();
+    frame = null;
+    ready = false;
+    lang = null;
+    start(box, want);
+  }
+
   async function op(name, args = {}) {
     await whenReady();
     const id = nextId++;
@@ -66,7 +82,10 @@ const EmkayBridge = (() => {
 
   return {
     start,
+    restart,
     get started() { return !!frame; },
+    /** The language Emkay was asked to speak (start / restart). */
+    get asked() { return asked; },
     get ready() { return ready; },
     get lang() { return lang; },
     on: (kind, f) => listeners[kind].push(f),
