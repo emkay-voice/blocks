@@ -38,6 +38,20 @@ const myBlockOf = (block) => project.myBlocks.find((b) => block?.type === `emkay
  */
 function refreshMyBlocks(changed = null) {
   const state = Blockly.serialization.workspaces.save(ws);
+  // the block that was copied to make this one: now this one, with what was plugged into it
+  if (changed && replacing) {
+    const swap = (o) => {
+      if (!o || typeof o !== "object") return;
+      if (o.id === replacing.id) {
+        o.type = `emkay_my_${changed.id}`;
+        delete o.fields;
+        o.inputs = Object.fromEntries(Object.entries(o.inputs || {}).filter(([k]) => replacing.inputs[k]).map(([k, v]) => [replacing.inputs[k], v]));
+      }
+      Object.values(o).forEach(swap);
+    };
+    swap(state);
+    replacing = null;
+  }
   if (changed) {
     const keep = changed.inputs.length;
     const walk = (o) => {
@@ -100,10 +114,10 @@ function openBlockEditor(b, start = null) {
   $("mb-desc").value = b ? b.description || "" : start?.description || "";
   for (const r of document.querySelectorAll('input[name="mb-kind"]')) r.checked = r.value === (b ? b.kind : start?.kind || "do");
   $("mb-inputs").innerHTML = "";
-  for (const i of b ? b.inputs : []) inputRow(i);
+  for (const i of b ? b.inputs : start?.inputs || []) inputRow(i);
   PyEditor.setVars(G.variables(python, ws));
-  PyEditor.open(b ? b.code : start?.code || 'skill.speak("Hello!")', (b ? b.inputs : []).map((i) => EB.pyName(i.name)));
-  $("mb-packages").value = b ? (b.packages || []).join(", ") : "";
+  PyEditor.open(b ? b.code : start?.code || 'skill.speak("Hello!")', (b ? b.inputs : start?.inputs || []).map((i) => EB.pyName(i.name)));
+  $("mb-packages").value = (b ? b.packages || [] : start?.packages || []).join(", ");
   PyEditor.describe();
   $("mb-delete").hidden = $("mb-export").hidden = !b;
   $("mb-err").textContent = "";
@@ -207,6 +221,30 @@ $("ub-use").onclick = () => {
   refreshMyBlocks(block);
 };
 
+// ------------------------------------------- Blocks' own function blocks: edit one
+// A block like "from the web" or "days until" is a small Python function too
+// (blocks/core.js, fn). Edit the block makes it one of yours: the same name,
+// inputs and Python, to change – and the block you clicked becomes yours,
+// with what was plugged into it.
+let replacing = null;   // {id: the clicked block, inputs: {its input: IN_n}} while editing a copy
+function editFnBlock(block) {
+  const short = block.type.replace(/^emkay_/, "");
+  const f = EB.blocks.get(block.type).fn;
+  // the inputs by their names in the page's language, and the Python with those names
+  let code = f.code;
+  const inputs = f.inputs.map((i) => {
+    const said = t(`blocks.${short}.${i.key}`);
+    const name = said && said !== `blocks.${short}.${i.key}` && /^[\p{L}_][\p{L}\p{N}_ ]*$/u.test(said) ? said : i.key;
+    const py = EB.pyName(name);
+    if (py !== i.key) code = code.replace(new RegExp(`\\b${i.key}\\b`, "g"), py);
+    return { name, type: i.type };
+  });
+  replacing = { id: block.id, inputs: Object.fromEntries(f.inputs.map((i, n) => [i.input, `IN_${n}`])) };
+  openBlockEditor(null, { name: fmt("ui.my.copy_name", { name: t(`blocks.${short}.label`) }), kind: f.kind,
+                          code, inputs, packages: f.packages || [], description: t(`blocks.${short}.tip`) });
+}
+$("myblock").addEventListener("close", () => setTimeout(() => { replacing = null; }));
+
 // ------------------------------------------- the Python of any block
 // Right-click a block (Emkay's, Blockly's, or your own): Show its Python –
 // what it becomes in the skill. A block whose Python stands on its own can
@@ -256,8 +294,9 @@ Blockly.ContextMenuRegistry.registry.register({
   id: "emkay_edit_my_block",
   scopeType: Blockly.ContextMenuRegistry.ScopeType.BLOCK,
   displayText: () => t("ui.my.edit"),
-  preconditionFn: (scope) => (myBlockOf(scope.block) ? "enabled" : "hidden"),
-  callback: (scope) => openBlockEditor(myBlockOf(scope.block)),
+  // yours: edit it; one of Blocks' function blocks on the workspace: edit a copy, which takes its place
+  preconditionFn: (scope) => (myBlockOf(scope.block) || (EB.blocks.get(scope.block.type)?.fn && scope.block.workspace === ws) ? "enabled" : "hidden"),
+  callback: (scope) => (myBlockOf(scope.block) ? openBlockEditor(myBlockOf(scope.block)) : editFnBlock(scope.block)),
   weight: -2,
 });
 

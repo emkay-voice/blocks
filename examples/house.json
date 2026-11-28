@@ -90,9 +90,23 @@
          "VALUE": {
           "block": {
            "type": "emkay_from_the_web",
-           "fields": {
-            "URL": "https://api.open-meteo.com/v1/forecast?latitude=55.68&longitude=12.57&current=temperature_2m",
-            "PATH": "current.temperature_2m"
+           "inputs": {
+            "URL": {
+             "shadow": {
+              "type": "text",
+              "fields": {
+               "TEXT": "https://api.open-meteo.com/v1/forecast?latitude=55.68&longitude=12.57&current=temperature_2m"
+              }
+             }
+            },
+            "PATH": {
+             "shadow": {
+              "type": "text",
+              "fields": {
+               "TEXT": "current.temperature_2m"
+              }
+             }
+            }
            }
           }
          }

@@ -316,7 +316,8 @@ ${n.module} = ["locale/**/*"]
   }
 
   function readme(n, project, intents, langs) {
-    const lang = langs[0];
+    // in English when the skill speaks it, as the headings are
+    const lang = langs.find((l) => l === "en-US") || langs[0];
     const say = intents.map((i) => i.lines[lang][0]).filter(Boolean).map((s) => `- “${s}”`).join("\n");
     return `# ${project.title || n.name}
 

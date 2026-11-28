@@ -38,7 +38,39 @@
    *   init: [class lines first], members: [methods, indented], lists: {file: {lang: [lines]}},
    *   examples: {lang: [sentences]}}. k: generator.js (gen, langs, lines, vars, dialog, method …).
    */
-  function block(b) { blocks.set(b.type, b); }
+  /**
+   * A function block (b.fn): a small Python function with inputs – the same
+   * as a block you make yourself, only it comes with Blocks. In the skill it
+   * is a function _<name>(skill, inputs…) at the top, so it reads like
+   * my_blocks.py; right-click → Edit the block makes it your own to change.
+   *   fn: {kind: "value" | "do", inputs: [{key: python name, input: Blockly input,
+   *        type: "text" | "number", default}], code: the body, packages: ["pip name"]}
+   */
+  function fnPython(b) {
+    const short = b.type.replace(/^emkay_/, "");
+    return (block, gen, ctx, Order) => {
+      const f = b.fn;
+      const params = ["skill", ...f.inputs.map((i) => i.key)].join(", ");
+      const body = f.code.split("\n").map((l) => (l ? `    ${l}` : "")).join("\n");
+      ctx.need(`fn_${short}`, `def _${short}(${params}):\n${body}`);
+      for (const p of f.packages || []) ctx.need(`pip_${p}`, p);
+      const args = f.inputs.map((i) => gen.valueToCode(block, i.input, Order.NONE) ||
+        (i.type === "number" ? String(Number(i.default) || 0) : ctx.str(i.default ?? "")));
+      const call = `_${short}(${["self", ...args].join(", ")})`;
+      return f.kind === "value" ? [call, Order.FUNCTION_CALL] : `${call}\n`;
+    };
+  }
+  /** A function block's inputs in the toolbox: a number or a text, with its default. */
+  const fnToolbox = (f) => ({ inputs: Object.fromEntries(f.inputs.map((i) => [i.input, { shadow: i.type === "number"
+    ? { type: "math_number", fields: { NUM: Number(i.default) || 0 } } : { type: "text", fields: { TEXT: String(i.default ?? "") } } }])) });
+
+  function block(b) {
+    if (b.fn) {
+      b.python ||= fnPython(b);
+      b.toolbox ||= fnToolbox(b.fn);
+    }
+    blocks.set(b.type, b);
+  }
 
   /** What the generator is working on (set by generator.js). */
   const state = { lang: "en-US", langs: ["en-US"], dialog: null, method: null };
