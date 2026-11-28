@@ -7,5 +7,10 @@ EmkayBlocks.block({
     previousStatement: null,
     nextStatement: null,
   }),
-  python: (block, gen, ctx) => `self.gui.show_image(${ctx.str(block.getFieldValue("URL"))})\n`,
+  fn: {
+    kind: "do",
+    inputs: [{ key: "address", field: "URL", type: "text" }],
+    code: `"""Show a picture from the web on the screen."""
+skill.gui.show_image(address)`,
+  },
 });

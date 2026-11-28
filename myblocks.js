@@ -44,8 +44,14 @@ function refreshMyBlocks(changed = null) {
       if (!o || typeof o !== "object") return;
       if (o.id === replacing.id) {
         o.type = `emkay_my_${changed.id}`;
+        const fields = o.fields || {};
         delete o.fields;
         o.inputs = Object.fromEntries(Object.entries(o.inputs || {}).filter(([k]) => replacing.inputs[k]).map(([k, v]) => [replacing.inputs[k], v]));
+        // what was written or chosen in the block: now plugged into the copy's input
+        for (const [field, { to, number }] of Object.entries(replacing.fields)) {
+          if (field in fields) o.inputs[to] = { shadow: number ? { type: "math_number", fields: { NUM: Number(fields[field]) || 0 } }
+                                                                : { type: "text", fields: { TEXT: String(fields[field]) } } };
+        }
       }
       Object.values(o).forEach(swap);
     };
@@ -240,7 +246,9 @@ function editFnBlock(block) {
     if (py !== i.key) code = code.replace(new RegExp(`\\b${i.key}\\b`, "g"), py);
     return { name, type: i.type };
   });
-  replacing = { id: block.id, inputs: Object.fromEntries(f.inputs.map((i, n) => [i.input, `IN_${n}`])) };
+  replacing = { id: block.id,
+    inputs: Object.fromEntries(f.inputs.map((i, n) => [i.input, `IN_${n}`]).filter(([k]) => k)),
+    fields: Object.fromEntries(f.inputs.map((i, n) => [i.field, { to: `IN_${n}`, number: i.type === "number" }]).filter(([k]) => k)) };
   openBlockEditor(null, { name: fmt("ui.my.copy_name", { name: t(`blocks.${short}.label`) }), kind: f.kind,
                           code, inputs, packages: f.packages || [], description: t(`blocks.${short}.tip`) });
 }

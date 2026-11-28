@@ -43,8 +43,9 @@
    * as a block you make yourself, only it comes with Blocks. In the skill it
    * is a function _<name>(skill, inputs…) at the top, so it reads like
    * my_blocks.py; right-click → Edit the block makes it your own to change.
-   *   fn: {kind: "value" | "do", inputs: [{key: python name, input: Blockly input,
-   *        type: "text" | "number", default}], code: the body, packages: ["pip name"]}
+   *   fn: {kind: "value" | "do", inputs: [{key: python name, input: Blockly input – or
+   *        field: a field of the block (a word, a choice), type: "text" | "number", default}],
+   *        code: the body, packages: ["pip name"]}
    */
   function fnPython(b) {
     const short = b.type.replace(/^emkay_/, "");
@@ -54,14 +55,16 @@
       const body = f.code.split("\n").map((l) => (l ? `    ${l}` : "")).join("\n");
       ctx.need(`fn_${short}`, `def _${short}(${params}):\n${body}`);
       for (const p of f.packages || []) ctx.need(`pip_${p}`, p);
-      const args = f.inputs.map((i) => gen.valueToCode(block, i.input, Order.NONE) ||
-        (i.type === "number" ? String(Number(i.default) || 0) : ctx.str(i.default ?? "")));
+      const args = f.inputs.map((i) => (i.field
+        ? (i.type === "number" ? String(Number(block.getFieldValue(i.field)) || 0) : ctx.str(String(block.getFieldValue(i.field) ?? "").trim()))
+        : gen.valueToCode(block, i.input, Order.NONE) ||
+          (i.type === "number" ? String(Number(i.default) || 0) : ctx.str(i.default ?? ""))));
       const call = `_${short}(${["self", ...args].join(", ")})`;
       return f.kind === "value" ? [call, Order.FUNCTION_CALL] : `${call}\n`;
     };
   }
   /** A function block's inputs in the toolbox: a number or a text, with its default. */
-  const fnToolbox = (f) => ({ inputs: Object.fromEntries(f.inputs.map((i) => [i.input, { shadow: i.type === "number"
+  const fnToolbox = (f) => ({ inputs: Object.fromEntries(f.inputs.filter((i) => i.input).map((i) => [i.input, { shadow: i.type === "number"
     ? { type: "math_number", fields: { NUM: Number(i.default) || 0 } } : { type: "text", fields: { TEXT: String(i.default ?? "") } } }])) });
 
   function block(b) {

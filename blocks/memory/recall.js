@@ -6,6 +6,10 @@ EmkayBlocks.block({
     args0: [{ type: "field_input", name: "KEY", text: t("default") }],
     output: null,
   }),
-  python: (block, gen, ctx, Order) =>
-    [`self.settings.get(${ctx.str(block.getFieldValue("KEY").trim())}, "")`, Order.FUNCTION_CALL],
+  fn: {
+    kind: "value",
+    inputs: [{ key: "name", field: "KEY", type: "text" }],
+    code: `"""What the skill remembers as name – "" when nothing."""
+return skill.settings.get(name, "")`,
+  },
 });

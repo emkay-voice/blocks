@@ -8,9 +8,11 @@ EmkayBlocks.block({
     previousStatement: null,
     nextStatement: null,
   }),
-  python: (block, gen, ctx, Order) => {
-    const v = gen.valueToCode(block, "VALUE", Order.NONE) || "None";
-    return `self.settings[${ctx.str(block.getFieldValue("KEY").trim())}] = ${v}\nself.settings.store()\n`;
+  fn: {
+    kind: "do",
+    inputs: [{ key: "value", input: "VALUE", type: "text", default: "" }, { key: "name", field: "KEY", type: "text" }],
+    code: `"""Remember something as a name – in the skill's settings, so it's there tomorrow too."""
+skill.settings[name] = value
+skill.settings.store()`,
   },
-  toolbox: { inputs: { VALUE: { shadow: { type: "text", fields: { TEXT: "" } } } } },
 });

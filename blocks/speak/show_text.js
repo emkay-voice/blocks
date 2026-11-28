@@ -7,7 +7,10 @@ EmkayBlocks.block({
     previousStatement: null,
     nextStatement: null,
   }),
-  python: (block, gen, ctx, Order) =>
-    `self.gui.show_text(str(${gen.valueToCode(block, "VALUE", Order.NONE) || '""'}))\n`,
-  toolbox: { inputs: { VALUE: { shadow: { type: "text", fields: { TEXT: "" } } } } },
+  fn: {
+    kind: "do",
+    inputs: [{ key: "value", input: "VALUE", type: "text", default: "" }],
+    code: `"""Show a text or a number, big, on the screen."""
+skill.gui.show_text(str(value))`,
+  },
 });

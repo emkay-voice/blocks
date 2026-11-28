@@ -9,9 +9,12 @@ EmkayBlocks.block({
     }],
     output: "Number",
   }),
-  python: (block, gen, ctx, Order) => {
-    ctx.need("import_now_local", "from ovos_utils.time import now_local");
-    const what = block.getFieldValue("WHAT");
-    return [what === "weekday" ? "now_local().isoweekday()" : `now_local().${what}`, Order.FUNCTION_CALL];
+  fn: {
+    kind: "value",
+    inputs: [{ key: "what", field: "WHAT", type: "text" }],
+    code: `"""The hour, minute, weekday (1 = Monday), day, month or year now – where the device is."""
+from ovos_utils.time import now_local
+now = now_local()
+return now.isoweekday() if what == "weekday" else getattr(now, what)`,
   },
 });
