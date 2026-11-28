@@ -131,7 +131,7 @@
       "SENTENCES": {
        "block": {
         "type": "emkay_sentence",
-        "data": "{\"da-DK\": \"start forfra\", \"en-US\": \"start over\", \"de-DE\": \"fang von vorne an\", \"nl-NL\": \"begin opnieuw\", \"fr-FR\": \"recommence\", \"es-ES\": \"empieza de nuevo\", \"it-IT\": \"ricomincia\", \"pt-BR\": \"comece de novo\", \"pt-PT\": \"começa de novo\", \"ca-ES\": \"torna a començar\", \"gl-ES\": \"comeza de novo\", \"eu-ES\": \"hasi berriro\"}"
+        "data": "{\"da-DK\": \"nulstil tælleren\", \"en-US\": \"reset the counter\", \"de-DE\": \"fang von vorne an\", \"nl-NL\": \"begin opnieuw\", \"fr-FR\": \"recommence\", \"es-ES\": \"empieza de nuevo\", \"it-IT\": \"ricomincia\", \"pt-BR\": \"comece de novo\", \"pt-PT\": \"começa de novo\", \"ca-ES\": \"torna a començar\", \"gl-ES\": \"comeza de novo\", \"eu-ES\": \"hasi berriro\"}"
        }
       },
       "DO": {
