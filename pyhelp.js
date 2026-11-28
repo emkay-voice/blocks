@@ -52,7 +52,6 @@ const PyEditor = (() => {
     params = p;
     setCode(code);
     $("mb-check").textContent = "";
-    guide();
     const [ok] = await Promise.all([loadMonaco(), packages()]);
     if (ok && !editor) create();
     if (editor) {
@@ -186,28 +185,58 @@ json.dumps(_r)`));
   }
 
   // ------------------------------------------------------ the package guide
+  /** The picker: the packages by group, filtered by what is typed. */
   async function guide() {
-    const box = $("mb-pkglist");
-    if (box.childElementCount && box.dataset.lead === t("ui.my.pkgs_lead")) return;   // there, in this language
     await packages();
+    $("pk-search").value = $("pk-own").value = "";
+    render();
+    $("pkgpicker").showModal();
+    $("pk-search").focus();
+  }
+  function render() {
+    const box = $("mb-pkglist"), q = $("pk-search").value.trim().toLowerCase();
     box.innerHTML = `<p class="help"></p>`;
-    box.firstChild.textContent = box.dataset.lead = t("ui.my.pkgs_lead");
+    box.firstChild.textContent = t("ui.my.pkgs_lead");
+    let shown = 0;
     for (const group of ["python", "ovos", "install"]) {
+      const list = info.packages.filter((x) => x.group === group &&
+        (!q || `${x.module} ${x.pip || ""} ${t(`pkg.${x.id}.about`)}`.toLowerCase().includes(q)));
+      if (!list.length) continue;
       const h = document.createElement("h3");
       h.textContent = t(`ui.my.group_${group}`);
       box.append(h);
-      for (const p of info.packages.filter((x) => x.group === group)) {
+      for (const p of list) {
         const row = document.createElement("div");
         row.className = "pkg";
         row.innerHTML = `<div><code></code><p></p></div><button type="button" class="btn"></button>`;
         row.querySelector("code").textContent = p.module + (p.pip && p.group === "install" ? `  (pip: ${p.pip})` : "");
         row.querySelector("p").textContent = t(`pkg.${p.id}.about`);
         row.querySelector("button").textContent = t("ui.my.use");
-        row.querySelector("button").onclick = () => use(p);
+        row.querySelector("button").onclick = () => { $("pkgpicker").close(); use(p); };
         box.append(row);
+        shown++;
       }
     }
+    if (!shown) {
+      const none = document.createElement("p");
+      none.className = "none";
+      none.textContent = t("ui.my.pkgs_none");
+      box.append(none);
+    }
   }
+  $("pk-search").addEventListener("input", render);
+
+  /** A package that isn't on the list: its pip name goes into the skill's dependencies. */
+  function addOwn() {
+    const name = $("pk-own").value.trim();
+    if (!/^[A-Za-z0-9][A-Za-z0-9._-]*(\[[A-Za-z0-9,._-]+\])?([<>=!~]=?[A-Za-z0-9.*]+)?$/.test(name)) { $("pk-own").focus(); return; }
+    const have = $("mb-packages").value.split(/[,\s]+/).filter(Boolean);
+    if (!have.includes(name)) $("mb-packages").value = [...have, name].join(", ");
+    $("pkgpicker").close();
+    editor?.focus();
+  }
+  $("pk-add").onclick = addOwn;
+  $("pk-own").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); addOwn(); } });
 
   /** Put a package into the block: its imports on top, its example below. */
   function use(p) {

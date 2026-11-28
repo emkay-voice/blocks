@@ -131,7 +131,9 @@
     #mb-monaco, #myblock textarea.code { height: 260px !important; } }
   #mb-monaco { height: 220px; border: 1px solid var(--line); border-top: 0; border-radius: 0 0 10px 10px; overflow: hidden; }
   #mb-check { margin-top: 6px; } #mb-check.ok { color: var(--good); } #mb-check.err { color: var(--bad); }
-  #mb-pkglist { background: var(--card2); border: 1px solid var(--line); border-radius: 10px; padding: 0 12px 8px; }
+  #pkgpicker { width: min(620px, 94vw); }
+  #mb-pkglist { background: var(--card2); border: 1px solid var(--line); border-radius: 10px; padding: 0 12px 8px; max-height: 60vh; overflow: auto; }
+  #mb-pkglist .none { color: var(--soft); font-size: 14px; padding: 12px 0 4px; }
   #mb-pkglist h3 { font-size: 13px; font-weight: 500; color: var(--soft); margin: 12px 0 4px; }
   #mb-pkglist .pkg { display: flex; gap: 10px; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); }
   #mb-pkglist .pkg div { flex: 1; } #mb-pkglist .pkg code { font: 13px ui-monospace, Menlo, monospace; color: #dcdcaa; }
@@ -228,7 +230,8 @@
       <aside class="mb-side">
         <p class="help" data-t="ui.my.help"></p>
         <h3 class="mb-pkgh" data-t="ui.my.pkgs_btn"></h3>
-        <div id="mb-pkglist"></div>
+        <p class="help" data-t="ui.my.pkgs_about"></p>
+        <div><button type="button" class="btn" id="mb-pkgs" data-t="ui.my.pkgs_pick"></button></div>
         <div><label class="l" for="mb-packages" data-t="ui.my.packages"></label><input type="text" id="mb-packages" placeholder="requests"></div>
       </aside>
     </div>
@@ -243,6 +246,18 @@
   <div id="mb-overflow" class="monaco-editor"></div>
 </dialog>
 
+<!-- the package guide: a few good packages, what they are for – the list can grow -->
+<dialog id="pkgpicker">
+  <form method="dialog">
+    <h2 data-t="ui.my.pkgs_btn"></h2>
+    <input type="text" id="pk-search" data-t-ph="ui.my.pkgs_search" autocomplete="off">
+    <div id="mb-pkglist"></div>
+    <div><label class="l" for="pk-own" data-t="ui.my.pkgs_own"></label>
+      <div class="row"><input type="text" id="pk-own" placeholder="pyjokes" autocomplete="off" spellcheck="false">
+        <button type="button" class="btn" id="pk-add" data-t="ui.my.pkgs_add"></button></div></div>
+    <div class="buttons"><button type="submit" class="btn" data-t="ui.my.cancel"></button></div>
+  </form>
+</dialog>
 <!-- someone else's block: its Python is shown before it is used -->
 <dialog id="useblock">
   <form method="dialog">

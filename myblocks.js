@@ -109,6 +109,7 @@ function openBlockEditor(b, start = null) {
 $("mb-name").oninput = signature;
 $("mb-add").onclick = () => { inputRow(); signature(); };
 $("mb-cancel").onclick = () => $("myblock").close();
+$("mb-pkgs").onclick = () => PyEditor.guide();
 // Escape in the Python closes the editor's suggestions, not the whole dialog
 $("myblock").addEventListener("cancel", (e) => {
   if (document.activeElement?.closest("#mb-monaco, #mb-overflow")) e.preventDefault();
