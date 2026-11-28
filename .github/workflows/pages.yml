@@ -75,13 +75,14 @@ jobs:
             cd - > /dev/null
           done
 
-  publish:
+  # the page, built and uploaded – then put on GitHub Pages by its own job, as
+  # GitHub's own Pages workflow does: deploying in the job that uploaded asked
+  # for the artifact a moment too early, now and then ("No artifacts named
+  # github-pages"), and nothing was published
+  page:
     needs: check
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - name: The page
@@ -101,5 +102,13 @@ jobs:
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
+
+  publish:
+    needs: page
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v4
