@@ -38,6 +38,9 @@ for (const b of EB.blocks.values()) {
     return "";
   });
   if (!(`blocks.${short}.tip` in en)) { console.log(`✗ no English text blocks.${short}.tip`); bad++; }
+  // what Emkay says about it in "Show me how it's made" (teacher.js, emkay-voice/blocks#12)
+  const teach = short === "sentence" ? ["teach_heard", "teach_said", "teach_or"] : ["teach"];
+  for (const k of teach) if (!(`blocks.${short}.${k}` in en)) { console.log(`✗ no English text blocks.${short}.${k}`); bad++; }
 }
 
 const examples = JSON.parse(fs.readFileSync(path.join(root, "examples/index.json"), "utf8"));

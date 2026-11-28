@@ -42,6 +42,35 @@
                 border-radius: 12px; padding: 6px; min-width: 240px; box-shadow: 0 12px 30px rgba(0,0,0,.5); }
   .menu .list button { display: block; width: 100%; text-align: left; background: none; border: 0; color: var(--soft); padding: 8px 10px; border-radius: 8px; cursor: pointer; }
   .menu .list button:hover { background: #1b2430; color: #fff; }
+  .menu .list .ex { display: flex; gap: 2px; }
+  .menu .list .ex button:first-child { flex: 1; }
+  .menu .list .ex button.teach { width: auto; padding: 8px 10px; opacity: .55; }
+  .menu .list .ex button.teach:hover { opacity: 1; }
+
+  /* the teacher (emkay-voice/blocks#12) */
+  #lesson { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 40; width: min(680px, calc(100% - 120px));
+            display: flex; gap: 14px; align-items: flex-start; background: rgba(20, 27, 36, .97); border: 1px solid var(--accent);
+            border-radius: 16px; padding: 14px 16px; box-shadow: 0 16px 40px rgba(0,0,0,.55); }
+  #lesson[hidden] { display: none; }
+  .ls-face { width: 64px; flex: none; }
+  .ls-face .eye { transform-box: fill-box; transform-origin: center; animation: blink 5s infinite; }
+  .ls-face .mouth { transform-box: fill-box; transform-origin: center; }
+  #lesson.talking .ls-face .mouth { animation: talk .32s ease-in-out infinite alternate; }
+  @keyframes talk { from { transform: scaleY(.35); } to { transform: scaleY(1.25); } }
+  @media (prefers-reduced-motion: reduce) { .ls-face .eye, #lesson.talking .ls-face .mouth { animation: none; } }
+  #teach .ico { width: 18px; height: 18px; vertical-align: -4px; margin-right: 6px; border-radius: 4px; }
+  .menu .list .ex button.teach img { width: 18px; height: 18px; vertical-align: -4px; border-radius: 4px; }
+  .ls-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+  #ls-text { margin: 0; font-size: 16px; line-height: 1.45; color: #fff; }
+  .ls-l { font-size: 12px; color: var(--muted); }
+  #ls-code { margin: 0; padding: 8px 10px; background: #0a0d11; border: 1px solid var(--line); border-radius: 10px; max-height: 150px; overflow: auto;
+             font: 12px/1.5 ui-monospace, Menlo, monospace; color: #d4d4d4; white-space: pre-wrap; }
+  #ls-code .k { color: #569cd6; } #ls-code .s { color: #ce9178; } #ls-code .c { color: #6a9955; } #ls-code .f { color: #dcdcaa; }
+  .ls-note { margin: 0; font-size: 12px; color: var(--warn); }
+  .ls-bar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  #ls-step { margin-right: auto; font-size: 12px; color: var(--muted); }
+  .ls-bar .btn { padding: 4px 12px; }
+  body.teaching #problems, body.teaching #teach { visibility: hidden; }
 
   /* the languages of the skill */
   .langs { display: flex; align-items: center; gap: 8px; padding: 6px 14px; border-bottom: 1px solid var(--line); flex-wrap: wrap; font-size: 14px; }
@@ -182,6 +211,7 @@
   <div class="field"><label for="author" data-t="ui.author_label"></label><input id="author" class="small" maxlength="39" autocomplete="username"></div>
   <span class="grow"></span>
   <div class="menu"><button class="btn" id="examples-btn" data-t="ui.examples"></button><div class="list" id="examples" hidden></div></div>
+  <button class="btn" id="teach" data-t-title="ui.teach.btn_title"><img class="ico" src="icon.svg" alt=""><span data-t="ui.teach.btn"></span></button>
   <button class="btn" id="new" data-t="ui.new"></button>
   <button class="btn" id="open" data-t="ui.open"></button>
   <button class="btn" id="save" data-t="ui.save"></button>
@@ -200,7 +230,31 @@
 </div>
 
 <div class="work">
-  <div id="blockly"></div>
+  <div id="blockly">
+    <!-- the teacher (emkay-voice/blocks#12): Emkay puts the blocks down one at a time and explains them -->
+    <div id="lesson" hidden aria-live="polite">
+      <svg class="ls-face" viewBox="0 0 512 400" aria-hidden="true"><rect width="512" height="400" rx="96" fill="#000"/>
+        <g fill="none" stroke-width="30" stroke-linecap="round">
+          <g class="eye"><circle cx="166" cy="160" r="56" stroke="#555"/><path d="M110 160a56 56 0 0 1 112 0" stroke="#fff"/></g>
+          <g class="eye"><circle cx="346" cy="160" r="56" stroke="#555"/><path d="M290 160a56 56 0 0 1 112 0" stroke="#fff"/></g>
+          <path class="mouth" d="M186 290q70 50 140 0" stroke="#22a7f0"/></g></svg>
+      <div class="ls-main">
+        <p id="ls-text"></p>
+        <span class="ls-l" id="ls-code-l" data-t="ui.teach.inside" hidden></span>
+        <pre id="ls-code" hidden></pre>
+        <p class="ls-note" id="ls-quiet" data-t="ui.teach.quiet" hidden></p>
+        <div class="ls-bar">
+          <span id="ls-step"></span>
+          <button class="btn" id="ls-silent" data-t="ui.teach.silent" hidden></button>
+          <button class="btn" id="ls-python" data-t="ui.my.show_python"></button>
+          <button class="btn" id="ls-again" data-t-title="ui.teach.again">↺</button>
+          <button class="btn" id="ls-pause" data-t-title="ui.teach.pause">⏸</button>
+          <button class="btn go" id="ls-next" data-t-title="ui.teach.next">⏭</button>
+          <button class="btn" id="ls-stop" data-t-title="ui.teach.stop">✕</button>
+        </div>
+      </div>
+    </div>
+  </div>
   <aside>
     <div class="stabs"><button id="st-emkay" class="on" data-t="ui.tab_emkay"></button><button id="st-code" data-t="ui.tab_code"></button><button id="st-about" data-t="ui.tab_about"></button></div>
     <div class="pane" id="pane-emkay">
@@ -378,5 +432,6 @@
 <script src="pyhelp.js"></script>
 <script src="myblocks.js"></script>
 <script src="importer.js"></script>
+<script src="teacher.js"></script>
 </body>
 </html>
