@@ -1,0 +1,1 @@
+One value from a web address that answers with JSON. The field walks into the answer: current.temperature_2m, or a number for a place in a list: results.0.name. Empty: all of it.

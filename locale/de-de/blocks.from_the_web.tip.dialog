@@ -1,0 +1,1 @@
+Ein Wert von einer Webadresse, die mit JSON antwortet. Das Feld geht in die Antwort hinein: current.temperature_2m, oder eine Zahl für eine Stelle in einer Liste: results.0.name. Leer: alles.

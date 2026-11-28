@@ -1,0 +1,1 @@
+Un valor d'una adreça web que respon amb JSON. El camp entra a la resposta: current.temperature_2m, o un número per a un lloc d'una llista: results.0.name. Buit: tot.

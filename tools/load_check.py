@@ -25,6 +25,9 @@ for d in sorted(Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/emkay-blocks-ch
     said, intents = [], []
     bus.on("speak", lambda m: said.append(m.data["utterance"]))
     bus.on("padatious:register_intent", lambda m: intents.append(m.data["name"]))
+    # Home Assistant's Assist (Emkay's link / ovos-phal-plugin-ha-link), answered here
+    bus.on("ovos.assist.process", lambda m: bus.emit(m.reply("ovos.assist.process.response",
+                                                              {"speech": f"HA heard: {m.data['utterance']}"})))
     skill = cls(skill_id=skill_id, bus=bus)
     time.sleep(0.2)
     print(f"{d.name}: {skill_id} – intents {sorted(set(intents))}")

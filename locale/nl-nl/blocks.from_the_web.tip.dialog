@@ -1,0 +1,1 @@
+Eén waarde van een webadres dat met JSON antwoordt. Het veld gaat het antwoord in: current.temperature_2m, of een getal voor een plek in een lijst: results.0.name. Leeg: alles.

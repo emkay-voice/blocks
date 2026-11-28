@@ -1,0 +1,1 @@
+Une valeur d'une adresse web qui répond en JSON. Le champ entre dans la réponse : current.temperature_2m, ou un nombre pour une place dans une liste : results.0.name. Vide : tout.

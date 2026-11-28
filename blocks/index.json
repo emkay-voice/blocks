@@ -56,6 +56,15 @@
       ]
     },
     {
+      "id": "house",
+      "colour": "#2fa38c",
+      "blocks": [
+        "home_assistant",
+        "home_assistant_answer",
+        "from_the_web"
+      ]
+    },
+    {
       "id": "my",
       "colour": "#d4537e",
       "mine": true

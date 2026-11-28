@@ -10,14 +10,15 @@
 // app.js, whose start waits for its first fetch before it needs these.
 "use strict";
 
-/** My blocks in the toolbox: + New block, Import a block, your blocks, and Edit … for each. */
+/** The Blocks category: + New block, Import a block, and the blocks – your own and those
+ *  that came with a skill. Each is edited from its right-click menu, here or on the workspace. */
 function myToolbox() {
   const out = [
     { kind: "button", text: t("ui.my.new"), callbackKey: "my-new" },
     { kind: "button", text: t("ui.my.import"), callbackKey: "my-import" },
   ];
+  if (project.myBlocks.length) out.push({ kind: "label", text: t("ui.my.edit_hint") });
   for (const b of project.myBlocks) out.push({ kind: "block", type: `emkay_my_${b.id}` });
-  for (const b of project.myBlocks) out.push({ kind: "button", text: fmt("ui.my.edit", { name: b.name }), callbackKey: `my-edit-${b.id}` });
   return out;
 }
 
@@ -25,8 +26,10 @@ function myToolbox() {
 function registerMyButtons() {
   ws.registerButtonCallback("my-new", () => openBlockEditor(null));
   ws.registerButtonCallback("my-import", () => $("blockfile").click());
-  for (const b of project.myBlocks) ws.registerButtonCallback(`my-edit-${b.id}`, () => openBlockEditor(b));
 }
+
+/** The block of the Blocks category behind a block on the workspace or in the toolbox, or null. */
+const myBlockOf = (block) => project.myBlocks.find((b) => block?.type === `emkay_my_${b.id}`) || null;
 
 /**
  * Define the blocks again after one changed, and put the workspace back –
@@ -245,6 +248,16 @@ $("pv-copy").onclick = () => {
   $("pyview").close();
   openBlockEditor(null, { name, kind: value ? "value" : "do", code: own });
 };
+
+// Right-click one of the Blocks category's blocks – in the toolbox or on the workspace: Edit the block
+Blockly.ContextMenuRegistry.registry.register({
+  id: "emkay_edit_my_block",
+  scopeType: Blockly.ContextMenuRegistry.ScopeType.BLOCK,
+  displayText: () => t("ui.my.edit"),
+  preconditionFn: (scope) => (myBlockOf(scope.block) ? "enabled" : "hidden"),
+  callback: (scope) => openBlockEditor(myBlockOf(scope.block)),
+  weight: -2,
+});
 
 Blockly.ContextMenuRegistry.registry.register({
   id: "emkay_show_python",

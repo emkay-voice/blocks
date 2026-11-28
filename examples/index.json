@@ -70,5 +70,13 @@
    "en": "Your own radio – something to play",
    "da": "Din egen radio – noget at spille"
   }
+ },
+ {
+  "id": "house",
+  "icon": "🏠",
+  "name": {
+   "en": "The house – Home Assistant and the web",
+   "da": "Huset – Home Assistant og nettet"
+  }
  }
 ]

@@ -1,0 +1,169 @@
+{
+ "emkayBlocks": 1,
+ "title": {
+  "en": "The house",
+  "da": "Huset"
+ },
+ "description": {
+  "en": "Good night turns off the light through Home Assistant, and the temperature outside comes from the web (Open-Meteo, here for Copenhagen – change the address to your own place).",
+  "da": "Godnat slukker lyset gennem Home Assistant, og temperaturen ude kommer fra nettet (Open-Meteo, her for København – ret adressen til dit eget sted)."
+ },
+ "langs": [
+  "da-DK",
+  "en-US"
+ ],
+ "names": {
+  "temp": {
+   "da": "grader"
+  },
+  "inside": {
+   "da": "inde"
+  }
+ },
+ "workspace": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "emkay_when_said",
+     "x": 30,
+     "y": 30,
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "{\"da-DK\": \"godnat huset\", \"en-US\": \"good night house\"}",
+        "next": {
+         "block": {
+          "type": "emkay_sentence",
+          "data": "{\"da-DK\": \"vi går i seng\", \"en-US\": \"we are going to bed\"}"
+         }
+        }
+       }
+      },
+      "DO": {
+       "block": {
+        "type": "emkay_home_assistant",
+        "data": "{\"da-DK\": \"sluk lyset i stuen\", \"en-US\": \"turn off the lights in the living room\"}",
+        "fields": {
+         "TEXT": "turn off the lights in the living room"
+        },
+        "next": {
+         "block": {
+          "type": "emkay_say",
+          "data": "{\"da-DK\": \"Sov godt!\", \"en-US\": \"Sleep well!\"}",
+          "fields": {
+           "TEXT": "Sleep well!"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "type": "emkay_when_said",
+     "x": 30,
+     "y": 260,
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "{\"da-DK\": \"hvor varmt er det ude\", \"en-US\": \"how warm is it outside\"}",
+        "next": {
+         "block": {
+          "type": "emkay_sentence",
+          "data": "{\"da-DK\": \"hvad er temperaturen ude\", \"en-US\": \"what is the temperature outside\"}"
+         }
+        }
+       }
+      },
+      "DO": {
+       "block": {
+        "type": "variables_set",
+        "fields": {
+         "VAR": {
+          "id": "v_temp"
+         }
+        },
+        "inputs": {
+         "VALUE": {
+          "block": {
+           "type": "emkay_from_the_web",
+           "fields": {
+            "URL": "https://api.open-meteo.com/v1/forecast?latitude=55.68&longitude=12.57&current=temperature_2m",
+            "PATH": "current.temperature_2m"
+           }
+          }
+         }
+        },
+        "next": {
+         "block": {
+          "type": "emkay_say",
+          "data": "{\"da-DK\": \"Det er {temp} grader ude.\", \"en-US\": \"It's {temp} degrees outside.\"}",
+          "fields": {
+           "TEXT": "It's {temp} degrees outside."
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "type": "emkay_when_said",
+     "x": 30,
+     "y": 520,
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "{\"da-DK\": \"hvor varmt er det inde\", \"en-US\": \"how warm is it inside\"}"
+       }
+      },
+      "DO": {
+       "block": {
+        "type": "variables_set",
+        "fields": {
+         "VAR": {
+          "id": "v_inside"
+         }
+        },
+        "inputs": {
+         "VALUE": {
+          "block": {
+           "type": "emkay_home_assistant_answer",
+           "data": "{\"da-DK\": \"hvad er temperaturen i stuen\", \"en-US\": \"what is the temperature in the living room\"}",
+           "fields": {
+            "TEXT": "what is the temperature in the living room"
+           }
+          }
+         }
+        },
+        "next": {
+         "block": {
+          "type": "emkay_say",
+          "data": "{\"da-DK\": \"{inside}\", \"en-US\": \"{inside}\"}",
+          "fields": {
+           "TEXT": "{inside}"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  "variables": [
+   {
+    "name": "temp",
+    "id": "v_temp"
+   },
+   {
+    "name": "inside",
+    "id": "v_inside"
+   }
+  ]
+ }
+}

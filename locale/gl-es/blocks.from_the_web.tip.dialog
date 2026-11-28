@@ -1,0 +1,1 @@
+Un valor dun enderezo web que responde con JSON. O campo entra na resposta: current.temperature_2m, ou un número para un posto nunha lista: results.0.name. Baleiro: todo.
