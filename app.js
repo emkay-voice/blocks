@@ -186,6 +186,11 @@ function load(p) {
   $("title").value = project.title;
   $("author").value = project.author;
   showLang(project.lang);
+  // an example: one block under the other, as long as its texts are in this language
+  if (p.tidy) {
+    Blockly.Events.disable();
+    try { ws.cleanUp(); } finally { Blockly.Events.enable(); }
+  }
   ws.scrollCenter();
 }
 
@@ -288,7 +293,8 @@ function loadedIds(set) {
 function renderCode() {
   const box = $("files");
   const open = new Set([...box.querySelectorAll("details[open]")].map((d) => d.dataset.path));
-  if (!box.dataset.seen) {
+  // another skill (a new one, an example, one opened): its package and its Python open
+  if (box.dataset.seen !== current.module) {
     open.add(current.module);
     open.add(`${current.module}/__init__.py`);
   }
@@ -335,7 +341,7 @@ function renderCode() {
   }
   box.innerHTML = "";
   fill(box, root, "");
-  box.dataset.seen = "1";
+  box.dataset.seen = current.module;
 }
 
 /** A little colour in the Python, so it reads like in an editor. */

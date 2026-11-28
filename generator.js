@@ -347,7 +347,7 @@ Install: \`pip install git+https://github.com/<you>/${n.name}\`
       ...b, name: pick(b.name), code: pick(b.code),
       inputs: (b.inputs || []).map((i) => ({ ...i, name: pick(i.name) })),
     }));
-    return { title: pick(ex.title), description: pick(ex.description), langs: ex.langs, workspace, myBlocks };
+    return { title: pick(ex.title), description: pick(ex.description), langs: ex.langs, workspace, myBlocks, tidy: true };
   }
 
   return { skill, names, slug, example, variables, withSkillVars, varAttr, reserved: () => [...SKILL_HAS] };
