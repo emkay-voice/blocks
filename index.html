@@ -92,6 +92,10 @@
   .file { background: #0a0d11; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 8px; overflow: hidden; }
   .file summary { padding: 6px 10px; font: 12px ui-monospace, Menlo, monospace; color: var(--soft); cursor: pointer; background: #121821; overflow-wrap: anywhere; }
   .file pre { margin: 0; padding: 10px; font: 12px/1.5 ui-monospace, Menlo, monospace; color: #d4d4d4; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .dir { margin-bottom: 6px; }
+  .dir > summary { padding: 4px 6px; font: 12px ui-monospace, Menlo, monospace; color: var(--muted); cursor: pointer; }
+  .dir > summary::before { content: "📁 "; } .dir[open] > summary::before { content: "📂 "; }
+  .dir > .in { padding-left: 14px; border-left: 1px solid var(--line); margin-left: 9px; }
   .file pre .k { color: #569cd6; } .file pre .s { color: #ce9178; } .file pre .c { color: #6a9955; } .file pre .f { color: #dcdcaa; }
 
   /* your own block (emkay-voice/blocks#6) */

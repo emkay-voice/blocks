@@ -279,23 +279,62 @@ function loadedIds(set) {
   } catch { return []; }
 }
 
+/**
+ * The skill's files as the tree they are in the repository: the package
+ * folder open, with its Python first; locale/ (a folder per language), test/
+ * and the rest folded away – open what you want to see. What is open stays
+ * open as the blocks change.
+ */
 function renderCode() {
   const box = $("files");
   const open = new Set([...box.querySelectorAll("details[open]")].map((d) => d.dataset.path));
-  if (!box.children.length) open.add(`${current.module}/__init__.py`);
-  open.add(`${current.module}/my_blocks.py`);   // your own Python, always in view
-  box.innerHTML = "";
-  for (const [path, text] of Object.entries(current.files)) {
-    const d = document.createElement("details");
-    d.className = "file";
-    d.dataset.path = path;
-    d.open = open.has(path) || (path.endsWith("__init__.py") && !box.dataset.seen);
-    d.innerHTML = "<summary></summary><pre></pre>";
-    d.querySelector("summary").textContent = path;
-    const pre = d.querySelector("pre");
-    if (path.endsWith(".py")) pre.innerHTML = highlight(text); else pre.textContent = text;
-    box.append(d);
+  if (!box.dataset.seen) {
+    open.add(current.module);
+    open.add(`${current.module}/__init__.py`);
   }
+  open.add(`${current.module}/my_blocks.py`);   // your own Python, always in view
+  // {name: {dirs, files}} from "a/b/c.txt"
+  const root = { dirs: {}, files: [] };
+  for (const path of Object.keys(current.files)) {
+    const parts = path.split("/");
+    let node = root;
+    for (const p of parts.slice(0, -1)) node = node.dirs[p] ||= { dirs: {}, files: [] };
+    node.files.push(path);
+  }
+  // Python first, then folders, then the other files; dotfiles last
+  const rank = (name, dir) => (name.startsWith(".") ? 3 : name.endsWith(".py") ? 0 : dir ? 1 : 2);
+  const count = (n) => n.files.length + Object.values(n.dirs).reduce((a, d) => a + count(d), 0);
+  function fill(el, node, base) {
+    const items = [
+      ...Object.keys(node.dirs).map((name) => ({ name, dir: true })),
+      ...node.files.map((path) => ({ name: path.split("/").pop(), path })),
+    ].sort((a, b) => rank(a.name, a.dir) - rank(b.name, b.dir) || a.name.localeCompare(b.name));
+    for (const it of items) {
+      const d = document.createElement("details");
+      if (it.dir) {
+        const path = base ? `${base}/${it.name}` : it.name;
+        d.className = "dir";
+        d.dataset.path = path;
+        d.open = open.has(path);
+        d.innerHTML = "<summary></summary><div class='in'></div>";
+        d.querySelector("summary").textContent = `${it.name}/  (${count(node.dirs[it.name])})`;
+        fill(d.querySelector(".in"), node.dirs[it.name], path);
+      } else {
+        const text = current.files[it.path];
+        d.className = "file";
+        d.dataset.path = it.path;
+        d.open = open.has(it.path);
+        d.innerHTML = "<summary></summary><pre></pre>";
+        d.querySelector("summary").textContent = it.name;
+        d.querySelector("summary").title = it.path;
+        const pre = d.querySelector("pre");
+        if (it.path.endsWith(".py")) pre.innerHTML = highlight(text); else pre.textContent = text;
+      }
+      el.append(d);
+    }
+  }
+  box.innerHTML = "";
+  fill(box, root, "");
   box.dataset.seen = "1";
 }
 
