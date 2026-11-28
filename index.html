@@ -95,7 +95,9 @@
   /* blocks | Emkay */
   .work { flex: 1; display: flex; min-height: 0; }
   #blockly { flex: 1; min-width: 0; position: relative; }
-  aside { width: 400px; flex: none; border-left: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; background: var(--card2); }
+  #split { width: 6px; flex: none; cursor: col-resize; background: var(--line); touch-action: none; }
+  #split:hover, #split.on { background: var(--accent); }
+  aside { width: var(--side, 400px); flex: none; border-left: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; background: var(--card2); }
   .stabs { display: flex; border-bottom: 1px solid var(--line); }
   .stabs button { flex: 1; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--muted); padding: 10px; cursor: pointer; font-size: 14px; letter-spacing: .05em; }
   .stabs button.on { color: #fff; border-bottom-color: var(--accent); }
@@ -107,7 +109,7 @@
   .about .l { margin-top: 8px; }
   .ab-readme { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
 
-  #emkay-box { position: relative; height: 330px; flex: none; background: #000; }
+  #emkay-box { position: relative; height: clamp(330px, 58vh, 640px); flex: none; background: #000; }
   #emkay-box iframe { width: 100%; height: 100%; border: 0; display: block; }
   .startcard { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 20px; text-align: center; }
   .startcard p { color: var(--muted); font-size: 13px; margin: 0; max-width: 300px; }
@@ -198,6 +200,8 @@
 
   footer { color: var(--muted); font-size: 12px; text-align: center; padding: 6px; border-top: 1px solid var(--line); }
   footer a { color: var(--muted); }
+  footer .pagelang select { background: none; color: var(--soft); border: 1px solid var(--line); border-radius: 12px; padding: 1px 6px; font-size: 12px; }
+  .menu .list.right { left: auto; right: 0; min-width: 200px; }
 
   /* Blockly in Emkay's colours */
   .blocklyToolboxCategoryLabel { font-family: system-ui, sans-serif !important; }
@@ -208,6 +212,7 @@
     .work { flex-direction: column; }
     #blockly { min-height: 60vh; }
     aside { width: auto; border-left: 0; border-top: 1px solid var(--line); }
+    #split { display: none; }
     .field input { width: 160px; }
   }
 </style>
@@ -218,15 +223,18 @@
   <div class="field"><label for="title" data-t="ui.name_label"></label><input id="title" data-t-ph="ui.name_placeholder" maxlength="60"></div>
   <div class="field"><label for="author" data-t="ui.author_label"></label><input id="author" class="small" maxlength="39" autocomplete="username"></div>
   <span class="grow"></span>
-  <div class="menu"><button class="btn" id="examples-btn" data-t="ui.examples"></button><div class="list" id="examples" hidden></div></div>
+  <div class="menu"><button class="btn" id="examples-btn">📚 <span data-t="ui.examples"></span></button><div class="list" id="examples" hidden></div></div>
   <button class="btn" id="talk" data-t-title="ui.talk.btn_title">🎙️ <span data-t="ui.talk.btn"></span></button>
   <button class="btn" id="teach" data-t-title="ui.teach.btn_title"><img class="ico" src="icon.svg" alt=""><span data-t="ui.teach.btn"></span></button>
-  <button class="btn" id="new" data-t="ui.new"></button>
-  <button class="btn" id="open" data-t="ui.open"></button>
-  <button class="btn" id="save" data-t="ui.save"></button>
-  <button class="btn" id="download" data-t="ui.download"></button>
+  <!-- the skill as a file: new, open, save, download -->
+  <div class="menu"><button class="btn" id="skill-btn">📁 <span data-t="ui.skill_menu"></span> ▾</button>
+    <div class="list right" id="skillmenu" hidden>
+      <button id="new" data-t="ui.new"></button>
+      <button id="open" data-t="ui.open"></button>
+      <button id="save" data-t="ui.save"></button>
+      <button id="download" data-t="ui.download"></button>
+    </div></div>
   <button class="btn" id="todev" data-t-title="ui.dev.btn">Emkay Code →</button>
-  <select class="btn" id="pagelang" aria-label="Language"></select>
   <input type="file" id="file" accept=".json,.zip,application/json,application/zip" hidden>
 </header>
 
@@ -266,6 +274,7 @@
       </div>
     </div>
   </div>
+  <div id="split" role="separator" aria-orientation="vertical" data-t-title="ui.split"></div>
   <aside>
     <div class="stabs"><button id="st-emkay" class="on" data-t="ui.tab_emkay"></button><button id="st-code" data-t="ui.tab_code"></button><button id="st-about" data-t="ui.tab_about"></button></div>
     <div class="pane" id="pane-emkay">
@@ -429,7 +438,7 @@
   </form>
 </dialog>
 <input type="file" id="blockfile" accept=".json,application/json" hidden>
-<footer data-t="ui.footer"></footer>
+<footer><span data-t="ui.footer"></span> · <label class="pagelang">🌐 <select id="pagelang" aria-label="Language"></select></label></footer>
 
 <script src="vendor/blockly/blockly_compressed.js"></script>
 <script src="vendor/blockly/blocks_compressed.js"></script>
