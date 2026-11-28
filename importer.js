@@ -48,7 +48,7 @@ const Importer = (() => {
         progress(fmt("ui.import.fetching", { n: paths.length - ++done }));
       }));
     }
-    return { files, name: r.repo };
+    return { files, name: r.repo, owner: r.owner };
   }
 
   /** A file the blocks need: the Python, the sentences and answers in our languages, the project files. */
@@ -253,8 +253,17 @@ _json.dumps(_ns["analyze"](${JSON.stringify(src)}, ${JSON.stringify(reserved)}),
     };
   }
 
+  /** The skill's id: pyproject's opm.skill entry point, setup.py's, or <repository>.<owner> as OVOS makes it. */
+  function skillIdOf(files, repo, owner) {
+    const ep = (files["pyproject.toml"] || "").match(/\[project\.entry-points\.["']?opm\.skill["']?\]\s*\n\s*["']?([^"'=\s]+)["']?\s*=/);
+    if (ep) return ep[1];
+    const sp = (files["setup.py"] || "").match(/["']([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)\s*=\s*[A-Za-z0-9_.]+\s*:/);
+    if (sp) return sp[1];
+    return owner && repo ? `${repo}.${owner}`.toLowerCase() : null;
+  }
+
   /** files {path: text} -> the project loaded, and what happened. */
-  async function open(files, name, progress) {
+  async function open(files, name, progress, owner = null) {
     if (files["blocks.json"]) {
       try {
         const p = JSON.parse(files["blocks.json"]);
@@ -262,6 +271,9 @@ _json.dumps(_ns["analyze"](${JSON.stringify(src)}, ${JSON.stringify(reserved)}),
       } catch {}
     }
     const { project: p, report } = await analyzeSkill(files, name, progress);
+    const id = skillIdOf(files, name, owner);
+    if (id) p.skillId = id;
+    if (owner) p.author = owner;
     load(p);
     // a variable Blockly names otherwise (a Python word: list -> list2): the own blocks say so too
     for (const v of G.variables(python, ws)) {

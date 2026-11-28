@@ -30,11 +30,14 @@
 
   function names(project) {
     const base = slug(project.title) || "my-skill";
-    const name = `ovos-skill-${base.replace(/^ovos-skill-/, "")}`;
+    let name = `ovos-skill-${base.replace(/^ovos-skill-/, "")}`;
+    let owner = slug(project.author) || "blocks";
+    // a skill opened as blocks keeps its id (#8): in Emkay it takes the place of the installed one
+    const kept = String(project.skillId || "").match(/^([a-z0-9_-]+)\.([a-z0-9_-]+)$/i);
+    if (kept) [name, owner] = [kept[1].toLowerCase(), kept[2].toLowerCase()];
     const module = name.replace(/-/g, "_");
     const className = base.split("-").filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join("")
       .replace(/^[0-9]/, "S$&") + "Skill";
-    const owner = slug(project.author) || "blocks";
     return { name, module, className, owner, skillId: `${name}.${owner}` };
   }
 

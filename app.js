@@ -74,6 +74,7 @@ function projectFile() {
   return { emkayBlocks: 1, title: project.title, author: project.author, description: project.description,
            langs: project.langs, myBlocks: project.myBlocks,
            ...(project.extraFiles && Object.keys(project.extraFiles).length ? { extraFiles: project.extraFiles } : {}),
+           ...(project.skillId ? { skillId: project.skillId } : {}),
            workspace: Blockly.serialization.workspaces.save(ws) };
 }
 
@@ -168,6 +169,7 @@ function load(p) {
     langs: p.langs && p.langs.length ? p.langs : [skillTag(pageLang)],
     myBlocks: Array.isArray(p.myBlocks) ? p.myBlocks : [],
     extraFiles: p.extraFiles && typeof p.extraFiles === "object" ? p.extraFiles : {},
+    ...(p.skillId ? { skillId: p.skillId } : {}),
   };
   // your own blocks first: the workspace may hold them
   EB.defineMyBlocks(Blockly, python, project.myBlocks);
@@ -432,8 +434,8 @@ $("open").onclick = () => { $("od-status").textContent = ""; $("od-status").clas
 $("od-cancel").onclick = () => $("opendlg").close();
 $("od-file").onclick = () => $("file").click();
 const odStatus = (text, bad = false) => { $("od-status").textContent = text; $("od-status").className = bad ? "help bad" : "help"; };
-async function openFiles(files, name) {
-  const report = await Importer.open(files, name, odStatus);
+async function openFiles(files, name, owner = null) {
+  const report = await Importer.open(files, name, odStatus, owner);
   $("opendlg").close();
   showImported(report);
 }
@@ -459,8 +461,8 @@ $("opendlg-form").onsubmit = async (e) => {
   if (!repo) return;
   $("od-go").disabled = true;
   try {
-    const { files, name } = await Importer.fromGitHub(repo, odStatus);
-    await openFiles(files, name);
+    const { files, name, owner } = await Importer.fromGitHub(repo, odStatus);
+    await openFiles(files, name, owner);
   } catch (err) {
     odStatus(t(/^ui\./.test(err?.message) ? err.message : "ui.import.failed"), true);
     console.error(err);
