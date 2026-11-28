@@ -20,13 +20,22 @@ function myToolbox() {
   ];
   if (project.myBlocks.length) out.push({ kind: "label", text: t("ui.my.edit_hint") });
   for (const b of project.myBlocks) out.push({ kind: "block", type: `emkay_my_${b.id}` });
-  // your own pictures and sounds (#2, #3): a block for each
-  out.push({ kind: "button", text: t("ui.my.media"), callbackKey: "my-media" });
-  for (const m of project.media || []) {
-    out.push({ kind: "block", type: isSound(m.name) ? "emkay_own_sound" : "emkay_own_picture", fields: { NAME: m.name } });
-  }
   return out;
 }
+
+/** In Show (picture) and Play (sound): + Picture… / + Sound…, then a block for each of yours (#2, #3). */
+function mediaToolbox(kind) {
+  const mine = (project.media || []).filter((m) => isSound(m.name) === (kind === "sound"));
+  return [
+    { kind: "sep", gap: 24 },
+    { kind: "button", text: t(kind === "sound" ? "ui.my.media_sound" : "ui.my.media_picture"), callbackKey: `my-media-${kind}` },
+    ...mine.map((m) => ({ kind: "block", type: kind === "sound" ? "emkay_own_sound" : "emkay_own_picture", fields: { NAME: m.name } })),
+  ];
+}
+const MEDIA_ACCEPT = {
+  picture: "image/png,image/jpeg,image/gif,image/webp,image/svg+xml",
+  sound: "audio/mpeg,audio/wav,audio/ogg,audio/x-wav,.mp3,.wav,.ogg",
+};
 
 const isSound = (name) => /\.(mp3|wav|ogg)$/i.test(name);
 const MEDIA_MAX = 1024 * 1024;   // a picture or a sound goes into the skill itself: keep them small
@@ -68,7 +77,9 @@ Blockly.ContextMenuRegistry.registry.register({
 function registerMyButtons() {
   ws.registerButtonCallback("my-new", () => openBlockEditor(null));
   ws.registerButtonCallback("my-import", () => $("blockfile").click());
-  ws.registerButtonCallback("my-media", () => $("mediafile").click());
+  for (const kind of ["picture", "sound"]) {
+    ws.registerButtonCallback(`my-media-${kind}`, () => { $("mediafile").accept = MEDIA_ACCEPT[kind]; $("mediafile").click(); });
+  }
   // the blocks gallery on dev.emkay.ai: blocks others share; Use in Emkay Blocks comes back here (?block=)
   ws.registerButtonCallback("my-gallery", () => open("https://dev.emkay.ai/gallery/#blocks", "_blank", "noopener"));
 }

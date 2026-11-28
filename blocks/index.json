@@ -29,7 +29,13 @@
         "ask_choice",
         "yes",
         "answer_is",
-        "number_in",
+        "number_in"
+      ]
+    },
+    {
+      "id": "show",
+      "colour": "#5b7fe8",
+      "blocks": [
         "show_text",
         "show_picture",
         "show_emoji",
@@ -38,7 +44,8 @@
         "clear_screen",
         "face",
         "own_face"
-      ]
+      ],
+      "media": "picture"
     },
     {
       "id": "time",
@@ -48,7 +55,10 @@
         "in_minutes",
         "days_until",
         "now",
-        "today"
+        "today",
+        "date_words",
+        "date_in_days",
+        "is_weekend"
       ]
     },
     {
@@ -76,7 +86,8 @@
         "read",
         "read_text",
         "paragraph"
-      ]
+      ],
+      "media": "sound"
     },
     {
       "id": "house",

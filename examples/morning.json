@@ -170,6 +170,51 @@
       "DEFAULT": "yes",
       "TEXT": "Say today's date too"
      }
+    },
+    {
+     "type": "emkay_when_said",
+     "x": 480,
+     "y": 230,
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "{\"en-US\": \"what time is it\", \"da-DK\": \"hvad er klokken\", \"de-DE\": \"wie spät ist es\", \"nl-NL\": \"hoe laat is het\", \"fr-FR\": \"quelle heure est-il\", \"es-ES\": \"qué hora es\", \"it-IT\": \"che ore sono\", \"pt-BR\": \"que horas são\", \"pt-PT\": \"que horas são\", \"ca-ES\": \"quina hora és\", \"gl-ES\": \"que hora é\", \"eu-ES\": \"zer ordu da\"}",
+        "fields": {
+         "TEXT": "what time is it"
+        }
+       }
+      },
+      "DO": {
+       "block": {
+        "type": "variables_set",
+        "fields": {
+         "VAR": {
+          "id": "v_time"
+         }
+        },
+        "inputs": {
+         "VALUE": {
+          "block": {
+           "type": "emkay_date_words",
+           "fields": {
+            "WHAT": "time"
+           }
+          }
+         }
+        },
+        "next": {
+         "block": {
+          "type": "emkay_say",
+          "data": "{\"en-US\": \"It is {time}.\", \"da-DK\": \"Klokken er {time}.\", \"de-DE\": \"Es ist {time}.\", \"nl-NL\": \"Het is {time}.\", \"fr-FR\": \"Il est {time}.\", \"es-ES\": \"Son {time}.\", \"it-IT\": \"Sono {time}.\", \"pt-BR\": \"São {time}.\", \"pt-PT\": \"São {time}.\", \"ca-ES\": \"Són {time}.\", \"gl-ES\": \"Son {time}.\", \"eu-ES\": \"{time} dira.\"}",
+          "fields": {
+           "TEXT": "It is {time}."
+          }
+         }
+        }
+       }
+      }
+     }
     }
    ]
   },
@@ -177,6 +222,10 @@
    {
     "name": "date",
     "id": "v_date"
+   },
+   {
+    "name": "time",
+    "id": "v_time"
    }
   ]
  }

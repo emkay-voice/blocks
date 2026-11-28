@@ -100,6 +100,8 @@ const theme = Blockly.Theme.defineTheme("emkay", {
 });
 
 /** The toolbox, from blocks/index.json. */
+// your own picture and sound blocks show under + Picture… / + Sound…, one for each file (mediaToolbox)
+const OWN_MEDIA = new Set(["own_picture", "own_sound"]);
 function toolbox() {
   const contents = MANIFEST.categories.map((c) => {
     if (c.sep) return { kind: "sep" };
@@ -109,7 +111,10 @@ function toolbox() {
     if (c.mine) cat.contents = myToolbox();
     else if (c.custom) cat.custom = c.custom;
     else if (c.blockly) cat.contents = c.blockly;
-    else cat.contents = c.blocks.map((id) => ({ kind: "block", type: `emkay_${id}`, ...(EB.blocks.get(`emkay_${id}`)?.toolbox || {}) }));
+    else cat.contents = c.blocks.filter((id) => !OWN_MEDIA.has(id))
+      .map((id) => ({ kind: "block", type: `emkay_${id}`, ...(EB.blocks.get(`emkay_${id}`)?.toolbox || {}) }));
+    // Show and Play: + Picture… / + Sound…, and a block for each of yours (#2, #3)
+    if (c.media) cat.contents = [...cat.contents, ...mediaToolbox(c.media)];
     return cat;
   });
   return { kind: "categoryToolbox", contents };
