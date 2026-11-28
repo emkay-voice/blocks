@@ -67,6 +67,7 @@ function saved() {
   try { return JSON.parse(localStorage.getItem(STORE) || "null"); } catch { return null; }
 }
 function autosave() {
+  if (window.Teacher?.busy) return;   // a lesson shows part of the skill (teacher.js)
   try { localStorage.setItem(STORE, JSON.stringify(projectFile())); } catch {}
 }
 /** What Save writes and Open reads: blocks.json in a downloaded skill too. */
@@ -278,7 +279,7 @@ function update(reload = true) {
   if (!$("pane-about").hidden) renderAbout();
   marks();
   autosave();
-  if (live && reload) { clearTimeout(liveTimer); liveTimer = setTimeout(() => tryIt(true), 1200); }
+  if (live && reload && !window.Teacher?.busy) { clearTimeout(liveTimer); liveTimer = setTimeout(() => tryIt(true), 1200); }
 }
 let liveTimer = null, loaded = null;   // loaded: the skill as it is in Emkay now
 /** The skill ids this page has put in the dev Emkay (kept: the dev Emkay keeps them too). */
@@ -406,6 +407,7 @@ function checkLang() {
 }
 
 async function tryIt(quiet = false) {
+  if (window.Teacher?.busy) return;   // the whole skill goes in when the lesson is over
   if (!EmkayBridge.started) return startEmkay();
   if (!EmkayBridge.ready) return;
   update(false);
@@ -631,14 +633,25 @@ function renderExamples() {
   const box = $("examples");
   box.innerHTML = "";
   for (const ex of examples) {
+    const row = document.createElement("div");
+    row.className = "ex";
     const b = document.createElement("button");
     b.textContent = `${ex.icon || "🧩"}  ${ex.name[shortCode(pageLang)] ?? ex.name.en}`;
-    b.onclick = async () => {
+    const open = async (teach) => {
       box.hidden = true;
       const json = await (await fetch(vurl(`examples/${ex.id}.json`))).json();
       load({ ...G.example(json, shortCode(pageLang)), author: project.author });
+      if (teach) Teacher.start();
     };
-    box.append(b);
+    b.onclick = () => open(false);
+    // the teacher (emkay-voice/blocks#12): Emkay puts it together and explains it
+    const tb = document.createElement("button");
+    tb.className = "teach";
+    tb.innerHTML = '<img src="icon.svg" alt="">';   // Emkay shows it
+    tb.title = t("ui.teach.btn_title");
+    tb.onclick = () => open(true);
+    row.append(b, tb);
+    box.append(row);
   }
 }
 $("examples-btn").onclick = (e) => { e.stopPropagation(); $("examples").hidden = !$("examples").hidden; };
@@ -709,8 +722,10 @@ const script = (src) => new Promise((resolve, reject) => {
     try {
       const json = await (await fetch(vurl(`examples/${ex}.json`))).json();
       load({ ...G.example(json, shortCode(pageLang)), author: project.author });
+      // ?example=<id>&teach: and Emkay shows how it's made (emkay-voice/blocks#12)
+      if (new URLSearchParams(location.search).has("teach")) setTimeout(() => Teacher.start());
     } catch {}
-    history.replaceState(null, "", location.pathname + location.search.replace(/([?&])example=[^&]*&?/, "$1").replace(/[?&]$/, ""));
+    history.replaceState(null, "", location.pathname + location.search.replace(/([?&])(example=[^&]*|teach)&?/g, "$1").replace(/[?&]$/, ""));
   }
   // ?open=owner/repo: a skill from a link – the store's "Open in Emkay Blocks" (emkay-voice/dev#4)
   // a block from the blocks gallery (dev.emkay.ai/gallery/#blocks): its Python first, then Use it
