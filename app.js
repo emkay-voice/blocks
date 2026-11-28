@@ -654,8 +654,33 @@ function renderExamples() {
     box.append(row);
   }
 }
-$("examples-btn").onclick = (e) => { e.stopPropagation(); $("examples").hidden = !$("examples").hidden; };
-document.addEventListener("click", () => { $("examples").hidden = true; });
+$("examples-btn").onclick = (e) => { e.stopPropagation(); $("skillmenu").hidden = true; $("examples").hidden = !$("examples").hidden; };
+$("skill-btn").onclick = (e) => { e.stopPropagation(); $("examples").hidden = true; $("skillmenu").hidden = !$("skillmenu").hidden; };
+document.addEventListener("click", () => { $("examples").hidden = true; $("skillmenu").hidden = true; });
+
+// the side (Emkay, the code, about the skill) as wide as you drag it – kept for next time
+const SIDE = "emkay-blocks-side";
+function sideWidth(px) {
+  const w = Math.round(Math.max(300, Math.min(px, innerWidth * 0.7)));
+  document.documentElement.style.setProperty("--side", `${w}px`);
+  if (ws) Blockly.svgResize(ws);
+  return w;
+}
+try { const w = Number(localStorage.getItem(SIDE)); if (w) sideWidth(w); } catch {}
+$("split").onpointerdown = (e) => {
+  e.preventDefault();
+  $("split").setPointerCapture(e.pointerId);
+  $("split").classList.add("on");
+  const move = (ev) => sideWidth(innerWidth - ev.clientX);
+  const up = () => {
+    $("split").classList.remove("on");
+    $("split").removeEventListener("pointermove", move);
+    try { localStorage.setItem(SIDE, String(parseInt(getComputedStyle(document.querySelector("aside")).width, 10))); } catch {}
+  };
+  $("split").addEventListener("pointermove", move);
+  $("split").addEventListener("pointerup", up, { once: true });
+};
+$("split").ondblclick = () => { try { localStorage.removeItem(SIDE); } catch {} document.documentElement.style.removeProperty("--side"); if (ws) Blockly.svgResize(ws); };
 
 // ------------------------------------------------------------ the page's language
 function renderTexts() {
