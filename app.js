@@ -23,7 +23,7 @@ function matchLang(want) {
     PAGE_LANGS.find((l) => l.split("-")[0] === base) || null;
 }
 function pickLang() {
-  const q = new URLSearchParams(location.search).get("lang");
+  const q = new URLSearchParams(location.search).get("lang") || linkHash().get("lang");
   let saved = null;
   try { saved = localStorage.getItem("emkay-site-lang"); } catch {}
   for (const want of [q, saved, ...(navigator.languages || [navigator.language])]) {
@@ -797,29 +797,45 @@ const script = (src) => new Promise((resolve, reject) => {
     const json = await (await fetch(vurl("examples/christmas.json"))).json();
     load(G.example(json, shortCode(pageLang)));
   }
-  // ?example=<id>: one of the examples, from a link – dev.emkay.ai/blocks/
-  const ex = new URLSearchParams(location.search).get("example");
+  // what a link asks for: ?… when it opened this page, #… when it came to this page as it was
+  await fromLink(new URLSearchParams(location.search), false);
+  await fromLink(linkHash(), false);
+  history.replaceState(null, "", location.pathname);
+})();
+
+// ------------------------------------------------------------- from a link
+// The store, the gallery and dev.emkay.ai link here with a tab name of their
+// own (target="emkay-blocks") and #open=…, #example=…, #block=…: the second
+// time the link finds this tab, and as only the part after # changes, the
+// page isn't loaded again – the skill opens here, next to the Emkay already
+// running. ?open=… (a link from elsewhere, or a new tab) does the same.
+window.name = "emkay-blocks";
+function linkHash() { return new URLSearchParams(location.hash.replace(/^#/, "")); }
+
+/** Open what a link asks for. here: in this page as it was – ask before what's on it goes. */
+async function fromLink(q, here) {
+  const ex = q.get("example"), shared = q.get("block"), open = q.get("open");
+  if (!ex && !shared && !open) return;
+  if (here && (ex || open) && ws.getAllBlocks(false).length && !confirm(t("ui.confirm_new"))) return;
+  // an example (dev.emkay.ai/blocks/) – and with teach, Emkay shows how it's made (emkay-voice/blocks#12)
   if (ex && /^[\w-]+$/.test(ex)) {
     try {
       const json = await (await fetch(vurl(`examples/${ex}.json`))).json();
       load({ ...G.example(json, shortCode(pageLang)), author: project.author });
-      // ?example=<id>&teach: and Emkay shows how it's made (emkay-voice/blocks#12)
-      if (new URLSearchParams(location.search).has("teach")) setTimeout(() => Teacher.start());
+      if (q.has("teach")) setTimeout(() => Teacher.start());
     } catch {}
-    history.replaceState(null, "", location.pathname + location.search.replace(/([?&])(example=[^&]*|teach)&?/g, "$1").replace(/[?&]$/, ""));
   }
-  // ?open=owner/repo: a skill from a link – the store's "Open in Emkay Blocks" (emkay-voice/dev#4)
   // a block from the blocks gallery (dev.emkay.ai/gallery/#blocks): its Python first, then Use it
-  const shared = new URLSearchParams(location.search).get("block");
-  if (shared) {
-    history.replaceState(null, "", location.pathname + location.search.replace(/([?&])block=[^&]*&?/, "$1").replace(/[?&]$/, ""));
-    offerBlockFrom(shared).catch(() => alert(t("ui.my.bad_file")));
-  }
-  const open = new URLSearchParams(location.search).get("open");
+  if (shared) offerBlockFrom(shared).catch(() => alert(t("ui.my.bad_file")));
+  // a skill on GitHub – the store's "Open in Emkay Blocks" (emkay-voice/dev#4)
   if (open) {
-    history.replaceState(null, "", location.pathname + location.search.replace(/([?&])open=[^&]*&?/, "$1").replace(/[?&]$/, ""));
     $("od-repo").value = open;
     $("opendlg").showModal();
     $("opendlg-form").requestSubmit();
   }
-})();
+}
+addEventListener("hashchange", () => {
+  const q = linkHash();
+  history.replaceState(null, "", location.pathname);   // the same link again is a change again
+  fromLink(q, true);
+});
