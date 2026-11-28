@@ -1,0 +1,448 @@
+{
+ "emkayBlocks": 1,
+ "title": {
+  "en": "Music",
+  "da": "Musik",
+  "de": "Musik",
+  "nl": "Muziek",
+  "fr": "Musique",
+  "es": "Música",
+  "it": "Musica",
+  "pt-br": "Música",
+  "pt": "Música",
+  "ca": "Música",
+  "gl": "Música",
+  "eu": "Musika"
+ },
+ "description": {
+  "en": "A tune on a music box, a drum beat and a fanfare – notes, drums and sounds on Emkay's synth. Say “hum a tune”, “drum beat” or “cheer for me”.",
+  "da": "En melodi på spilledåse, en trommerytme og en fanfare – toner, trommer og lyde på Emkays synth. Sig “nyn en melodi”, “trommerytme” eller “hep på mig”.",
+  "de": "Eine Melodie auf der Spieluhr, ein Trommelrhythmus und eine Fanfare – Töne, Trommeln und Klänge auf Emkays Synth. Sag „summ eine Melodie“, „Trommelrhythmus“ oder „feuer mich an“.",
+  "nl": "Een liedje op een speeldoos, een drumritme en een fanfare – noten, drums en geluiden op Emkays synth. Zeg “neurie een liedje”, “drumritme” of “moedig me aan”.",
+  "fr": "Un air de boîte à musique, un rythme de batterie et une fanfare – notes, tambours et sons sur le synthé d'Emkay. Dis « fredonne un air », « rythme de batterie » ou « encourage-moi ».",
+  "es": "Una melodía de caja de música, un ritmo de batería y una fanfarria – notas, tambores y sonidos en el sintetizador de Emkay. Di «tararea una melodía», «ritmo de batería» o «anímame».",
+  "it": "Una melodia sul carillon, un ritmo di batteria e una fanfara – note, tamburi e suoni sul sintetizzatore di Emkay. Di “canticchia una melodia”, “ritmo di batteria” o “fai il tifo per me”.",
+  "pt-br": "Uma melodia de caixinha de música, uma batida de bateria e uma fanfarra – notas, tambores e sons no sintetizador do Emkay. Diga “cantarole uma melodia”, “batida de bateria” ou “torça por mim”.",
+  "pt": "Uma melodia de caixa de música, um ritmo de bateria e uma fanfarra – notas, tambores e sons no sintetizador do Emkay. Diz “trauteia uma melodia”, “ritmo de bateria” ou “torce por mim”.",
+  "ca": "Una melodia de capsa de música, un ritme de bateria i una fanfàrria – notes, tambors i sons al sintetitzador de l'Emkay. Digues «taral·leja una melodia», «ritme de bateria» o «anima'm».",
+  "gl": "Unha melodía de caixa de música, un ritmo de batería e unha fanfarra – notas, tambores e sons no sintetizador do Emkay. Di «cantaruxa unha melodía», «ritmo de batería» ou «anímame».",
+  "eu": "Musika-kaxako melodia bat, bateria-erritmo bat eta fanfarre bat – notak, danborrak eta soinuak Emkayren sintetizadorean. Esan «txistukatu melodia bat», «bateria-erritmoa» edo «animatu nazazu»."
+ },
+ "langs": [
+  "en-US",
+  "da-DK",
+  "de-DE",
+  "nl-NL",
+  "fr-FR",
+  "es-ES",
+  "it-IT",
+  "pt-BR",
+  "pt-PT",
+  "ca-ES",
+  "gl-ES",
+  "eu-ES"
+ ],
+ "workspace": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "emkay_when_said",
+     "x": 30,
+     "y": 30,
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "{\"en-US\": \"hum a tune\", \"da-DK\": \"nyn en melodi\", \"de-DE\": \"summ eine melodie\", \"nl-NL\": \"neurie een liedje\", \"fr-FR\": \"fredonne un air\", \"es-ES\": \"tararea una melodía\", \"it-IT\": \"canticchia una melodia\", \"pt-BR\": \"cantarole uma melodia\", \"pt-PT\": \"trauteia uma melodia\", \"ca-ES\": \"taral·leja una melodia\", \"gl-ES\": \"cantaruxa unha melodía\", \"eu-ES\": \"txistukatu melodia bat\"}",
+        "fields": {
+         "TEXT": "hum a tune"
+        }
+       }
+      },
+      "DO": {
+       "block": {
+        "type": "emkay_say",
+        "data": "{\"en-US\": \"Here is a little tune.\", \"da-DK\": \"Her er en lille melodi.\", \"de-DE\": \"Hier ist eine kleine Melodie.\", \"nl-NL\": \"Hier is een liedje.\", \"fr-FR\": \"Voici un petit air.\", \"es-ES\": \"Aquí tienes una pequeña melodía.\", \"it-IT\": \"Ecco una piccola melodia.\", \"pt-BR\": \"Aqui vai uma musiquinha.\", \"pt-PT\": \"Aqui vai uma pequena melodia.\", \"ca-ES\": \"Aquí tens una petita melodia.\", \"gl-ES\": \"Aquí tes unha pequena melodía.\", \"eu-ES\": \"Hona hemen melodia txiki bat.\"}",
+        "fields": {
+         "TEXT": "Here is a little tune."
+        },
+        "next": {
+         "block": {
+          "type": "emkay_note",
+          "fields": {
+           "NOTE": "60",
+           "INSTR": "10"
+          },
+          "inputs": {
+           "SECS": {
+            "block": {
+             "type": "math_number",
+             "fields": {
+              "NUM": 0.4
+             }
+            }
+           }
+          },
+          "next": {
+           "block": {
+            "type": "emkay_note",
+            "fields": {
+             "NOTE": "60",
+             "INSTR": "10"
+            },
+            "inputs": {
+             "SECS": {
+              "block": {
+               "type": "math_number",
+               "fields": {
+                "NUM": 0.4
+               }
+              }
+             }
+            },
+            "next": {
+             "block": {
+              "type": "emkay_note",
+              "fields": {
+               "NOTE": "67",
+               "INSTR": "10"
+              },
+              "inputs": {
+               "SECS": {
+                "block": {
+                 "type": "math_number",
+                 "fields": {
+                  "NUM": 0.4
+                 }
+                }
+               }
+              },
+              "next": {
+               "block": {
+                "type": "emkay_note",
+                "fields": {
+                 "NOTE": "67",
+                 "INSTR": "10"
+                },
+                "inputs": {
+                 "SECS": {
+                  "block": {
+                   "type": "math_number",
+                   "fields": {
+                    "NUM": 0.4
+                   }
+                  }
+                 }
+                },
+                "next": {
+                 "block": {
+                  "type": "emkay_note",
+                  "fields": {
+                   "NOTE": "69",
+                   "INSTR": "10"
+                  },
+                  "inputs": {
+                   "SECS": {
+                    "block": {
+                     "type": "math_number",
+                     "fields": {
+                      "NUM": 0.4
+                     }
+                    }
+                   }
+                  },
+                  "next": {
+                   "block": {
+                    "type": "emkay_note",
+                    "fields": {
+                     "NOTE": "69",
+                     "INSTR": "10"
+                    },
+                    "inputs": {
+                     "SECS": {
+                      "block": {
+                       "type": "math_number",
+                       "fields": {
+                        "NUM": 0.4
+                       }
+                      }
+                     }
+                    },
+                    "next": {
+                     "block": {
+                      "type": "emkay_note",
+                      "fields": {
+                       "NOTE": "67",
+                       "INSTR": "10"
+                      },
+                      "inputs": {
+                       "SECS": {
+                        "block": {
+                         "type": "math_number",
+                         "fields": {
+                          "NUM": 0.8
+                         }
+                        }
+                       }
+                      },
+                      "next": {
+                       "block": {
+                        "type": "emkay_note",
+                        "fields": {
+                         "NOTE": "65",
+                         "INSTR": "10"
+                        },
+                        "inputs": {
+                         "SECS": {
+                          "block": {
+                           "type": "math_number",
+                           "fields": {
+                            "NUM": 0.4
+                           }
+                          }
+                         }
+                        },
+                        "next": {
+                         "block": {
+                          "type": "emkay_note",
+                          "fields": {
+                           "NOTE": "65",
+                           "INSTR": "10"
+                          },
+                          "inputs": {
+                           "SECS": {
+                            "block": {
+                             "type": "math_number",
+                             "fields": {
+                              "NUM": 0.4
+                             }
+                            }
+                           }
+                          },
+                          "next": {
+                           "block": {
+                            "type": "emkay_note",
+                            "fields": {
+                             "NOTE": "64",
+                             "INSTR": "10"
+                            },
+                            "inputs": {
+                             "SECS": {
+                              "block": {
+                               "type": "math_number",
+                               "fields": {
+                                "NUM": 0.4
+                               }
+                              }
+                             }
+                            },
+                            "next": {
+                             "block": {
+                              "type": "emkay_note",
+                              "fields": {
+                               "NOTE": "64",
+                               "INSTR": "10"
+                              },
+                              "inputs": {
+                               "SECS": {
+                                "block": {
+                                 "type": "math_number",
+                                 "fields": {
+                                  "NUM": 0.4
+                                 }
+                                }
+                               }
+                              },
+                              "next": {
+                               "block": {
+                                "type": "emkay_note",
+                                "fields": {
+                                 "NOTE": "62",
+                                 "INSTR": "10"
+                                },
+                                "inputs": {
+                                 "SECS": {
+                                  "block": {
+                                   "type": "math_number",
+                                   "fields": {
+                                    "NUM": 0.4
+                                   }
+                                  }
+                                 }
+                                },
+                                "next": {
+                                 "block": {
+                                  "type": "emkay_note",
+                                  "fields": {
+                                   "NOTE": "62",
+                                   "INSTR": "10"
+                                  },
+                                  "inputs": {
+                                   "SECS": {
+                                    "block": {
+                                     "type": "math_number",
+                                     "fields": {
+                                      "NUM": 0.4
+                                     }
+                                    }
+                                   }
+                                  },
+                                  "next": {
+                                   "block": {
+                                    "type": "emkay_note",
+                                    "fields": {
+                                     "NOTE": "60",
+                                     "INSTR": "10"
+                                    },
+                                    "inputs": {
+                                     "SECS": {
+                                      "block": {
+                                       "type": "math_number",
+                                       "fields": {
+                                        "NUM": 0.8
+                                       }
+                                      }
+                                     }
+                                    }
+                                   }
+                                  }
+                                 }
+                                }
+                               }
+                              }
+                             }
+                            }
+                           }
+                          }
+                         }
+                        }
+                       }
+                      }
+                     }
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "type": "emkay_when_said",
+     "x": 460,
+     "y": 30,
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "{\"en-US\": \"drum beat\", \"da-DK\": \"trommerytme\", \"de-DE\": \"trommelrhythmus\", \"nl-NL\": \"drumritme\", \"fr-FR\": \"rythme de batterie\", \"es-ES\": \"ritmo de batería\", \"it-IT\": \"ritmo di batteria\", \"pt-BR\": \"batida de bateria\", \"pt-PT\": \"ritmo de bateria\", \"ca-ES\": \"ritme de bateria\", \"gl-ES\": \"ritmo de batería\", \"eu-ES\": \"bateria erritmoa\"}",
+        "fields": {
+         "TEXT": "drum beat"
+        }
+       }
+      },
+      "DO": {
+       "block": {
+        "type": "emkay_say",
+        "data": "{\"en-US\": \"Here comes a beat!\", \"da-DK\": \"Her kommer en rytme!\", \"de-DE\": \"Hier kommt ein Rhythmus!\", \"nl-NL\": \"Daar komt een ritme!\", \"fr-FR\": \"Voici un rythme !\", \"es-ES\": \"¡Ahí va un ritmo!\", \"it-IT\": \"Ecco un ritmo!\", \"pt-BR\": \"Lá vem uma batida!\", \"pt-PT\": \"Aí vem um ritmo!\", \"ca-ES\": \"Aquí va un ritme!\", \"gl-ES\": \"Aí vai un ritmo!\", \"eu-ES\": \"Hor dator erritmo bat!\"}",
+        "fields": {
+         "TEXT": "Here comes a beat!"
+        },
+        "next": {
+         "block": {
+          "type": "controls_repeat_ext",
+          "inputs": {
+           "TIMES": {
+            "block": {
+             "type": "math_number",
+             "fields": {
+              "NUM": 4
+             }
+            }
+           },
+           "DO": {
+            "block": {
+             "type": "emkay_drum",
+             "fields": {
+              "DRUM": "36"
+             },
+             "next": {
+              "block": {
+               "type": "emkay_drum",
+               "fields": {
+                "DRUM": "42"
+               },
+               "next": {
+                "block": {
+                 "type": "emkay_drum",
+                 "fields": {
+                  "DRUM": "38"
+                 },
+                 "next": {
+                  "block": {
+                   "type": "emkay_drum",
+                   "fields": {
+                    "DRUM": "42"
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "type": "emkay_when_said",
+     "x": 460,
+     "y": 260,
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "{\"en-US\": \"cheer for me\", \"da-DK\": \"hep på mig\", \"de-DE\": \"feuer mich an\", \"nl-NL\": \"moedig me aan\", \"fr-FR\": \"encourage-moi\", \"es-ES\": \"anímame\", \"it-IT\": \"fai il tifo per me\", \"pt-BR\": \"torça por mim\", \"pt-PT\": \"torce por mim\", \"ca-ES\": \"anima'm\", \"gl-ES\": \"anímame\", \"eu-ES\": \"animatu nazazu\"}",
+        "fields": {
+         "TEXT": "cheer for me"
+        }
+       }
+      },
+      "DO": {
+       "block": {
+        "type": "emkay_sound",
+        "fields": {
+         "SOUND": "fanfare"
+        },
+        "next": {
+         "block": {
+          "type": "emkay_say",
+          "data": "{\"en-US\": \"Hooray! Well done!\", \"da-DK\": \"Hurra! Godt gået!\", \"de-DE\": \"Hurra! Gut gemacht!\", \"nl-NL\": \"Hoera! Goed gedaan!\", \"fr-FR\": \"Hourra ! Bravo !\", \"es-ES\": \"¡Hurra! ¡Bien hecho!\", \"it-IT\": \"Evviva! Ben fatto!\", \"pt-BR\": \"Viva! Muito bem!\", \"pt-PT\": \"Viva! Muito bem!\", \"ca-ES\": \"Visca! Molt bé!\", \"gl-ES\": \"Viva! Moi ben!\", \"eu-ES\": \"Hurra! Oso ondo!\"}",
+          "fields": {
+           "TEXT": "Hooray! Well done!"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   ]
+  }
+ }
+}

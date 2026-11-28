@@ -14,6 +14,10 @@ from pathlib import Path
 from ovos_bus_client.message import Message
 from ovos_utils.fakebus import FakeBus
 
+# a skill's waits (wait, a note, a drum) are cut short here: the checks only need what it says
+sleep = time.sleep
+time.sleep = lambda seconds: sleep(min(float(seconds or 0), 0.01))
+
 bad = 0
 for d in sorted(Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/emkay-blocks-check").iterdir()):
     skill_id = (d / "skill_id").read_text().strip()
@@ -31,7 +35,7 @@ for d in sorted(Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/emkay-blocks-ch
     vocab = []   # something to read (#11): what it told the reading pipeline when it loaded
     bus.on("ovos.common_reading.vocabulary", lambda m: vocab.append(m.data))
     skill = cls(skill_id=skill_id, bus=bus)
-    time.sleep(0.2)
+    sleep(0.2)
     print(f"{d.name}: {skill_id} – intents {sorted(set(intents))}")
     for lang_dir in sorted((pkg / "locale").iterdir()):
         lang = lang_dir.name
@@ -46,7 +50,7 @@ for d in sorted(Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/emkay-blocks-ch
             said.clear()
             for _ in range(2):
                 bus.emit(Message(f"{skill_id}:{intent}", {"utterance": "test", "lang": lang}, {"lang": lang}))
-                time.sleep(0.3)
+                sleep(0.3)
             ok = bool(said) and not any("{" in s for s in said)
             bad += not ok
             print(f"   {'✓' if ok else '✗'} {lang} {intent}: {said}")
@@ -55,7 +59,7 @@ for d in sorted(Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/emkay-blocks-ch
         said.clear()
         try:
             getattr(skill, name)()
-            time.sleep(0.3)
+            sleep(0.3)
             print(f"   ✓ {name}: {said or '(nothing now – e.g. not a weekday)'}")
         except Exception as e:
             bad += 1
@@ -70,7 +74,7 @@ for d in sorted(Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/emkay-blocks-ch
                 bad += not ok
                 print(f"   {'✓' if ok else '✗'} {lang_dir.name} asked “{question}”: {got}")
     # a fallback (#1): a sentence with one of its words is taken and spoken to; one without isn't
-    time.sleep(0.3)
+    sleep(0.3)
     if getattr(skill, "_fallback_handlers", None):
         for lang_dir in sorted((pkg / "locale").iterdir()):
             lang = lang_dir.name
@@ -80,7 +84,7 @@ for d in sorted(Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/emkay-blocks-ch
                     said.clear()
                     m = Message("x", {"utterances": [utterance], "lang": lang}, {"session": {"lang": lang}})
                     took = skill.can_answer(m) and any(h(m) for _, h in sorted(skill._fallback_handlers, key=lambda x: x[0]))
-                    time.sleep(0.2)
+                    sleep(0.2)
                     ok = bool(took) == want and (bool(said) == want)
                     bad += not ok
                     print(f"   {'✓' if ok else '✗'} {lang} not understood “{utterance}”: {'taken' if took else 'not ours'} {said}")
@@ -115,12 +119,12 @@ for d in sorted(Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/emkay-blocks-ch
                 got.clear()
                 bus.emit(Message("ovos.common_reading.search", {"phrase": phrase, "lang": lang.lower(),
                                                                  "content_type": None, "collection_hint": None}))
-                time.sleep(0.1)
+                sleep(0.1)
                 answer = got[0] if got else {}
                 got.clear()
                 bus.emit(Message(f"ovos.common_reading.fetch_content.{skill_id}",
                                  {"content_id": answer.get("content_id"), "lang": lang.lower()}))
-                time.sleep(0.1)
+                sleep(0.1)
                 paragraphs = (got[0] if got else {}).get("paragraphs") or []
                 ok = bool(answer) and bool(paragraphs) and (phrase is None or answer["title"].lower() == phrase)
                 bad += not ok

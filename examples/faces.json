@@ -1,0 +1,185 @@
+{
+ "emkayBlocks": 1,
+ "title": {
+  "en": "Faces and pictures",
+  "da": "Ansigter og billeder",
+  "de": "Gesichter und Bilder",
+  "nl": "Gezichten en plaatjes",
+  "fr": "Visages et images",
+  "es": "Caras e imágenes",
+  "it": "Facce e immagini",
+  "pt-br": "Rostos e imagens",
+  "pt": "Caras e imagens",
+  "ca": "Cares i imatges",
+  "gl": "Caras e imaxes",
+  "eu": "Aurpegiak eta irudiak"
+ },
+ "description": {
+  "en": "Say “be a robot” and Emkay gets a robot face; “be yourself” brings its own face back. “Show me a star” puts a star on the screen.",
+  "da": "Sig “vær en robot”, så får Emkay et robotansigt; “vær dig selv” giver det eget ansigt tilbage. “Vis mig en stjerne” sætter en stjerne på skærmen.",
+  "de": "Sag „sei ein Roboter“ und Emkay bekommt ein Robotergesicht; „sei du selbst“ bringt sein eigenes zurück. „Zeig mir einen Stern“ zeigt einen Stern.",
+  "nl": "Zeg “wees een robot” en Emkay krijgt een robotgezicht; “wees jezelf” geeft het eigen gezicht terug. “Laat een ster zien” zet een ster op het scherm.",
+  "fr": "Dis « sois un robot » et Emkay prend un visage de robot ; « sois toi-même » lui rend le sien. « Montre-moi une étoile » affiche une étoile.",
+  "es": "Di «sé un robot» y Emkay pone cara de robot; «sé tú mismo» le devuelve la suya. «Enséñame una estrella» pone una estrella en la pantalla.",
+  "it": "Di “sii un robot” ed Emkay prende una faccia da robot; “sii te stesso” gli ridà la sua. “Mostrami una stella” mette una stella sullo schermo.",
+  "pt-br": "Diga “seja um robô” e o Emkay ganha um rosto de robô; “seja você mesmo” devolve o dele. “Me mostre uma estrela” põe uma estrela na tela.",
+  "pt": "Diz “sê um robô” e o Emkay fica com cara de robô; “sê tu próprio” devolve-lhe a dele. “Mostra-me uma estrela” põe uma estrela no ecrã.",
+  "ca": "Digues «sigues un robot» i l'Emkay posa cara de robot; «sigues tu mateix» li torna la seva. «Mostra'm una estrella» posa una estrella a la pantalla.",
+  "gl": "Di «sé un robot» e o Emkay pon cara de robot; «sé ti mesmo» devólvelle a súa. «Amósame unha estrela» pon unha estrela na pantalla.",
+  "eu": "Esan «izan robot bat» eta Emkayk robot-aurpegia jarriko du; «izan zu zeu» esanda bere aurpegia itzuliko zaio. «Erakutsi izar bat» pantailan izar bat jartzen du."
+ },
+ "langs": [
+  "en-US",
+  "da-DK",
+  "de-DE",
+  "nl-NL",
+  "fr-FR",
+  "es-ES",
+  "it-IT",
+  "pt-BR",
+  "pt-PT",
+  "ca-ES",
+  "gl-ES",
+  "eu-ES"
+ ],
+ "workspace": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "emkay_when_said",
+     "x": 30,
+     "y": 30,
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "{\"en-US\": \"be a robot\", \"da-DK\": \"vær en robot\", \"de-DE\": \"sei ein roboter\", \"nl-NL\": \"wees een robot\", \"fr-FR\": \"sois un robot\", \"es-ES\": \"sé un robot\", \"it-IT\": \"sii un robot\", \"pt-BR\": \"seja um robô\", \"pt-PT\": \"sê um robô\", \"ca-ES\": \"sigues un robot\", \"gl-ES\": \"sé un robot\", \"eu-ES\": \"izan robot bat\"}",
+        "fields": {
+         "TEXT": "be a robot"
+        }
+       }
+      },
+      "DO": {
+       "block": {
+        "type": "emkay_face",
+        "fields": {
+         "FACE": "robot",
+         "COLOURS": "ember"
+        },
+        "next": {
+         "block": {
+          "type": "emkay_sound",
+          "fields": {
+           "SOUND": "level_up"
+          },
+          "next": {
+           "block": {
+            "type": "emkay_say",
+            "data": "{\"en-US\": \"Beep boop. I am a robot now.\", \"da-DK\": \"Bip bop. Nu er jeg en robot.\", \"de-DE\": \"Piep piep. Jetzt bin ich ein Roboter.\", \"nl-NL\": \"Piep boep. Nu ben ik een robot.\", \"fr-FR\": \"Bip bip. Maintenant, je suis un robot.\", \"es-ES\": \"Bip bup. Ahora soy un robot.\", \"it-IT\": \"Bip bop. Adesso sono un robot.\", \"pt-BR\": \"Bip bop. Agora sou um robô.\", \"pt-PT\": \"Bip bop. Agora sou um robô.\", \"ca-ES\": \"Bip bop. Ara soc un robot.\", \"gl-ES\": \"Bip bop. Agora son un robot.\", \"eu-ES\": \"Bip bop. Orain robot bat naiz.\"}",
+            "fields": {
+             "TEXT": "Beep boop. I am a robot now."
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "type": "emkay_when_said",
+     "x": 30,
+     "y": 250,
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "{\"en-US\": \"be yourself\", \"da-DK\": \"vær dig selv\", \"de-DE\": \"sei du selbst\", \"nl-NL\": \"wees jezelf\", \"fr-FR\": \"sois toi-même\", \"es-ES\": \"sé tú mismo\", \"it-IT\": \"sii te stesso\", \"pt-BR\": \"seja você mesmo\", \"pt-PT\": \"sê tu próprio\", \"ca-ES\": \"sigues tu mateix\", \"gl-ES\": \"sé ti mesmo\", \"eu-ES\": \"izan zu zeu\"}",
+        "fields": {
+         "TEXT": "be yourself"
+        }
+       }
+      },
+      "DO": {
+       "block": {
+        "type": "emkay_own_face",
+        "next": {
+         "block": {
+          "type": "emkay_say",
+          "data": "{\"en-US\": \"Ah, that's better.\", \"da-DK\": \"Ah, sådan.\", \"de-DE\": \"Ah, schon besser.\", \"nl-NL\": \"Ah, zo is het beter.\", \"fr-FR\": \"Ah, c'est mieux.\", \"es-ES\": \"Ah, mucho mejor.\", \"it-IT\": \"Ah, così va meglio.\", \"pt-BR\": \"Ah, bem melhor.\", \"pt-PT\": \"Ah, assim está melhor.\", \"ca-ES\": \"Ah, molt millor.\", \"gl-ES\": \"Ah, moito mellor.\", \"eu-ES\": \"Ah, hobeto.\"}",
+          "fields": {
+           "TEXT": "Ah, that's better."
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "type": "emkay_when_said",
+     "x": 480,
+     "y": 30,
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "{\"en-US\": \"show me a star\", \"da-DK\": \"vis mig en stjerne\", \"de-DE\": \"zeig mir einen stern\", \"nl-NL\": \"laat een ster zien\", \"fr-FR\": \"montre-moi une étoile\", \"es-ES\": \"enséñame una estrella\", \"it-IT\": \"mostrami una stella\", \"pt-BR\": \"me mostre uma estrela\", \"pt-PT\": \"mostra-me uma estrela\", \"ca-ES\": \"mostra'm una estrella\", \"gl-ES\": \"amósame unha estrela\", \"eu-ES\": \"erakutsi izar bat\"}",
+        "fields": {
+         "TEXT": "show me a star"
+        }
+       }
+      },
+      "DO": {
+       "block": {
+        "type": "emkay_show_emoji",
+        "fields": {
+         "EMOJI": "⭐"
+        },
+        "next": {
+         "block": {
+          "type": "emkay_sound",
+          "fields": {
+           "SOUND": "magic"
+          },
+          "next": {
+           "block": {
+            "type": "emkay_say",
+            "data": "{\"en-US\": \"Look!\", \"da-DK\": \"Se!\", \"de-DE\": \"Schau!\", \"nl-NL\": \"Kijk!\", \"fr-FR\": \"Regarde !\", \"es-ES\": \"¡Mira!\", \"it-IT\": \"Guarda!\", \"pt-BR\": \"Olha!\", \"pt-PT\": \"Olha!\", \"ca-ES\": \"Mira!\", \"gl-ES\": \"Mira!\", \"eu-ES\": \"Begira!\"}",
+            "fields": {
+             "TEXT": "Look!"
+            },
+            "next": {
+             "block": {
+              "type": "emkay_wait",
+              "inputs": {
+               "SECS": {
+                "block": {
+                 "type": "math_number",
+                 "fields": {
+                  "NUM": 3
+                 }
+                }
+               }
+              },
+              "next": {
+               "block": {
+                "type": "emkay_clear_screen"
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   ]
+  }
+ }
+}

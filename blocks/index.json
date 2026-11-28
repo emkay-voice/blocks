@@ -28,7 +28,12 @@
         "answer_is",
         "number_in",
         "show_text",
-        "show_picture"
+        "show_picture",
+        "show_emoji",
+        "show_list",
+        "clear_screen",
+        "face",
+        "own_face"
       ]
     },
     {
@@ -56,6 +61,9 @@
       "id": "play",
       "colour": "#e0663f",
       "blocks": [
+        "note",
+        "drum",
+        "sound",
         "station",
         "read",
         "read_text",

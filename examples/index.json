@@ -180,6 +180,42 @@
   }
  },
  {
+  "id": "music",
+  "icon": "🎵",
+  "name": {
+   "en": "Music",
+   "da": "Musik",
+   "de": "Musik",
+   "nl": "Muziek",
+   "fr": "Musique",
+   "es": "Música",
+   "it": "Musica",
+   "pt-br": "Música",
+   "pt": "Música",
+   "ca": "Música",
+   "gl": "Música",
+   "eu": "Musika"
+  }
+ },
+ {
+  "id": "faces",
+  "icon": "🤖",
+  "name": {
+   "en": "Faces and pictures",
+   "da": "Ansigter og billeder",
+   "de": "Gesichter und Bilder",
+   "nl": "Gezichten en plaatjes",
+   "fr": "Visages et images",
+   "es": "Caras e imágenes",
+   "it": "Facce e immagini",
+   "pt-br": "Rostos e imagens",
+   "pt": "Caras e imagens",
+   "ca": "Cares i imatges",
+   "gl": "Caras e imaxes",
+   "eu": "Aurpegiak eta irudiak"
+  }
+ },
+ {
   "id": "radio",
   "icon": "📻",
   "name": {
