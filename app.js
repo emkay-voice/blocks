@@ -713,6 +713,12 @@ const script = (src) => new Promise((resolve, reject) => {
     history.replaceState(null, "", location.pathname + location.search.replace(/([?&])example=[^&]*&?/, "$1").replace(/[?&]$/, ""));
   }
   // ?open=owner/repo: a skill from a link – the store's "Open in Emkay Blocks" (emkay-voice/dev#4)
+  // a block from the blocks gallery (dev.emkay.ai/gallery/#blocks): its Python first, then Use it
+  const shared = new URLSearchParams(location.search).get("block");
+  if (shared) {
+    history.replaceState(null, "", location.pathname + location.search.replace(/([?&])block=[^&]*&?/, "$1").replace(/[?&]$/, ""));
+    offerBlockFrom(shared).catch(() => alert(t("ui.my.bad_file")));
+  }
   const open = new URLSearchParams(location.search).get("open");
   if (open) {
     history.replaceState(null, "", location.pathname + location.search.replace(/([?&])open=[^&]*&?/, "$1").replace(/[?&]$/, ""));

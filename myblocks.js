@@ -193,31 +193,51 @@ $("mb-delete").onclick = () => {
 // -------------------------------------------------------------- share a block
 /** A block on its own, to share: <name>.emkay-block.json */
 $("mb-export").onclick = () => {
-  const { name, kind, inputs, code, packages } = editing;
+  const { name, kind, inputs, code, packages, description } = editing;
   download(`${EB.pyName(name)}.emkay-block.json`,
-    new Blob([JSON.stringify({ emkayBlock: 1, name, kind, inputs, code, packages }, null, 1)], { type: "application/json" }));
+    new Blob([JSON.stringify({ emkayBlock: 1, name, description: description || "", kind, inputs, code, packages }, null, 1)], { type: "application/json" }));
 };
 
-let offered = null;   // a block from a file, waiting for "Use it"
-$("blockfile").onchange = async () => {
-  const f = $("blockfile").files[0];
-  $("blockfile").value = "";
-  if (!f) return;
-  try {
-    const b = JSON.parse(await f.text());
-    if (b.emkayBlock !== 1 || typeof b.name !== "string" || typeof b.code !== "string" || !Array.isArray(b.inputs)) throw new Error();
-    offered = {
-      name: b.name.slice(0, 40), kind: b.kind === "value" ? "value" : "do", code: b.code,
-      inputs: b.inputs.map((i) => ({ name: String(i.name || "").slice(0, 30), type: i.type === "number" ? "number" : "text" })),
-      packages: (Array.isArray(b.packages) ? b.packages : []).map(String),
-    };
-  } catch { alert(t("ui.my.bad_file")); return; }
-  // what it is, and all of its Python – before anything runs
+let offered = null;   // a block someone shared, waiting for "Use it"
+/** A shared block ({emkayBlock: 1, …}): shown with all of its Python before anything runs. Throws when it isn't one. */
+function offerBlock(b) {
+  if (!b || b.emkayBlock !== 1 || typeof b.name !== "string" || typeof b.code !== "string" || !Array.isArray(b.inputs)) throw new Error("not a block");
+  offered = {
+    name: b.name.slice(0, 40), kind: b.kind === "value" ? "value" : "do", code: b.code,
+    description: String(b.description || "").slice(0, 200),
+    inputs: b.inputs.map((i) => ({ name: String(i.name || "").slice(0, 30), type: i.type === "number" ? "number" : "text" })),
+    packages: (Array.isArray(b.packages) ? b.packages : []).map(String),
+  };
   $("ub-what").textContent = fmt("ui.my.import_what", { name: offered.name });
   $("ub-code").textContent = EB.myBlockPython(offered) +
     (offered.packages.length ? `\n# ${t("ui.my.packages")}: ${offered.packages.join(", ")}` : "");
   $("useblock").showModal();
+}
+$("blockfile").onchange = async () => {
+  const f = $("blockfile").files[0];
+  $("blockfile").value = "";
+  if (!f) return;
+  try { offerBlock(JSON.parse(await f.text())); } catch { alert(t("ui.my.bad_file")); }
 };
+/**
+ * A block shared on GitHub (the blocks gallery on dev.emkay.ai, ?block=):
+ * "owner/repo/path/x.emkay-block.json", or "owner/repo#id" – a block of a
+ * skill made in Blocks (its blocks.json).
+ */
+async function offerBlockFrom(spec) {
+  const m = String(spec).match(/^([\w.-]+)\/([\w.-]+)(?:\/(.+\.emkay-block\.json)|#([\w-]+))$/);
+  if (!m) throw new Error("not a block");
+  const [, owner, repo, file, id] = m;
+  const raw = (path) => fetch(`https://raw.githubusercontent.com/${owner}/${repo}/HEAD/${path}`).then((r) => {
+    if (!r.ok) throw new Error(`${r.status}`);
+    return r.json();
+  });
+  if (file) return offerBlock(await raw(file));
+  const p = await raw("blocks.json");
+  const b = (p.myBlocks || []).find((x) => x.id === id);
+  if (!b) throw new Error("no such block");
+  offerBlock({ emkayBlock: 1, ...b });
+}
 $("ub-use").onclick = () => {
   let name = offered.name, n = 2;
   while (project.myBlocks.some((x) => EB.pyName(x.name) === EB.pyName(name))) name = `${offered.name} ${n++}`;

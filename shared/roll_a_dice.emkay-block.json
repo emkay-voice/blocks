@@ -1,0 +1,9 @@
+{
+ "emkayBlock": 1,
+ "name": "roll a dice with",
+ "description": "A random number from 1 to the number of sides – a dice, a coin (2), a twenty-sided die.",
+ "kind": "value",
+ "inputs": [{ "name": "sides", "type": "number" }],
+ "code": "import random\nreturn random.randint(1, int(sides))",
+ "packages": []
+}
