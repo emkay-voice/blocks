@@ -78,6 +78,8 @@
       "colour": "#2fa38c",
       "blocks": [
         "when_ha",
+        "when_sensor",
+        "sensor",
         "home_assistant",
         "home_assistant_answer",
         "from_the_web"

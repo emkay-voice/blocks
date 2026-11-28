@@ -31,7 +31,9 @@ and the issues here for the blocks to come.
   `ovos.midi.events`), so a skill carries no sound files.
 - **The house and the web** – *Home Assistant: turn on the light in the
   kitchen* says a sentence to Home Assistant's Assist through Emkay's own
-  connection to it (or ovos-phal-plugin-ha-link on any OpenVoiceOS), and
+  connection to it (or ovos-phal-plugin-ha-link on any OpenVoiceOS), the
+  device's own sensors (*the device's battery*, *when the device's … changes*,
+  from ovos-phal-plugin-browser), and
   *from the web* takes one value from a JSON address.
 - **Built on [Blockly](https://blockly.com)** (Apache-2.0, Raspberry Pi
   Foundation), vendored in `vendor/blockly/` – nothing is loaded from

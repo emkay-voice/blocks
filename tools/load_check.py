@@ -32,6 +32,9 @@ for d in sorted(Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/emkay-blocks-ch
     # Home Assistant's Assist (Emkay's link / ovos-phal-plugin-ha-link), answered here
     bus.on("ovos.assist.process", lambda m: bus.emit(m.reply("ovos.assist.process.response",
                                                               {"speech": f"HA heard: {m.data['utterance']}"})))
+    # the device's sensors (#5), answered here: a full battery, charging
+    bus.on("ovos.phal.sensor.get", lambda m: bus.emit(m.response({"sensors": {
+        s: {"state": {"battery_percent": 80}.get(s, True), "attributes": {}} for s in (m.data.get("sensor_ids") or [])}})))
     vocab = []   # something to read (#11): what it told the reading pipeline when it loaded
     bus.on("ovos.common_reading.vocabulary", lambda m: vocab.append(m.data))
     skill = cls(skill_id=skill_id, bus=bus)
@@ -57,9 +60,10 @@ for d in sorted(Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/emkay-blocks-ch
     # the starters and timers (#1, #4): their methods, called now instead of waiting
     # a starter that waits for a message (on the bus, from Home Assistant): the message, sent now
     src = (pkg / "__init__.py").read_text()
-    for kind, method in re.findall(r'self\.add_event\("((?:emkay\.ha|[\w.-]+))", self\.(_(?:on_message|when_ha)\w*)\)', src):
+    for kind, method in re.findall(r'self\.add_event\("((?:emkay\.ha|[\w.-]+))", self\.(_(?:on_message|when_ha|when_sensor)\w*)\)', src):
         said.clear()
-        bus.emit(Message(kind, {"name": "test"}))
+        sensor = re.search(r'def %s\(self, message=None\):\n(?:.*\n)*?.*sensor_id"\) != "(\w+)"' % method, src)
+        bus.emit(Message(kind, {"name": "test", "state": True, "sensor_id": sensor.group(1) if sensor else None}))
         sleep(0.3)
         ok = bool(said)
         bad += not ok

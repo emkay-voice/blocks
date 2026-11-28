@@ -1,0 +1,1 @@
+This block waits for one of the device's sensors to change – like the charger going in. Then the blocks inside it happen.

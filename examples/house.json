@@ -15,18 +15,18 @@
   "eu": "Etxea"
  },
  "description": {
-  "en": "Good night turns off the light through Home Assistant, and the temperature outside comes from the web (Open-Meteo, here for Copenhagen – change the address to your own place). And when an automation in Home Assistant sends emkay.ha.doorbell (action ovos.send_message), Emkay says someone is at the door.",
-  "da": "Godnat slukker lyset gennem Home Assistant, og temperaturen ude kommer fra nettet (Open-Meteo, her for København – ret adressen til dit eget sted). Og når en automatisering i Home Assistant sender emkay.ha.doorbell (handlingen ovos.send_message), siger Emkay, at der er nogen ved døren.",
-  "de": "Gute Nacht schaltet das Licht über Home Assistant aus, und die Temperatur draußen kommt aus dem Web (Open-Meteo, hier für Kopenhagen – trag deinen eigenen Ort ein). Und wenn eine Automation in Home Assistant emkay.ha.doorbell schickt (Aktion ovos.send_message), sagt Emkay, dass jemand an der Tür ist.",
-  "nl": "Welterusten doet het licht uit via Home Assistant, en de temperatuur buiten komt van het web (Open-Meteo, hier voor Kopenhagen – zet je eigen plek in het adres). En als een automatisering in Home Assistant emkay.ha.doorbell stuurt (actie ovos.send_message), zegt Emkay dat er iemand voor de deur staat.",
-  "fr": "Bonne nuit éteint la lumière via Home Assistant, et la température extérieure vient du web (Open-Meteo, ici pour Copenhague – mettez votre propre lieu dans l'adresse). Et quand une automatisation de Home Assistant envoie emkay.ha.doorbell (action ovos.send_message), Emkay dit que quelqu'un est à la porte.",
-  "es": "Buenas noches apaga la luz mediante Home Assistant, y la temperatura exterior viene de la web (Open-Meteo, aquí para Copenhague: cambia la dirección a tu lugar). Y cuando una automatización de Home Assistant envía emkay.ha.doorbell (acción ovos.send_message), Emkay dice que hay alguien en la puerta.",
-  "it": "Buonanotte spegne la luce tramite Home Assistant, e la temperatura esterna arriva dal web (Open-Meteo, qui per Copenaghen – cambia l'indirizzo con il tuo luogo). E quando un'automazione in Home Assistant manda emkay.ha.doorbell (azione ovos.send_message), Emkay dice che c'è qualcuno alla porta.",
-  "pt-br": "Boa noite apaga a luz pelo Home Assistant, e a temperatura lá fora vem da web (Open-Meteo, aqui para Copenhague – troque o endereço pelo seu lugar). E quando uma automação no Home Assistant manda emkay.ha.doorbell (ação ovos.send_message), o Emkay diz que tem alguém na porta.",
-  "pt": "Boa noite apaga a luz através do Home Assistant, e a temperatura lá fora vem da web (Open-Meteo, aqui para Copenhaga – muda o endereço para o teu sítio). E quando uma automação no Home Assistant envia emkay.ha.doorbell (ação ovos.send_message), o Emkay diz que está alguém à porta.",
-  "ca": "Bona nit apaga el llum amb el Home Assistant, i la temperatura de fora ve del web (Open-Meteo, aquí per a Copenhaguen: canvia l'adreça al teu lloc). I quan una automatització de Home Assistant envia emkay.ha.doorbell (acció ovos.send_message), l'Emkay diu que hi ha algú a la porta.",
-  "gl": "Boas noites apaga a luz a través de Home Assistant, e a temperatura de fóra vén da web (Open-Meteo, aquí para Copenhague: cambia o enderezo ao teu lugar). E cando unha automatización de Home Assistant envía emkay.ha.doorbell (acción ovos.send_message), o Emkay di que hai alguén na porta.",
-  "eu": "Gabonek argia itzaltzen dute Home Assistant bidez, eta kanpoko tenperatura webetik dator (Open-Meteo, hemen Kopenhagerako: aldatu helbidea zure tokira). Eta Home Assistant-eko automatizazio batek emkay.ha.doorbell bidaltzen duenean (ovos.send_message ekintza), Emkayk norbait atean dagoela esaten du."
+  "en": "Good night turns off the light through Home Assistant, and the temperature outside comes from the web (Open-Meteo, here for Copenhagen – change the address to your own place). And when an automation in Home Assistant sends emkay.ha.doorbell (action ovos.send_message), Emkay says someone is at the door. Ask “how is your battery”, and when the charger goes in, it says thanks (the device's sensors).",
+  "da": "Godnat slukker lyset gennem Home Assistant, og temperaturen ude kommer fra nettet (Open-Meteo, her for København – ret adressen til dit eget sted). Og når en automatisering i Home Assistant sender emkay.ha.doorbell (handlingen ovos.send_message), siger Emkay, at der er nogen ved døren. Spørg “hvordan har dit batteri det”, og når laderen sættes i, siger den tak (enhedens sensorer).",
+  "de": "Gute Nacht schaltet das Licht über Home Assistant aus, und die Temperatur draußen kommt aus dem Web (Open-Meteo, hier für Kopenhagen – trag deinen eigenen Ort ein). Und wenn eine Automation in Home Assistant emkay.ha.doorbell schickt (Aktion ovos.send_message), sagt Emkay, dass jemand an der Tür ist. Frag „wie voll ist dein Akku“, und wenn das Ladegerät drankommt, bedankt es sich (die Sensoren des Geräts).",
+  "nl": "Welterusten doet het licht uit via Home Assistant, en de temperatuur buiten komt van het web (Open-Meteo, hier voor Kopenhagen – zet je eigen plek in het adres). En als een automatisering in Home Assistant emkay.ha.doorbell stuurt (actie ovos.send_message), zegt Emkay dat er iemand voor de deur staat. Vraag “hoe vol is je batterij”, en als de lader erin gaat, zegt hij bedankt (de sensoren van het apparaat).",
+  "fr": "Bonne nuit éteint la lumière via Home Assistant, et la température extérieure vient du web (Open-Meteo, ici pour Copenhague – mettez votre propre lieu dans l'adresse). Et quand une automatisation de Home Assistant envoie emkay.ha.doorbell (action ovos.send_message), Emkay dit que quelqu'un est à la porte. Demande « comment va ta batterie », et quand on branche le chargeur, il dit merci (les capteurs de l'appareil).",
+  "es": "Buenas noches apaga la luz mediante Home Assistant, y la temperatura exterior viene de la web (Open-Meteo, aquí para Copenhague: cambia la dirección a tu lugar). Y cuando una automatización de Home Assistant envía emkay.ha.doorbell (acción ovos.send_message), Emkay dice que hay alguien en la puerta. Pregunta «cómo va tu batería», y cuando se enchufa el cargador, da las gracias (los sensores del dispositivo).",
+  "it": "Buonanotte spegne la luce tramite Home Assistant, e la temperatura esterna arriva dal web (Open-Meteo, qui per Copenaghen – cambia l'indirizzo con il tuo luogo). E quando un'automazione in Home Assistant manda emkay.ha.doorbell (azione ovos.send_message), Emkay dice che c'è qualcuno alla porta. Chiedi “come sta la tua batteria”, e quando si attacca il caricatore ringrazia (i sensori del dispositivo).",
+  "pt-br": "Boa noite apaga a luz pelo Home Assistant, e a temperatura lá fora vem da web (Open-Meteo, aqui para Copenhague – troque o endereço pelo seu lugar). E quando uma automação no Home Assistant manda emkay.ha.doorbell (ação ovos.send_message), o Emkay diz que tem alguém na porta. Pergunte “como está sua bateria”, e quando o carregador é ligado ele agradece (os sensores do aparelho).",
+  "pt": "Boa noite apaga a luz através do Home Assistant, e a temperatura lá fora vem da web (Open-Meteo, aqui para Copenhaga – muda o endereço para o teu sítio). E quando uma automação no Home Assistant envia emkay.ha.doorbell (ação ovos.send_message), o Emkay diz que está alguém à porta. Pergunta “como está a tua bateria”, e quando se liga o carregador agradece (os sensores do aparelho).",
+  "ca": "Bona nit apaga el llum amb el Home Assistant, i la temperatura de fora ve del web (Open-Meteo, aquí per a Copenhaguen: canvia l'adreça al teu lloc). I quan una automatització de Home Assistant envia emkay.ha.doorbell (acció ovos.send_message), l'Emkay diu que hi ha algú a la porta. Pregunta «com va la teva bateria», i quan s'endolla el carregador dona les gràcies (els sensors del dispositiu).",
+  "gl": "Boas noites apaga a luz a través de Home Assistant, e a temperatura de fóra vén da web (Open-Meteo, aquí para Copenhague: cambia o enderezo ao teu lugar). E cando unha automatización de Home Assistant envía emkay.ha.doorbell (acción ovos.send_message), o Emkay di que hai alguén na porta. Pregunta «como vai a túa batería», e cando se enchufa o cargador dá as grazas (os sensores do dispositivo).",
+  "eu": "Gabonek argia itzaltzen dute Home Assistant bidez, eta kanpoko tenperatura webetik dator (Open-Meteo, hemen Kopenhagerako: aldatu helbidea zure tokira). Eta Home Assistant-eko automatizazio batek emkay.ha.doorbell bidaltzen duenean (ovos.send_message ekintza), Emkayk norbait atean dagoela esaten du. Galdetu «nola dago zure bateria», eta kargagailua konektatzean eskerrak ematen ditu (gailuaren sentsoreak)."
  },
  "langs": [
   "en-US",
@@ -279,6 +279,85 @@
        }
       }
      }
+    },
+    {
+     "type": "emkay_when_said",
+     "x": 480,
+     "y": 600,
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "{\"en-US\": \"how is your battery\", \"da-DK\": \"hvordan har dit batteri det\", \"de-DE\": \"wie voll ist dein akku\", \"nl-NL\": \"hoe vol is je batterij\", \"fr-FR\": \"comment va ta batterie\", \"es-ES\": \"cómo va tu batería\", \"it-IT\": \"come sta la tua batteria\", \"pt-BR\": \"como está sua bateria\", \"pt-PT\": \"como está a tua bateria\", \"ca-ES\": \"com va la teva bateria\", \"gl-ES\": \"como vai a túa batería\", \"eu-ES\": \"nola dago zure bateria\"}",
+        "fields": {
+         "TEXT": "how is your battery"
+        }
+       }
+      },
+      "DO": {
+       "block": {
+        "type": "variables_set",
+        "fields": {
+         "VAR": {
+          "id": "v_battery"
+         }
+        },
+        "inputs": {
+         "VALUE": {
+          "block": {
+           "type": "emkay_sensor",
+           "fields": {
+            "SENSOR": "battery_percent"
+           }
+          }
+         }
+        },
+        "next": {
+         "block": {
+          "type": "emkay_say",
+          "data": "{\"en-US\": \"My battery is at {battery} percent.\", \"da-DK\": \"Mit batteri er på {battery} procent.\", \"de-DE\": \"Mein Akku ist bei {battery} Prozent.\", \"nl-NL\": \"Mijn batterij staat op {battery} procent.\", \"fr-FR\": \"Ma batterie est à {battery} pour cent.\", \"es-ES\": \"Mi batería está al {battery} por ciento.\", \"it-IT\": \"La mia batteria è al {battery} per cento.\", \"pt-BR\": \"Minha bateria está em {battery} por cento.\", \"pt-PT\": \"A minha bateria está a {battery} por cento.\", \"ca-ES\": \"La meva bateria és al {battery} per cent.\", \"gl-ES\": \"A miña batería está ao {battery} por cento.\", \"eu-ES\": \"Nire bateria ehuneko {battery}ean dago.\"}",
+          "fields": {
+           "TEXT": "My battery is at {battery} percent."
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "type": "emkay_when_sensor",
+     "x": 480,
+     "y": 800,
+     "fields": {
+      "SENSOR": "battery_charging"
+     },
+     "inputs": {
+      "DO": {
+       "block": {
+        "type": "controls_if",
+        "inputs": {
+         "IF0": {
+          "block": {
+           "type": "emkay_message_data",
+           "fields": {
+            "KEY": "state"
+           }
+          }
+         },
+         "DO0": {
+          "block": {
+           "type": "emkay_say",
+           "data": "{\"en-US\": \"Thanks for the charge!\", \"da-DK\": \"Tak for strømmen!\", \"de-DE\": \"Danke für den Strom!\", \"nl-NL\": \"Bedankt voor de stroom!\", \"fr-FR\": \"Merci pour la recharge !\", \"es-ES\": \"¡Gracias por la carga!\", \"it-IT\": \"Grazie per la ricarica!\", \"pt-BR\": \"Valeu pela carga!\", \"pt-PT\": \"Obrigado pela carga!\", \"ca-ES\": \"Gràcies per la càrrega!\", \"gl-ES\": \"Grazas pola carga!\", \"eu-ES\": \"Eskerrik asko kargagatik!\"}",
+           "fields": {
+            "TEXT": "Thanks for the charge!"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
     }
    ]
   },
@@ -290,6 +369,10 @@
    {
     "name": "inside",
     "id": "v_inside"
+   },
+   {
+    "name": "battery",
+    "id": "v_battery"
    }
   ]
  }

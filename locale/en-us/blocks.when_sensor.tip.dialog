@@ -1,0 +1,1 @@
+Runs when one of the device's sensors changes – the charger goes in, the phone is turned or put down. “The message's state” is the new reading.
