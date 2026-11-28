@@ -47,6 +47,19 @@ and the issues here for the blocks to come.
 - **Emkay next to the blocks** – *Try it* puts the skill into Emkay
   (app.emkay.ai with `?dev`, the same bridge as [Emkay Code](https://dev.emkay.ai/code)),
   and it reloads as you change the blocks.
+- **Emkay shows how it's made** – *Show me how* (or the Emkay icon next to an
+  example) puts the skill's blocks down again one at a time, in the order a
+  skill is put together, while Emkay explains each one in its own voice, in
+  the skill's language – what it listens for, what it says, the Python inside
+  a function block – and the code tab grows along. Every example, a skill
+  opened from GitHub or the store, or your own, becomes a lesson
+  (`?example=<id>&teach`). [#12](https://github.com/emkay-voice/blocks/issues/12)
+- **Make it by talking** – *🎙️ Make it by talking*: Emkay asks what someone
+  should say, what it should answer, and whether it should ask something or
+  do something in the house – you answer aloud (Emkay lends Blocks its ears
+  meanwhile) or type – and the blocks appear as you go, Emkay saying what
+  each new one does before the next question. Your answers fill in a plan
+  (`plan.js`), and the plan becomes ordinary blocks. [#12](https://github.com/emkay-voice/blocks/issues/12)
 - **The code** – the *The code* tab shows the skill's files as the tree
   they are in the repository, the Python first, as you snap blocks
   together. Want more? Take the skill to [Emkay Code](https://dev.emkay.ai/code);
@@ -128,6 +141,9 @@ Python → all the code, and back.
 | On to Emkay Code | `toDev` in `app.js`; Emkay Code's side is in [code](https://github.com/emkay-voice/code) |
 | The Python editor and the package guide | `pyhelp.js`, `blocks/packages.json`, VS Code's editor in `vendor/monaco/` (`tools/build_monaco.sh`) |
 | Emkay next to the blocks | `emkay.js` (Emkay's side: `web/dev.js` in [emkay-voice/emkay](https://github.com/emkay-voice/emkay)) |
+| *Show me how* – the teacher; what each block says is `blocks.<block>.teach` (`teach.blockly.<type>` for Blockly's own) | `teacher.js` |
+| *Make it by talking* – the conversation (`talk.*` texts: what Emkay asks, `talk.w.*` the words it listens for) | `talk.js` |
+| A skill as a plan → blocks (for the conversation, and a language model later) | `plan.js` |
 | Download skill | `zip.js` |
 | Examples | `examples/` |
 | Blocks' function blocks for others (Emkay Code's *Insert a block*) | `tools/library.js` → `blocks.emkay.ai/library.json` |
