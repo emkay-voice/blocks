@@ -270,5 +270,6 @@ window.Teacher = (() => {
     else if (e.key === " ") { e.preventDefault(); $("ls-pause").click(); }
   });
 
-  return { start, get busy() { return !!lesson; } };
+  // explain: what Emkay says about a block – also while you make a skill by talking (talk.js)
+  return { start, explain, get busy() { return !!lesson; } };
 })();

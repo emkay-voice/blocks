@@ -11,6 +11,7 @@ const Blockly = require("blockly");
 const python = require("blockly/python");
 const EB = require("../blocks/core.js");
 const G = require("../generator.js");
+const EmkayPlan = require("../plan.js");
 const { texts } = require("./build.js");
 
 const out = process.argv[2] || "/tmp/emkay-blocks-check";
@@ -75,5 +76,28 @@ for (const lang of Object.keys(TEXTS)) {
     if (problems.length) bad++;
     w.dispose();
   }
+  // a plan – what "make it by talking" fills in (plan.js, #12) – makes blocks that make a skill
+  if (lang !== "en-us") continue;
+  const plan = EmkayPlan.toWorkspace({ title: "Good night", lang: "en-US", when: [
+    { said: ["good night", "we are going to bed"], do: [
+      { say: "Sleep well!" }, { ask: "What's your name?", into: "name" }, { say: "Sweet dreams, {name}." },
+      { house: "turn off the lights in the living room" }, { say_one_of: ["See you tomorrow.", "Good night."] },
+      { show: "Zzz" }, { wait: 1 }] },
+    { asked: ["what is the best pizza"], answer: "Margherita, of course." }] });
+  const pw = new Blockly.Workspace();
+  Blockly.serialization.workspaces.load(plan.workspace, pw);
+  const ps = G.skill(python, pw, { ...plan, author: "emkay-voice", lang: "en-US" });
+  const pdir = path.join(out, "plan.en");
+  fs.rmSync(pdir, { recursive: true, force: true });
+  for (const [p, text] of Object.entries(ps.files)) {
+    fs.mkdirSync(path.dirname(path.join(pdir, p)), { recursive: true });
+    fs.writeFileSync(path.join(pdir, p), text);
+  }
+  fs.writeFileSync(path.join(pdir, "skill_id"), ps.skillId);
+  fs.writeFileSync(path.join(pdir, "requirements.txt"), ps.requirements.map((r) => r + "\n").join(""));
+  const pp = ps.problems.map((p) => p.key + (p.lang ? ` ${p.lang}` : ""));
+  console.log(`${pp.length ? "✗" : "✓"} ${lang}: a plan → ${ps.skillId}, ${pw.getAllBlocks(false).length} blocks` + (pp.length ? ` – ${pp.join(", ")}` : ""));
+  if (pp.length) bad++;
+  pw.dispose();
 }
 process.exit(bad ? 1 : 0);

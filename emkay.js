@@ -1,7 +1,7 @@
 // Emkay next to the blocks: app.emkay.ai with ?dev in a frame, driven the
 // same way as Emkay Code drives it (emkay-voice/emkay web/dev.js):
 //
-//   to Emkay    {emkayDev: 1, op, id?, ...}   hello, load, say, speak, translate, lang, python
+//   to Emkay    {emkayDev: 1, op, id?, ...}   hello, load, say, speak, listen, translate, lang, python
 //   from Emkay  {emkayDev: 1, op, ...}        hello, result, bus, log
 //
 // Emkay can't write first – it learns who we are from our first message –
@@ -98,7 +98,9 @@ const EmkayBridge = (() => {
     unload: (skillId) => op("unload", { skillId }),
     say: (text) => op("say", { text }),
     /** Emkay says this itself, in its voice (the teacher, emkay-voice/blocks#12); done: recognizer_loop:audio_output_end. */
-    speak: (text) => op("speak", { text }),
+    speak: (text, listen = false) => op("speak", { text, listen }),
+    /** While on, what is said (or typed) in Emkay comes here as the bus message emkay.dev.heard – not to its skills (talk.js). */
+    listen: (on) => op("listen", { on: !!on }),
     /** Python in Emkay's OVOS (runPythonAsync); its last value, as text. */
     python: (code) => op("python", { code }),
     /** {lang, files: {name: text}} – the skill's en-US files, translated on the device. */
