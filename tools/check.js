@@ -243,6 +243,34 @@ for (const lang of Object.keys(TEXTS)) {
   console.log(`${cok ? "✓" : "✗"} ${lang}: when we're talking, keep the conversation going → ${cs.skillId}` + (cp.length ? ` – ${cp.join(", ")}` : ""));
   if (!cok) bad++;
   cw.dispose();
+  // the screen (#44): a title and a text, a table, it worked, busy – a sentence each, in one skill
+  const sw = new Blockly.Workspace();
+  const txt = (v) => ({ block: { type: "text", fields: { TEXT: v } } });
+  const list = (...xs) => ({ block: { type: "lists_create_with", extraState: { itemCount: xs.length }, inputs: Object.fromEntries(xs.map((x, i) => [`ADD${i}`, x])) } });
+  const when = (y, said, block) => ({ type: "emkay_when_said", x: 0, y, inputs: {
+    SENTENCES: { block: { type: "emkay_sentence", data: JSON.stringify({ "en-US": said }) } },
+    DO: { block: { ...block, next: { block: { type: "emkay_say", fields: { TEXT: "There" } } } } } } });
+  Blockly.serialization.workspaces.load({ blocks: { languageVersion: 0, blocks: [
+    when(0, "show the recipe", { type: "emkay_show_titled", inputs: { TITLE: txt("Pancakes"), TEXT: txt("Eggs, milk and flour") } }),
+    when(200, "show the scores", { type: "emkay_show_table", inputs: { TITLE: txt("Scores"), COLUMNS: list(txt("Name"), txt("Points")),
+      ROWS: list(list(txt("Ann"), txt("3")), txt("Bo")) } }),
+    when(400, "did it work", { type: "emkay_show_done", fields: { HOW: "True" }, inputs: { TEXT: txt("The lights are on") } }),
+    when(600, "are you busy", { type: "emkay_show_busy", inputs: { TEXT: txt("Fetching the news") } })] } }, sw);
+  const ss = G.skill(python, sw, { title: "On Screen", langs: ["en-US"], author: "emkay-voice", lang: "en-US", myBlocks: [] });
+  const sdir = path.join(out, "on_screen.en");
+  fs.rmSync(sdir, { recursive: true, force: true });
+  for (const [p, text] of Object.entries(ss.files)) {
+    fs.mkdirSync(path.dirname(path.join(sdir, p)), { recursive: true });
+    fs.writeFileSync(path.join(sdir, p), text);
+  }
+  fs.writeFileSync(path.join(sdir, "skill_id"), ss.skillId);
+  fs.writeFileSync(path.join(sdir, "requirements.txt"), ss.requirements.map((r) => r + "\n").join(""));
+  const sp = ss.problems.map((p) => p.key + (p.lang ? ` ${p.lang}` : ""));
+  const spy = ss.files[`${ss.module}/__init__.py`];
+  const sok = !sp.length && ["show_text(str(text), title=", 'show_page("SYSTEM_table")', "show_status_animation(", "show_loading_animation("].every((x) => spy.includes(x));
+  console.log(`${sok ? "✓" : "✗"} ${lang}: a title and a text, a table, it worked, busy → ${ss.skillId}` + (sp.length ? ` – ${sp.join(", ")}` : ""));
+  if (!sok) bad++;
+  sw.dispose();
   // … and in two languages – what describing it to a model gives, translated on the device (model.js)
   const two = EmkayPlan.toWorkspace({ title: { "en-US": "Hello", "da-DK": "Hej" }, lang: "da-DK", when: [
     { said: [{ "en-US": "hello emkay", "da-DK": "hej emkay" }], do: [{ say: { "en-US": "Hello there!", "da-DK": "Hej med dig!" } }] }] });
