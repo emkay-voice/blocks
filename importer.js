@@ -313,6 +313,8 @@ _json.dumps(_ns["analyze"](${JSON.stringify(src)}, ${JSON.stringify(reserved)}),
         case "for": return { type: "emkay_for_each", fields: { NAME: st.var }, inputs: { LIST: { block: val(st.iter) }, ...into("DO", st.body) } };
         case "while": return { type: "controls_whileUntil", fields: { MODE: "WHILE" }, inputs: { BOOL: { block: cond(st.test) }, ...into("DO", st.body) } };
         case "set": return { type: "emkay_local_set", fields: { NAME: st.var }, inputs: { VALUE: { block: val(st.value) } } };
+        case "block": return { type: st.type, ...(st.fields ? { fields: st.fields } : {}),   // Show's own blocks (#44)
+          ...(st.inputs ? { inputs: Object.fromEntries(Object.entries(st.inputs).map(([k, v]) => [k, { block: val(v) }])) } : {}) };
         case "log": return { type: "emkay_log", fields: { LEVEL: st.level }, inputs: { TEXT: { block: val(st.value) } } };   // #38
         case "return": return { type: "emkay_give_back", ...(st.value ? { inputs: { VALUE: { block: val(st.value) } } } : {}) };
         case "call": {

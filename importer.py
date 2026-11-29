@@ -108,6 +108,33 @@ def spec_of(code, params, fnames):
             return LOG_LEVELS[f.attr]
         return None
 
+    def gui_block(c):   # skill.gui.show_text(x) …: Show's own block (#44), or None
+        f = c.func if isinstance(c, ast.Call) else None
+        if not (isinstance(f, ast.Attribute) and isinstance(f.value, ast.Attribute) and f.value.attr == "gui"
+                and isinstance(f.value.value, ast.Name) and f.value.value.id in ("skill", "self")):
+            return None
+        if any(isinstance(a, ast.Starred) for a in c.args):
+            return None
+        kw = {k.arg: k.value for k in c.keywords}
+        args = list(c.args)
+        name = f.attr
+        if name == "show_text" and len(args) == 1 and not kw:
+            return {"t": "block", "type": "emkay_show_text", "inputs": {"VALUE": val(args[0])}}
+        if name == "show_text" and 1 <= len(args) <= 2 and set(kw) <= {"title"} and len(args) + len(kw) == 2:
+            title = args[1] if len(args) == 2 else kw["title"]
+            return {"t": "block", "type": "emkay_show_titled", "inputs": {"TITLE": val(title), "TEXT": val(args[0])}}
+        if (name == "show_image" and len(args) == 1 and not kw and isinstance(args[0], ast.Constant)
+                and isinstance(args[0].value, str)):
+            return {"t": "block", "type": "emkay_show_picture", "fields": {"URL": args[0].value}}
+        if name == "show_loading_animation" and len(args) == 1 and not kw:
+            return {"t": "block", "type": "emkay_show_busy", "inputs": {"TEXT": val(args[0])}}
+        if (name == "show_status_animation" and len(args) == 2 and not kw and isinstance(args[1], ast.Constant)
+                and isinstance(args[1].value, bool)):
+            return {"t": "block", "type": "emkay_show_done", "fields": {"HOW": str(args[1].value)}, "inputs": {"TEXT": val(args[0])}}
+        if name in ("release", "clear") and not args and not kw:
+            return {"t": "block", "type": "emkay_clear_screen"}
+        return None
+
     def val(e):
         if isinstance(e, ast.Constant):
             if isinstance(e.value, bool):
@@ -162,6 +189,8 @@ def spec_of(code, params, fnames):
             elif isinstance(st, ast.Expr) and own_call(st.value):
                 out.append({"t": "call", "fname": st.value.func.id, "args": [val(a) for a in st.value.args[1:]],
                             "code": ast.unparse(st)})
+            elif isinstance(st, ast.Expr) and gui_block(st.value):
+                out.append(gui_block(st.value))
             elif isinstance(st, ast.Expr) and log_call(st.value):
                 out.append({"t": "log", "level": log_call(st.value), "value": val(st.value.args[0])})
             elif isinstance(st, ast.Pass):
