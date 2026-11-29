@@ -1,0 +1,1 @@
+Aquest bloc respon preguntes la resposta de les quals troba la mateixa skill. Quan algú pregunta alguna cosa, el bloc de dins rep la pregunta, i el que retorna és la meva resposta.

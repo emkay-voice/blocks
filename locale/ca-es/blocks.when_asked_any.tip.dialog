@@ -1,0 +1,1 @@
+La skill troba ella mateixa la resposta, a partir del que s'ha preguntat: un text, o un text i com n'està de segura (0 a 1). Sense resposta, l'OpenVoiceOS pregunta a les altres skills.

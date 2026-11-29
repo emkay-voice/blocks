@@ -1,0 +1,1 @@
+The skill works out the answer itself, from what was asked: a text, or a text and how sure it is (0 to 1). With no answer, OpenVoiceOS asks the other skills.

@@ -653,7 +653,9 @@ function showImported(r) {
     }
     // the other kinds (#1): what became their blocks, and what is still its own Python
     for (const k of ["asked", "nobody", "play"]) if (r.kinds?.[k]) html += `<p>${fmt(`ui.import.made_${k}`, { n: r.kinds[k] })}</p>`;
-    if ((r.kindsSeen || []).some((k) => !r.kinds?.[k])) html += `<p>${t("ui.import.kind_own")}</p>`;
+    // its own answers (@common_query, #29) are in "when someone asks something"
+    if (r.kinds?.askedAny) html += `<p>${t("ui.import.made_asked_any")}</p>`;
+    if ((r.kindsSeen || []).some((k) => !r.kinds?.[k] && !(k === "asked" && r.kinds?.askedAny))) html += `<p>${t("ui.import.kind_own")}</p>`;
     if (r.skipped.length) {
       html += `<p>${t("ui.import.python")}</p><ul>` + r.skipped.map((s) =>
         `<li><code>${esc(s.name)}</code> – ${esc(s.what === "adapt" ? t("ui.import.kind_adapt") : s.what === "lifecycle" ? t("ui.import.kind_lifecycle") : "@" + s.what)}</li>`).join("") + "</ul>";
@@ -661,6 +663,11 @@ function showImported(r) {
     if (r.files) html += `<p>${fmt("ui.import.files", { n: r.files })}</p>`;
     // its own sounds and pictures (#24): under Play and Show; those too big stay behind
     if (r.media) html += `<p>${fmt("ui.import.media", { n: r.media })}</p>`;
+    // Adapt intents made into sentences (#30): worth a look, and the words that couldn't come along
+    for (const n of r.adapt || []) {
+      html += `<p>${fmt("ui.import.adapt", { name: esc(n.name) })}` +
+        (n.optional.length ? ` ${fmt("ui.import.adapt_optional", { words: n.optional.map((w) => `<code>${esc(w)}</code>`).join(", ") })}` : "") + "</p>";
+    }
     if (r.tooBig?.length) html += `<p>${t("ui.import.media_big")}</p><ul>` + r.tooBig.map((p) => `<li><code>${esc(p)}</code></li>`).join("") + "</ul>";
   }
   html += `<p>${t("ui.import.try")}</p>`;

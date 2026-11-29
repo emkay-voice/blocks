@@ -101,6 +101,12 @@ for d in sorted(Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/emkay-blocks-ch
                 ok = bool(got and got[0] and "{" not in got[0])
                 bad += not ok
                 print(f"   {'✓' if ok else '✗'} {lang_dir.name} asked “{question}”: {got}")
+        # answers it works out itself (#29): "what is … backwards" is answered from what was asked
+        if re.search(r"_answers_\d|for answer in \(lambda", src):
+            got = skill.match_common_query("what is hello backwards", "en-US")
+            ok = bool(got and got[0] == "olleh")
+            bad += not ok
+            print(f"   {'✓' if ok else '✗'} asked something: {got}")
     # a fallback (#1): a sentence with one of its words is taken and spoken to; one without isn't
     sleep(0.3)
     if getattr(skill, "_fallback_handlers", None):

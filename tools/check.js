@@ -146,6 +146,29 @@ for (const lang of Object.keys(TEXTS)) {
   console.log(`${lok ? "✓" : "✗"} ${lang}: when Emkay starts, someone says stop, the skill closes → ${ls.skillId}` + (lp.length ? ` – ${lp.join(", ")}` : ""));
   if (!lok) bad++;
   lw.dispose();
+  // when someone asks something (#29): the answer worked out from what was asked – next to a fixed one
+  const aw = new Blockly.Workspace();
+  const backwards = { id: "backwards", name: "backwards", kind: "value", inputs: [{ name: "question", type: "text" }], packages: [],
+    code: 'import re\nm = re.match(r"what is (\\w+) backwards", question or "")\nreturn m.group(1)[::-1] if m else None' };
+  EB.defineMyBlocks(Blockly, python, [backwards]);
+  Blockly.serialization.workspaces.load({ blocks: { languageVersion: 0, blocks: [
+    { type: "emkay_when_asked", x: 0, y: 0, data: JSON.stringify({ "en-US": "In the hall." }), fields: { TEXT: "In the hall." },
+      inputs: { SENTENCES: { block: { type: "emkay_sentence", data: JSON.stringify({ "en-US": "where are my keys" }) } } } },
+    { type: "emkay_when_asked_any", x: 0, y: 150, inputs: { ANSWER: { block: { type: "emkay_my_backwards", inputs: { IN_0: { block: { type: "emkay_asked" } } } } } } }] } }, aw);
+  const as = G.skill(python, aw, { title: "Backwards", langs: ["en-US"], author: "emkay-voice", lang: "en-US", myBlocks: [backwards] });
+  const adir = path.join(out, "backwards.en");
+  fs.rmSync(adir, { recursive: true, force: true });
+  for (const [p, text] of Object.entries(as.files)) {
+    fs.mkdirSync(path.dirname(path.join(adir, p)), { recursive: true });
+    fs.writeFileSync(path.join(adir, p), text);
+  }
+  fs.writeFileSync(path.join(adir, "skill_id"), as.skillId);
+  fs.writeFileSync(path.join(adir, "requirements.txt"), as.requirements.map((r) => r + "\n").join(""));
+  const ap = as.problems.map((p) => p.key + (p.lang ? ` ${p.lang}` : ""));
+  const aok = !ap.length && (as.files[`${as.module}/__init__.py`].match(/@common_query\(\)/g) || []).length === 1;
+  console.log(`${aok ? "✓" : "✗"} ${lang}: when someone asks, and when someone asks something → ${as.skillId}` + (ap.length ? ` – ${ap.join(", ")}` : ""));
+  if (!aok) bad++;
+  aw.dispose();
   // … and in two languages – what describing it to a model gives, translated on the device (model.js)
   const two = EmkayPlan.toWorkspace({ title: { "en-US": "Hello", "da-DK": "Hej" }, lang: "da-DK", when: [
     { said: [{ "en-US": "hello emkay", "da-DK": "hej emkay" }], do: [{ say: { "en-US": "Hello there!", "da-DK": "Hej med dig!" } }] }] });

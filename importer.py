@@ -66,6 +66,29 @@ def is_self_call(node, names=None):
             and (names is None or node.func.attr in names))
 
 
+def adapt_of(call):
+    """IntentBuilder("x").require("A").optionally("B").one_of("C", "D") -> what it needs, or None."""
+    need, optional, one_of = [], [], []
+    n = call
+    while isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute):
+        args = [a.value for a in n.args if isinstance(a, ast.Constant) and isinstance(a.value, str)]
+        if n.func.attr == "require" and args:
+            need.insert(0, args[0])
+        elif n.func.attr == "optionally" and args:
+            optional.insert(0, args[0])
+        elif n.func.attr == "one_of" and args:
+            one_of.insert(0, args)
+        elif n.func.attr not in ("build", "exclude"):
+            return None
+        n = n.func.value
+    if not (isinstance(n, ast.Call) and (getattr(n.func, "id", None) or getattr(n.func, "attr", None)) == "IntentBuilder"
+            and n.args and isinstance(n.args[0], ast.Constant)):
+        return None
+    if not need and not one_of:
+        return None
+    return {"name": str(n.args[0].value), "require": need, "optionally": optional, "one_of": one_of}
+
+
 def slot_of(node):
     """message.data.get("k"[, …]) / message.data["k"] -> "k"."""
     if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "get"
@@ -284,6 +307,9 @@ def analyze(source, reserved=()):
                 a = d.args[0]
                 if isinstance(a, ast.Constant) and isinstance(a.value, str) and a.value.endswith(".intent"):
                     intent = a.value[:-len(".intent")]
+                elif adapt_of(a):
+                    # an Adapt intent (keywords): its words become sentences (importer.js) – "tell me about {country}"
+                    intent = {"adapt": adapt_of(a)}
                 else:
                     skipped.append({"what": "adapt", "name": node.name})
                     intent = False
@@ -296,6 +322,11 @@ def analyze(source, reserved=()):
             handlers.append((None, node))      # a starter (#23): its blocks are made as a handler's
         elif not decos and node.name == "can_stop":
             helper_nodes.append(node)          # the stop block's "if": a block of its own
+        elif "common_query" in kinds and not intent:
+            # answers questions (@common_query): the answer is an own block – "when someone asks something"
+            node._emkay = {"common_query"}
+            helper_nodes.append(node)
+            skipped.append({"what": "common_query", "name": node.name})
         elif node.name not in LIFECYCLE and kinds and kinds <= {"staticmethod", "property", "classmethod"}:
             node._emkay = kinds        # helpers too: self.x / self.f() become calls of own blocks
             helper_nodes.append(node)
@@ -408,7 +439,10 @@ def analyze(source, reserved=()):
                 continue
             pending.append(s)
         flush()
-        out = {"intent": intent, "name": node.name, "words": words(node.name), "steps": steps,
+        adapt = intent.get("adapt") if isinstance(intent, dict) else None
+        if adapt:
+            intent = "adapt:" + adapt["name"]
+        out = {"intent": intent, "name": node.name, "words": words(node.name), "steps": steps, "adapt": adapt,
                "vars": {k: v for k, v in local_attr.items()}}
         if intent is None:
             out["starter"] = STARTERS[node.name]
@@ -442,7 +476,8 @@ def analyze(source, reserved=()):
         uses_folder[0] |= "folder" in rw.problems
         returns = any(isinstance(n, ast.Return) and n.value is not None for s in body for n in ast.walk(s))
         fname = props.get(node.name) or (helpers if is_method else funcs)[node.name]
-        out_helpers.append({"name": node.name, "fname": fname, "can_stop": is_method and node.name == "can_stop", "words": fname.replace("_", " "), "inputs": args,
+        out_helpers.append({"name": node.name, "fname": fname, "can_stop": is_method and node.name == "can_stop",
+                            "answers": "common_query" in getattr(node, "_emkay", ()), "words": fname.replace("_", " "), "inputs": args,
                             "defaults": {a: defaults[a] for a in args if a in defaults},
                             "code": code, "doc": " ".join((doc or "").split()), "value": returns, "message": "message" in rw.problems and "message" not in args})
 
