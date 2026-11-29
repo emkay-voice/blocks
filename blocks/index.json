@@ -63,6 +63,10 @@
         "show_emoji",
         "own_picture",
         "show_list",
+        "show_titled",
+        "show_table",
+        "show_done",
+        "show_busy",
         "clear_screen",
         "face",
         "own_face"

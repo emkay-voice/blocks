@@ -10,6 +10,7 @@ const path = require("path");
 const Blockly = require("blockly");
 const python = require("blockly/python");
 const EB = require("../blocks/core.js");
+global.EB = EB;   // as on the page: some blocks (a block of your own's parts) make their Python with EB.
 const G = require("../generator.js");
 const EmkayPlan = require("../plan.js");
 const { texts } = require("./build.js");
@@ -243,6 +244,58 @@ for (const lang of Object.keys(TEXTS)) {
   console.log(`${cok ? "✓" : "✗"} ${lang}: when we're talking, keep the conversation going → ${cs.skillId}` + (cp.length ? ` – ${cp.join(", ")}` : ""));
   if (!cok) bad++;
   cw.dispose();
+  // the screen (#44): a title and a text, a table, it worked, busy – a sentence each, in one skill
+  const sw = new Blockly.Workspace();
+  const txt = (v) => ({ block: { type: "text", fields: { TEXT: v } } });
+  const list = (...xs) => ({ block: { type: "lists_create_with", extraState: { itemCount: xs.length }, inputs: Object.fromEntries(xs.map((x, i) => [`ADD${i}`, x])) } });
+  const when = (y, said, block) => ({ type: "emkay_when_said", x: 0, y, inputs: {
+    SENTENCES: { block: { type: "emkay_sentence", data: JSON.stringify({ "en-US": said }) } },
+    DO: { block: { ...block, next: { block: { type: "emkay_say", fields: { TEXT: "There" } } } } } } });
+  Blockly.serialization.workspaces.load({ blocks: { languageVersion: 0, blocks: [
+    when(0, "show the recipe", { type: "emkay_show_titled", inputs: { TITLE: txt("Pancakes"), TEXT: txt("Eggs, milk and flour") } }),
+    when(200, "show the scores", { type: "emkay_show_table", inputs: { TITLE: txt("Scores"), COLUMNS: list(txt("Name"), txt("Points")),
+      ROWS: list(list(txt("Ann"), txt("3")), txt("Bo")) } }),
+    when(400, "did it work", { type: "emkay_show_done", fields: { HOW: "True" }, inputs: { TEXT: txt("The lights are on") } }),
+    when(600, "are you busy", { type: "emkay_show_busy", inputs: { TEXT: txt("Fetching the news") } })] } }, sw);
+  const ss = G.skill(python, sw, { title: "On Screen", langs: ["en-US"], author: "emkay-voice", lang: "en-US", myBlocks: [] });
+  const sdir = path.join(out, "on_screen.en");
+  fs.rmSync(sdir, { recursive: true, force: true });
+  for (const [p, text] of Object.entries(ss.files)) {
+    fs.mkdirSync(path.dirname(path.join(sdir, p)), { recursive: true });
+    fs.writeFileSync(path.join(sdir, p), text);
+  }
+  fs.writeFileSync(path.join(sdir, "skill_id"), ss.skillId);
+  fs.writeFileSync(path.join(sdir, "requirements.txt"), ss.requirements.map((r) => r + "\n").join(""));
+  const sp = ss.problems.map((p) => p.key + (p.lang ? ` ${p.lang}` : ""));
+  const spy = ss.files[`${ss.module}/__init__.py`];
+  const sok = !sp.length && ["show_text(str(text), title=", 'show_page("SYSTEM_table")', "show_status_animation(", "show_loading_animation("].every((x) => spy.includes(x));
+  console.log(`${sok ? "✓" : "✗"} ${lang}: a title and a text, a table, it worked, busy → ${ss.skillId}` + (sp.length ? ` – ${sp.join(", ")}` : ""));
+  if (!sok) bad++;
+  sw.dispose();
+  // a block of your own made of blocks, with Blocks' function blocks inside (show, wait, days until):
+  // their functions come along into my_blocks.py (#44)
+  const dmine = [{ id: "d1", name: "show it", kind: "do", inputs: [], code: "pass", blocks: true }];
+  EB.defineMyBlocks(Blockly, python, dmine);
+  const dw = new Blockly.Workspace();
+  Blockly.serialization.workspaces.load({ blocks: { languageVersion: 0, blocks: [
+    { type: "emkay_on_start", x: 0, y: 0, inputs: { DO: { block: { type: "emkay_my_d1", next: { block: { type: "emkay_say", fields: { TEXT: "Shown" } } } } } } },
+    { type: "emkay_define", x: 0, y: 300, data: JSON.stringify({ id: "d1" }), fields: { NAME: "show it" }, inputs: { DO: { block: {
+      type: "emkay_show_titled", inputs: { TITLE: txt("Pancakes"), TEXT: txt("Eggs") }, next: { block: { type: "emkay_wait",
+        next: { block: { type: "emkay_local_set", fields: { NAME: "d" }, inputs: { VALUE: { block: { type: "emkay_days_until" } } } } } } } } } } }] } }, dw);
+  const ds = G.skill(python, dw, { title: "Made Of Blocks", langs: ["en-US"], author: "emkay-voice", lang: "en-US", myBlocks: dmine });
+  const ddir = path.join(out, "made_of_blocks.en");
+  fs.rmSync(ddir, { recursive: true, force: true });
+  for (const [p, text] of Object.entries(ds.files)) {
+    fs.mkdirSync(path.dirname(path.join(ddir, p)), { recursive: true });
+    fs.writeFileSync(path.join(ddir, p), text);
+  }
+  fs.writeFileSync(path.join(ddir, "skill_id"), ds.skillId);
+  fs.writeFileSync(path.join(ddir, "requirements.txt"), ds.requirements.map((r) => r + "\n").join(""));
+  const dmb = ds.files[`${ds.module}/my_blocks.py`] || "";
+  const dok = !ds.problems.length && ["def _show_titled(", "def _wait(", "def _days_until("].every((x) => dmb.includes(x));
+  console.log(`${dok ? "✓" : "✗"} ${lang}: a block made of blocks has the functions of the blocks inside → ${ds.skillId}`);
+  if (!dok) bad++;
+  dw.dispose();
   // … and in two languages – what describing it to a model gives, translated on the device (model.js)
   const two = EmkayPlan.toWorkspace({ title: { "en-US": "Hello", "da-DK": "Hej" }, lang: "da-DK", when: [
     { said: [{ "en-US": "hello emkay", "da-DK": "hej emkay" }], do: [{ say: { "en-US": "Hello there!", "da-DK": "Hej med dig!" } }] }] });
