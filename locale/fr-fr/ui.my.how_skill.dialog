@@ -1,0 +1,1 @@
+<code>skill</code> est ta compétence : <code>skill.speak("Salut !")</code> dit quelque chose, <code>skill.gui.show_text("Salut")</code> l'affiche, <code>skill.settings["x"]</code> lit un réglage.

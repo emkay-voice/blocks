@@ -264,25 +264,39 @@ json.dumps(_r)`));
       else box.textContent = info === null ? t("ui.my.pkgs_notfound") : "";
     }, 400);
   });
-  /** Under the skill's packages: what each one is. */
-  let listTimer;
+  /** The packages the block uses: one card each, what it is, and ✕ to take it out.
+   *  They are chosen in the picker (from the list, or one of your own). */
   async function describe() {
     const box = $("mb-pkginfo");
-    const names = $("mb-packages").value.split(/[,\s]+/).map(pipName).filter(Boolean);
+    const names = $("mb-packages").value.split(/[,\s]+/).filter(Boolean);
     box.innerHTML = "";
-    for (const name of names) {
+    if (!names.length) {
+      box.append(Object.assign(document.createElement("p"), { className: "none", textContent: t("ui.my.pkgs_empty") }));
+      return;
+    }
+    for (const full of names) {
+      const name = pipName(full);
+      const chip = document.createElement("div");
+      chip.className = "pkchip";
       const p = document.createElement("p");
-      box.append(p);
-      const ours = info?.packages.find((x) => x.pip === name);
+      const x = Object.assign(document.createElement("button"), { type: "button", textContent: "✕", title: t("ui.my.pkgs_remove") });
+      x.setAttribute("aria-label", `${t("ui.my.pkgs_remove")} ${name}`);
+      x.onclick = () => {
+        $("mb-packages").value = $("mb-packages").value.split(/[,\s]+/).filter((n) => n && n !== full).join(", ");
+        describe();
+      };
+      chip.append(p, x);
+      box.append(chip);
+      p.append(Object.assign(document.createElement("b"), { textContent: name }));
+      const ours = info?.packages.find((y) => y.pip === name);
       if (ours) aboutLine(p, { name, summary: t(`pkg.${ours.id}.about`), url: `https://pypi.org/project/${name}/` });
       else {
         const found = await lookup(name);
         if (found) aboutLine(p, found);
-        else { p.textContent = ""; if (found === null) { p.append(Object.assign(document.createElement("b"), { textContent: name })); p.append(" – " + t("ui.my.pkgs_notfound")); } }
+        else if (found === null) p.append(" – " + t("ui.my.pkgs_notfound"));
       }
     }
   }
-  $("mb-packages").addEventListener("input", () => { clearTimeout(listTimer); listTimer = setTimeout(describe, 500); });
 
   /** A package that isn't on the list: its pip name goes into the skill's dependencies. */
   function addOwn() {

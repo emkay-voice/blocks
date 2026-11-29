@@ -1,0 +1,1 @@
+<code>skill</code> zure trebetasuna da: <code>skill.speak("Kaixo!")</code>-k zerbait esaten du, <code>skill.gui.show_text("Kaixo")</code>-k erakutsi egiten du, <code>skill.settings["x"]</code>-k ezarpen bat irakurtzen du.

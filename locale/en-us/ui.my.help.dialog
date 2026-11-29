@@ -1,1 +1,0 @@
-Your block is a small Python function. Its inputs are its parameters, and <code>skill</code> is your skill: <code>skill.speak("Hi!")</code>, <code>skill.settings["x"]</code>, <code>skill.gui.show_text(…)</code>. A block that gives a value ends with <code>return …</code>. When your Python grows, it's time for <a href="https://dev.emkay.ai/code">Emkay Code</a>.

@@ -1,0 +1,1 @@
+<code>skill</code> é a túa habilidade: <code>skill.speak("Ola!")</code> di algo, <code>skill.gui.show_text("Ola")</code> amósao, <code>skill.settings["x"]</code> le un axuste.
