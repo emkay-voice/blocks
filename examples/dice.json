@@ -109,7 +109,8 @@
     "gl": "import random\nreturn random.randint(1, int(caras))",
     "eu": "import random\nreturn random.randint(1, int(aldeak))"
    },
-   "packages": []
+   "packages": [],
+   "shared": true
   }
  ],
  "workspace": {

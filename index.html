@@ -181,6 +181,7 @@
   .mb-side { border-left: 1px solid var(--line); padding-left: 20px; max-height: calc(92vh - 150px); overflow-y: auto; overflow-x: hidden; }
   .mb-side .help { margin: 0; }
   .mb-desc { width: 100%; box-sizing: border-box; }
+  .mb-share label { font-size: 14px; cursor: pointer; } .mb-share .help { margin: 4px 0 0 24px; } .mb-share .help:empty { display: none; }
   .mb-top { display: flex; gap: 20px; align-items: flex-end; flex-wrap: wrap; } .mb-namebox { flex: 1; min-width: 220px; }
   .mb-inrow { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; } .mb-inrow #mb-inputs:empty { display: none; }
   h3.mb-h { font-size: 14px; font-weight: 600; margin: 4px 0 0; }
@@ -347,6 +348,8 @@
         </div>
         <div><label class="l" for="mb-desc" data-t="ui.my.desc"></label>
           <input type="text" id="mb-desc" data-t-ph="ui.my.desc_ph" maxlength="200" class="mb-desc"></div>
+        <div class="mb-share"><label><input type="checkbox" id="mb-share"> <span data-t="ui.my.share"></span></label>
+          <p class="help" id="mb-share-why"></p></div>
         <div><span class="l" data-t="ui.my.inputs"></span><div class="mb-inrow"><div id="mb-inputs"></div>
           <button type="button" class="btn" id="mb-add" data-t="ui.my.add_input"></button></div></div>
         <div class="mb-codebox"><label class="l" for="mb-code" data-t="ui.my.code"></label>

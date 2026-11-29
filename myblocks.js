@@ -183,6 +183,14 @@ function signature() {
   PyEditor.setParams(editorInputs().map((i) => EB.pyName(i.name)));
 }
 
+/** Why a block can't be shared in the gallery, or "" when it can: a block that uses
+ *  the skill's own sentences, what was said, or the skill's own files only works
+ *  in its skill (a skill opened as blocks has many such). */
+function notShareable(code) {
+  return /speak_dialog|get_response\(|ask_yesno\(|ask_selection\(|\bmessage\b|my_blocks\.|^\s*from \.|^\s*import \./m.test(code || "")
+    ? t("ui.my.share_no") : "";
+}
+
 /** Edit block `b`, or make a new one – from `start` ({name, kind, code}) when given. */
 function openBlockEditor(b, start = null) {
   editing = b;
@@ -198,6 +206,9 @@ function openBlockEditor(b, start = null) {
   if (b) b.shownCode = madeCode ?? b.code;
   PyEditor.open(b ? b.shownCode : start?.code || 'skill.speak("Hello!")', (b ? b.inputs : start?.inputs || []).map((i) => EB.pyName(i.name)));
   $("mb-packages").value = (b ? b.packages || [] : start?.packages || []).join(", ");
+  // in the gallery: only when its maker says so
+  $("mb-share").checked = !!(b ? b.shared : start?.shared);
+  $("mb-share-why").textContent = "";
   PyEditor.describe();
   $("mb-delete").hidden = $("mb-export").hidden = !b;
   $("mb-err").textContent = "";
@@ -210,6 +221,11 @@ $("mb-name").oninput = signature;
 $("mb-add").onclick = () => { inputRow(); signature(); };
 $("mb-cancel").onclick = () => $("myblock").close();
 $("mb-pkgs").onclick = () => PyEditor.guide();
+$("mb-share").onchange = () => {
+  const why = $("mb-share").checked ? notShareable(PyEditor.getCode()) : "";
+  if (why) $("mb-share").checked = false;
+  $("mb-share-why").textContent = why;
+};
 // Escape in the Python closes the editor's suggestions, not the whole dialog
 $("myblock").addEventListener("cancel", (e) => {
   if (document.activeElement?.closest("#mb-monaco, #mb-overflow")) e.preventDefault();
@@ -244,12 +260,15 @@ $("myblock-form").onsubmit = (e) => {
   if (inputs.some((i) => !i.name) || new Set(params).size !== params.length || params.includes("skill")) return err("ui.my.err_input");
   // a block that changes between "does" and "gives a value" no longer fits where it is
   if (editing && editing.kind !== kind && ws.getBlocksByType(`emkay_my_${editing.id}`, false).length) return err("ui.my.in_use");
+  const shared = $("mb-share").checked;
+  if (shared && notShareable(PyEditor.getCode())) { $("mb-share").checked = false; return err("ui.my.share_no"); }
   const block = {
     id: editing ? editing.id : Date.now().toString(36),
     name, kind, inputs,
     description: $("mb-desc").value.trim(),
     code: PyEditor.getCode().replace(/\s+$/, ""),
     packages: $("mb-packages").value.split(/[,\s]+/).map((x) => x.trim()).filter(Boolean),
+    ...(shared ? { shared: true } : {}),   // in the gallery, when the skill is on GitHub
   };
   // made of blocks (#34): its Python changed, it is Python now and its Define goes; else its Define shows its new name
   if (editing?.blocks) {
