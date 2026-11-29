@@ -593,8 +593,8 @@ $("open").onclick = () => { $("od-status").textContent = ""; $("od-status").clas
 $("od-cancel").onclick = () => $("opendlg").close();
 $("od-file").onclick = () => $("file").click();
 const odStatus = (text, bad = false) => { $("od-status").textContent = text; $("od-status").className = bad ? "help bad" : "help"; };
-async function openFiles(files, name, owner = null) {
-  const report = await Importer.open(files, name, odStatus, owner);
+async function openFiles(files, name, owner = null, media = {}) {
+  const report = await Importer.open(files, name, odStatus, owner, media);
   $("opendlg").close();
   showImported(report);
 }
@@ -605,7 +605,17 @@ $("file").onchange = async () => {
   try {
     if (/\.zip$/i.test(f.name)) {
       $("opendlg").open || $("opendlg").showModal();
-      await openFiles(await readZip(new Uint8Array(await f.arrayBuffer())), f.name.replace(/\.zip$/i, ""));
+      const media = {};
+      const files = await readZip(new Uint8Array(await f.arrayBuffer()), media);
+      // its sounds and pictures, as big as Blocks takes them (#24)
+      const tooBig = [];
+      let total = 0;
+      for (const [p, b64] of Object.entries(media)) {
+        const size = b64.length * 3 / 4;
+        if (size > MEDIA_MAX || total + size > Importer.MEDIA_TOTAL || !Importer.wantedMedia(p)) { delete media[p]; if (Importer.wantedMedia(p)) tooBig.push(p); }
+        else total += size;
+      }
+      await openFiles(files, f.name.replace(/\.zip$/i, ""), null, { media, tooBig });
       return;
     }
     const p = JSON.parse(await f.text());
@@ -620,8 +630,8 @@ $("opendlg-form").onsubmit = async (e) => {
   if (!repo) return;
   $("od-go").disabled = true;
   try {
-    const { files, name, owner } = await Importer.fromGitHub(repo, odStatus);
-    await openFiles(files, name, owner);
+    const { files, name, owner, media } = await Importer.fromGitHub(repo, odStatus);
+    await openFiles(files, name, owner, media);
   } catch (err) {
     odStatus(t(/^ui\./.test(err?.message) ? err.message : "ui.import.failed"), true);
     console.error(err);
@@ -649,6 +659,9 @@ function showImported(r) {
         `<li><code>${esc(s.name)}</code> – ${esc(s.what === "adapt" ? t("ui.import.kind_adapt") : s.what === "lifecycle" ? t("ui.import.kind_lifecycle") : "@" + s.what)}</li>`).join("") + "</ul>";
     }
     if (r.files) html += `<p>${fmt("ui.import.files", { n: r.files })}</p>`;
+    // its own sounds and pictures (#24): under Play and Show; those too big stay behind
+    if (r.media) html += `<p>${fmt("ui.import.media", { n: r.media })}</p>`;
+    if (r.tooBig?.length) html += `<p>${t("ui.import.media_big")}</p><ul>` + r.tooBig.map((p) => `<li><code>${esc(p)}</code></li>`).join("") + "</ul>";
   }
   html += `<p>${t("ui.import.try")}</p>`;
   box.innerHTML = html;

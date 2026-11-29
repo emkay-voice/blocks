@@ -37,7 +37,7 @@ const MEDIA_ACCEPT = {
   sound: "audio/mpeg,audio/wav,audio/ogg,audio/x-wav,.mp3,.wav,.ogg",
 };
 
-const isSound = (name) => /\.(mp3|wav|ogg)$/i.test(name);
+const isSound = (name) => /\.(mp3|wav|ogg|flac)$/i.test(name);
 const MEDIA_MAX = 1024 * 1024;   // a picture or a sound goes into the skill itself: keep them small
 
 /** A picture or a sound into the skill: media/<name>.b64, and its block in the toolbox. */

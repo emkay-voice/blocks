@@ -14,8 +14,11 @@ In the code, self is skill (an own block's first parameter), the handler's
 local variables are the skill's variables (skill.x – what the blocks make
 too), message.data.get("k") is an input of the block (what was said for
 {k}), and self.helper(a) / helper(a) are calls of the own blocks the
-class's other methods and the module's functions become. What can't be a
-block – Adapt intents, events, fallbacks, initialize … – is in "skipped".
+class's other methods and the module's functions become. The folder of the
+skill's Python (dirname(__file__), Path(__file__).parent, self.root_dir) is
+skill_folder(skill): an own block with the skill's files – its sounds and
+pictures – as they were there (#24). What can't be a block – Adapt intents,
+events, fallbacks … – is in "skipped".
 """
 import ast
 import json
@@ -112,6 +115,36 @@ def assigned_names(body):
     return list(dict.fromkeys(out))
 
 
+#: the own block that is the skill's folder (#24): its files – sounds, pictures – as they were next
+#: to its Python, unpacked from the skill's media/ (importer.js makes it)
+FOLDER = "skill_folder"
+
+
+def is_file_dir(node):
+    """dirname(__file__), os.path.dirname(os.path.abspath(__file__)) …: the folder of the skill's Python."""
+    if not (isinstance(node, ast.Call) and len(node.args) == 1):
+        return False
+    f = node.func
+    name = f.attr if isinstance(f, ast.Attribute) else getattr(f, "id", None)
+    if name != "dirname":
+        return False
+    a = node.args[0]
+    while isinstance(a, ast.Call) and len(a.args) == 1 and (getattr(a.func, "attr", None) or getattr(a.func, "id", None)) in ("abspath", "realpath"):
+        a = a.args[0]
+    return isinstance(a, ast.Name) and a.id == "__file__"
+
+
+def is_path_parent(node):
+    """Path(__file__).parent, Path(__file__).resolve().parent: the same, as a Path."""
+    if not (isinstance(node, ast.Attribute) and node.attr == "parent"):
+        return False
+    v = node.value
+    if isinstance(v, ast.Call) and isinstance(v.func, ast.Attribute) and v.func.attr in ("resolve", "absolute") and not v.args:
+        v = v.func.value
+    return (isinstance(v, ast.Call) and (getattr(v.func, "id", None) or getattr(v.func, "attr", None)) == "Path"
+            and len(v.args) == 1 and isinstance(v.args[0], ast.Name) and v.args[0].id == "__file__")
+
+
 class Rewrite(ast.NodeTransformer):
     """A handler's or helper's code as an own block's: see the module's docstring."""
 
@@ -120,7 +153,13 @@ class Rewrite(ast.NodeTransformer):
         self.props = props or {}
         self.problems = []
 
+    def folder(self):
+        self.problems.append("folder")
+        return ast.Call(ast.Name(FOLDER, ast.Load()), [ast.Name("skill", ast.Load())], [])
+
     def visit_Call(self, node):
+        if is_file_dir(node):                          # dirname(__file__) -> skill_folder(skill)
+            return ast.copy_location(self.folder(), node)
         if is_self_call(node, self.helpers):          # self.helper(a) -> helper(skill, a)
             new = ast.Call(func=ast.Name(self.helpers[node.func.attr], ast.Load()),
                            args=[ast.Name("skill", ast.Load())] + node.args, keywords=node.keywords)
@@ -148,6 +187,14 @@ class Rewrite(ast.NodeTransformer):
         return self.generic_visit(node)
 
     def visit_Attribute(self, node):
+        if is_path_parent(node):                       # Path(__file__).parent -> Path(skill_folder(skill))
+            v = node.value
+            if isinstance(v.func, ast.Attribute) and v.func.attr in ("resolve", "absolute"):
+                v = v.func.value                       # Path(__file__).resolve() -> Path(__file__)
+            return ast.copy_location(ast.Call(v.func, [self.folder()], []), node)
+        if (isinstance(node.value, ast.Name) and node.value.id == "self" and node.attr in ("root_dir", "res_dir")
+                and isinstance(node.ctx, ast.Load)):
+            return ast.copy_location(self.folder(), node)
         if (isinstance(node.value, ast.Name) and node.value.id == "self" and node.attr in self.props
                 and isinstance(node.ctx, ast.Load)):
             return ast.copy_location(ast.Call(ast.Name(self.props[node.attr], ast.Load()), [ast.Name("skill", ast.Load())], []), node)
@@ -290,6 +337,7 @@ def analyze(source, reserved=()):
                 and isinstance(c.func.value.func, ast.Name) and c.func.value.func.id == "super")
 
     out_handlers, out_starters, problems = [], [], []
+    uses_folder = [False]   # the code looks next to its Python for its files (#24)
     for intent, node in handlers:
         body = list(node.body)
         if body and isinstance(body[0], ast.Expr) and isinstance(body[0].value, ast.Constant) and isinstance(body[0].value.value, str):
@@ -307,6 +355,7 @@ def analyze(source, reserved=()):
                 code = block_code(pending, rw)
                 used = sorted({k for k, v in slots.items() if re.search(rf"\b{v}\b", code)})
                 steps.append({"code": code, "slots": used, "message": "message" in rw.problems})
+                uses_folder[0] |= "folder" in rw.problems
                 pending = []
 
         # from the first statement that can return, the rest stays one block: a
@@ -375,6 +424,7 @@ def analyze(source, reserved=()):
         refs(body)
         rw = Rewrite(helpers, funcs, {}, {}, props)
         code = block_code(body or [ast.Pass()], rw)
+        uses_folder[0] |= "folder" in rw.problems
         returns = any(isinstance(n, ast.Return) and n.value is not None for s in body for n in ast.walk(s))
         fname = props.get(node.name) or (helpers if is_method else funcs)[node.name]
         out_helpers.append({"name": node.name, "fname": fname, "can_stop": is_method and node.name == "can_stop", "words": fname.replace("_", " "), "inputs": args,
@@ -406,6 +456,7 @@ def analyze(source, reserved=()):
                 stations = found
                 break
     return {"ok": True, "class": skill_cls.name, "handlers": out_handlers, "starters": out_starters, "helpers": out_helpers,
+            "uses_folder": uses_folder[0],
             "kinds": kinds, "stations": stations,
             "skipped": skipped, "problems": problems, "dialogs": sorted(dialog_refs), "vocs": sorted(voc_refs)}
 

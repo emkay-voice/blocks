@@ -19,6 +19,6 @@ sound = Path(skill.file_system.path) / "media" / name
 if not sound.exists():
     sound.parent.mkdir(parents=True, exist_ok=True)
     sound.write_bytes(base64.b64decode((Path(__file__).parent / "media" / f"{name}.b64").read_text()))
-skill.play_audio(str(sound), instant=True)`,
+skill.play_audio(str(sound))   # in turn with what the skill says, as on any OpenVoiceOS`,
   },
 });
