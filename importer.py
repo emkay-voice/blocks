@@ -17,7 +17,10 @@ too), message.data.get("k") is an input of the block (what was said for
 class's other methods and the module's functions become. The folder of the
 skill's Python (dirname(__file__), Path(__file__).parent, self.root_dir) is
 skill_folder(skill): an own block with the skill's files – its sounds and
-pictures – as they were there (#24). What can't be a block – Adapt intents,
+pictures – as they were there (#24). A value the module works out when it
+loads (CORE_DATA = _load_core_data()) is a value block, worked out the
+first time it is asked for and kept; plain values (DEFAULT_X = 5) are put
+first in each block that uses them. What can't be a block – Adapt intents,
 events, fallbacks … – is in "skipped".
 """
 import ast
@@ -205,9 +208,13 @@ class Rewrite(ast.NodeTransformer):
             return ast.copy_location(ast.parse(f"lambda *args, **kwargs: {fn}(skill, *args, **kwargs)", mode="eval").body, node)
         return self.generic_visit(node)
 
+    computed = {}   # the module's worked-out values: name -> its value block (analyze sets it)
+
     def visit_Name(self, node):
         if node.id == "self":
             return ast.copy_location(ast.Name("skill", node.ctx), node)
+        if node.id in self.computed and isinstance(node.ctx, ast.Load):
+            return ast.copy_location(ast.Call(ast.Name(self.computed[node.id], ast.Load()), [ast.Name("skill", ast.Load())], []), node)
         if node.id in self.local_attr:
             return ast.copy_location(ast.Attribute(ast.Name("skill", ast.Load()), self.local_attr[node.id], node.ctx), node)
         if node.id == "message":
@@ -227,7 +234,8 @@ def analyze(source, reserved=()):
         return name.lstrip("_") + "_" if (name in reserved or name.startswith("handle_") or name.startswith("_")) else name
 
     imports = {}      # name -> the import line that brings it
-    consts = {}       # name -> its assignment line
+    consts = {}       # name -> its assignment line (a plain value)
+    computed_nodes = {}   # name -> its value, worked out when the module loads: a value block of its own
     funcs = {}        # module function -> own block function name
     func_nodes = []
     for node in tree.body:
@@ -239,8 +247,13 @@ def analyze(source, reserved=()):
                 if a.name != "*":
                     imports[a.asname or a.name] = ast.unparse(ast.ImportFrom(node.module, [a], 0))
         elif isinstance(node, ast.Assign) and all(isinstance(t, ast.Name) for t in node.targets):
-            for t in node.targets:
-                consts[t.id] = ast.unparse(node)
+            try:
+                ast.literal_eval(node.value)   # a plain value: put first in each block that uses it
+                for t in node.targets:
+                    consts[t.id] = ast.unparse(node)
+            except Exception:                  # worked out (CORE_DATA = _load_core_data()): a value block, once
+                for t in node.targets:
+                    computed_nodes[t.id] = node.value
         elif isinstance(node, ast.FunctionDef):
             func_nodes.append(node)
     skill_cls = next((n for n in tree.body if isinstance(n, ast.ClassDef) and any(
@@ -291,9 +304,10 @@ def analyze(source, reserved=()):
         else:
             helper_nodes.append(node)
     helpers = {n.name: pyname(words(n.name)) for n in helper_nodes}
+    computed = {k: pyname(words(k)) for k in computed_nodes}
     props = {}
     taken = set()
-    for table in (helpers, funcs):
+    for table in (helpers, funcs, computed):
         for k, v in table.items():
             while v in taken:
                 v += "_2"
@@ -302,6 +316,7 @@ def analyze(source, reserved=()):
     props.update({n.name: helpers[n.name] for n in helper_nodes if "property" in getattr(n, "_emkay", ())})
     for k in props:
         helpers.pop(k, None)     # read as self.x, not called
+    Rewrite.computed = computed  # CORE_DATA -> core_data(skill)
 
     dialog_refs, voc_refs = set(), set()
 
@@ -430,6 +445,23 @@ def analyze(source, reserved=()):
         out_helpers.append({"name": node.name, "fname": fname, "can_stop": is_method and node.name == "can_stop", "words": fname.replace("_", " "), "inputs": args,
                             "defaults": {a: defaults[a] for a in args if a in defaults},
                             "code": code, "doc": " ".join((doc or "").split()), "value": returns, "message": "message" in rw.problems and "message" not in args})
+
+    # the module's worked-out values (CORE_DATA = _load_core_data()): a value block each, worked out
+    # the first time it is asked for and kept – as the module did when it loaded
+    for name, value in computed_nodes.items():
+        fname = computed[name]
+        rw = Rewrite(helpers, funcs, {}, {}, props)
+        expr = rw.visit(ast.parse(ast.unparse(value), mode="eval").body)
+        ast.fix_missing_locations(expr)
+        uses_folder[0] |= "folder" in rw.problems
+        pre = needs([value])
+        code = "\n".join(pre + ([""] if pre else []) + [
+            f"if not hasattr({fname}, \"value\"):",
+            f"    {fname}.value = {ast.unparse(expr)}",
+            f"return {fname}.value"])
+        out_helpers.append({"name": name, "fname": fname, "can_stop": False, "words": fname.replace("_", " "), "inputs": [],
+                            "defaults": {}, "code": code, "value": True, "message": False,
+                            "doc": f"{name} in the skill's Python: worked out the first time it is asked for, and kept."})
 
     # the kinds of skill it is besides intents (#1): answers questions, a fallback, plays things
     kinds = sorted({{"common_query": "asked", "fallback_handler": "nobody", "ocp_search": "play"}[s["what"]]

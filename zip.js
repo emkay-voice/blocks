@@ -76,7 +76,7 @@ async function readZip(bytes, media = null) {
     const name = new TextDecoder().decode(bytes.subarray(p + 46, p + 46 + nameLen));
     p += 46 + nameLen + extra + comment;
     const isMedia = media && /\.(mp3|wav|ogg|flac|png|jpe?g|gif|webp|svg)$/i.test(name);
-    if (name.endsWith("/") || (!isMedia && !/\.(py|json|toml|cfg|txt|md|intent|dialog|voc|entity|rx|value|word|list|blacklist|qml|jsonl)$/i.test(name))) continue;
+    if (name.endsWith("/") || (!isMedia && !/\.(py|json|toml|cfg|txt|csv|tsv|ya?ml|xml|md|intent|dialog|voc|entity|rx|value|word|list|blacklist|qml|jsonl)$/i.test(name))) continue;
     const start = local + 30 + dv.getUint16(local + 26, true) + dv.getUint16(local + 28, true);
     let data = bytes.subarray(start, start + size);
     if (method === 8) data = new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
