@@ -74,6 +74,105 @@ window.Teacher = (() => {
     return b;
   }
 
+  // ------------------------------------------- brought in like by a hand
+  // The block isn't just there: its category opens in the toolbox, it lights
+  // up in the flyout, a copy of it glides to its place, and what is written
+  // in it is typed, letter by letter – while Emkay says what it does. Small
+  // values in it (a number, a text) come with it, typed too.
+
+  /** The toolbox item a block comes from: its category in blocks/index.json (null: none to show). */
+  function categoryOf(type) {
+    const short = type.replace(/^emkay_/, "");
+    const i = MANIFEST.categories.findIndex((c) =>
+      (c.blocks || []).includes(short) || (c.blockly || []).some((x) => x.type === type) ||
+      (c.mine && type.startsWith("emkay_my_")) ||
+      (c.custom === "VARIABLE" && /^(variables_|math_change)/.test(type)));
+    return i < 0 ? null : ws.getToolbox()?.getToolboxItems?.()[i] || null;
+  }
+
+  /** The text fields of a step's blocks, in order (what is typed). */
+  function textFields(blocks) {
+    const out = [];
+    for (const b of blocks) {
+      for (const input of b.inputList) {
+        for (const f of input.fieldRow) {
+          if (f instanceof Blockly.FieldTextInput && String(f.getValue() ?? "").length) out.push(f);
+        }
+      }
+    }
+    return out;
+  }
+
+  /** Show step at's blocks being brought in; my: the play() it belongs to – a jump ends it at once. */
+  async function bringIn(at, my) {
+    const ids = lesson.steps[at];
+    const blocks = ids.map((id) => ws.getBlockById(id)).filter(Boolean);
+    const b = blocks[0];
+    if (!b) return;
+    const alive = () => lesson && lesson.gen === my;
+    const root = b.getSvgRoot();
+    const fields = textFields(blocks);
+    const values = fields.map((f) => String(f.getValue()));
+    // hidden at its place, its texts empty – to be typed
+    root.style.opacity = "0";
+    Blockly.Events.disable();
+    try { fields.forEach((f) => f.setValue("")); } finally { Blockly.Events.enable(); }
+    const done = () => {   // as it should be, whatever happened
+      root.style.opacity = "";
+      Blockly.Events.disable();
+      try { fields.forEach((f, i) => { if (f.getValue() !== values[i]) f.setValue(values[i]); }); } finally { Blockly.Events.enable(); }
+      $("ls-ghost")?.remove();
+      ws.getToolbox()?.clearSelection?.();
+    };
+    try {
+      const to = root.getBoundingClientRect();
+      // 1. its category opens, and it lights up there
+      const item = categoryOf(b.type);
+      let from = null;
+      if (item) {
+        ws.getToolbox().setSelectedItem(item);
+        await pause(250);
+        if (!alive()) return;
+        const fws = ws.getFlyout?.()?.getWorkspace?.();
+        const fb = fws?.getTopBlocks(true).find((x) => x.type === b.type);
+        if (fb) {
+          fws.highlightBlock?.(fb.id);
+          from = fb.getSvgRoot().getBoundingClientRect();
+          await pause(450);
+          if (!alive()) return;
+        }
+        ws.getToolbox().clearSelection?.();
+      }
+      // 2. a copy glides to its place
+      if (from && to.width) {
+        const ghost = document.createElement("div");
+        ghost.id = "ls-ghost";
+        ghost.textContent = b.inputList[0]?.fieldRow.map((f) => f.getText()).join(" ").trim().slice(0, 40) || "";
+        ghost.style.cssText = `left:${from.left}px;top:${from.top}px;width:${from.width}px;height:${Math.min(from.height, 48)}px;background:${b.getColour()}`;
+        document.body.append(ghost);
+        const dx = to.left - from.left, dy = to.top - from.top;
+        await ghost.animate([
+          { transform: "translate(0,0) scale(1)", opacity: 1 },
+          { transform: `translate(${dx}px,${dy}px) scale(1.04)`, opacity: 0.9 },
+        ], { duration: 650, easing: "cubic-bezier(.3,.7,.3,1)", fill: "forwards" }).finished.catch(() => {});
+        ghost.remove();
+        if (!alive()) return;
+      }
+      // 3. there it is – and what's in it is typed
+      root.style.opacity = "";
+      const total = values.reduce((n, v) => n + v.length, 0);
+      const each = total ? Math.max(12, Math.min(45, 1600 / total)) : 0;
+      for (let i = 0; i < fields.length; i++) {
+        for (let n = 1; n <= values[i].length; n++) {
+          if (!alive()) return;
+          Blockly.Events.disable();
+          try { fields[i].setValue(values[i].slice(0, n)); } finally { Blockly.Events.enable(); }
+          await pause(each);
+        }
+      }
+    } finally { done(); }
+  }
+
   // ------------------------------------------------------ what Emkay says
   /** A text in the language being edited – the one Emkay explains in. */
   const said = (key) => { const l = project.lang.toLowerCase(); return TEXTS[l]?.[key] ?? TEXTS["en-us"]?.[key] ?? null; };
@@ -232,7 +331,8 @@ window.Teacher = (() => {
     show(Math.min(lesson.at, n - 1));
     const { line, code } = lesson.lines[lesson.at + 1];
     card(line, code);
-    await narrate(lesson.at);
+    // brought in from the toolbox while Emkay says what it does
+    await Promise.all([narrate(lesson.at), lesson.at >= 0 && lesson.at < n ? bringIn(lesson.at, my) : null]);
     if (!lesson || my !== lesson.gen) return;
     if (lesson.at >= n) return finish(true);
     if (lesson.paused) return;

@@ -76,6 +76,9 @@
   /* make it by talking (talk.js): the same card, with a place to type instead of the lesson's buttons */
   body.talk-mode #ls-step, body.talk-mode #ls-pause, body.talk-mode #ls-next, body.talk-mode #ls-again, body.talk-mode #ls-python { display: none; }
   body.talk-mode .ls-bar { justify-content: flex-end; }
+  /* a block on its way from the toolbox to its place (teacher.js) */
+  #ls-ghost { position: fixed; z-index: 60; pointer-events: none; border-radius: 8px; color: #fff; font: 600 12px system-ui, sans-serif;
+              padding: 8px 10px; box-sizing: border-box; overflow: hidden; white-space: nowrap; box-shadow: 0 10px 24px rgba(0,0,0,.45); }
   .ls-heard { margin: 0; color: var(--soft); font-size: 14px; font-style: italic; }
   .ls-type { display: flex; gap: 6px; }
   .ls-modelrow { font-size: 12px; color: var(--muted); }
