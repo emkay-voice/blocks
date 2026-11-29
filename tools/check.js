@@ -220,6 +220,29 @@ for (const lang of Object.keys(TEXTS)) {
   console.log(`${eok ? "✓" : "✗"} ${lang}: when Emkay hears the wake word, the log, when a setting is changed → ${es.skillId}` + (ep.length ? ` – ${ep.join(", ")}` : ""));
   if (!eok) bad++;
   ew.dispose();
+  // a conversation (#42): a sentence starts it, what is said next comes to "when we're talking" first
+  const cw = new Blockly.Workspace();
+  Blockly.serialization.workspaces.load({ blocks: { languageVersion: 0, blocks: [
+    { type: "emkay_when_said", x: 0, y: 0, inputs: { SENTENCES: { block: { type: "emkay_sentence", data: JSON.stringify({ "en-US": "let's talk" }) } },
+      DO: { block: { type: "emkay_keep_talking", next: { block: { type: "emkay_say", fields: { TEXT: "Sure, go on" } } } } } } },
+    { type: "emkay_when_talking", x: 0, y: 300, inputs: { IF: { block: { type: "logic_compare", fields: { OP: "EQ" },
+      inputs: { A: { block: { type: "emkay_said" } }, B: { block: { type: "text", fields: { TEXT: "and tomorrow" } } } } } },
+      DO: { block: { type: "emkay_say", fields: { TEXT: "Tomorrow too" }, next: { block: { type: "emkay_end_talking" } } } } } }] } }, cw);
+  const cs = G.skill(python, cw, { title: "Talk More", langs: ["en-US"], author: "emkay-voice", lang: "en-US", myBlocks: [] });
+  const cdir = path.join(out, "talk_more.en");
+  fs.rmSync(cdir, { recursive: true, force: true });
+  for (const [p, text] of Object.entries(cs.files)) {
+    fs.mkdirSync(path.dirname(path.join(cdir, p)), { recursive: true });
+    fs.writeFileSync(path.join(cdir, p), text);
+  }
+  fs.writeFileSync(path.join(cdir, "skill_id"), cs.skillId);
+  fs.writeFileSync(path.join(cdir, "requirements.txt"), cs.requirements.map((r) => r + "\n").join(""));
+  const cp = cs.problems.map((p) => p.key + (p.lang ? ` ${p.lang}` : ""));
+  const cpy = cs.files[`${cs.module}/__init__.py`];
+  const cok = !cp.length && /def converse\(self, message=None\)/.test(cpy) && /\(ConversationalSkill\)/.test(cpy) && cpy.includes("self.activate()") && cpy.includes("self.deactivate()");
+  console.log(`${cok ? "✓" : "✗"} ${lang}: when we're talking, keep the conversation going → ${cs.skillId}` + (cp.length ? ` – ${cp.join(", ")}` : ""));
+  if (!cok) bad++;
+  cw.dispose();
   // … and in two languages – what describing it to a model gives, translated on the device (model.js)
   const two = EmkayPlan.toWorkspace({ title: { "en-US": "Hello", "da-DK": "Hej" }, lang: "da-DK", when: [
     { said: [{ "en-US": "hello emkay", "da-DK": "hej emkay" }], do: [{ say: { "en-US": "Hello there!", "da-DK": "Hej med dig!" } }] }] });

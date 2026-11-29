@@ -597,6 +597,17 @@ _json.dumps(_ns["analyze"](${JSON.stringify(src)}, ${JSON.stringify(reserved)}),
         kinds.nobodyAny = 1;
       }
     }
+    // converse() (#42): "when we're talking and they say something", with the sentence that was said
+    // – one that gives whether it was ours is the "if"; one that only does something is what happens,
+    // with can_converse() as its "if"
+    const canConverse = ownOf("can_converse")[0];
+    for (const b of ownOf("converse")) {
+      const inputs = b.kind === "value" ? { IF: { block: plugged(b, () => "emkay_said") } }
+        : { DO: { block: plugged(b, () => "emkay_said") }, ...(canConverse ? { IF: { block: plugged(canConverse, () => "emkay_said") } } : {}) };
+      blocks.push({ type: "emkay_when_talking", x: 30, y, inputs });
+      y += 100;
+      kinds.converseAny = 1;
+    }
     if (a.kinds.includes("nobody")) {
       const rows = listFiles();
       if (rows) {
@@ -649,7 +660,7 @@ _json.dumps(_ns["analyze"](${JSON.stringify(src)}, ${JSON.stringify(reserved)}),
     }
 
     // made into blocks, a skill of only these kinds needs none of its Python
-    const madeOver = !a.handlers.length && !(a.starters || []).length && !kinds.askedAny && !kinds.playAny && !kinds.nobodyAny && (kinds.asked || kinds.nobody || kinds.play);
+    const madeOver = !a.handlers.length && !(a.starters || []).length && !kinds.askedAny && !kinds.playAny && !kinds.nobodyAny && !kinds.converseAny && (kinds.asked || kinds.nobody || kinds.play);
     if (madeOver) myBlocks.length = 0;
     if (myBlocks.length && pkgs.length) myBlocks[0].packages = pkgs;
 
@@ -698,7 +709,7 @@ _json.dumps(_ns["analyze"](${JSON.stringify(src)}, ${JSON.stringify(reserved)}),
       },
       report: { handlers: a.handlers.length, mine: myBlocks.length, kinds, kindsSeen: a.kinds,
                 skipped: madeOver ? [] : a.skipped.filter((s) => !(s.what === "common_query" && (kinds.asked || kinds.askedAny)) &&
-                  !(s.what === "fallback_handler" && (kinds.nobody || kinds.nobodyAny)) && !(/^ocp_/.test(s.what) && (kinds.play || kinds.playAny))), files: Object.keys(extraFiles).length,
+                  !(s.what === "fallback_handler" && (kinds.nobody || kinds.nobodyAny)) && !(s.what === "converse" && kinds.converseAny) && !(/^ocp_/.test(s.what) && (kinds.play || kinds.playAny))), files: Object.keys(extraFiles).length,
                 media: media.length, tooBig, adapt: adaptNotes },
     };
   }
