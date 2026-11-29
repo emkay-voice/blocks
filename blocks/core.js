@@ -191,8 +191,11 @@
       .replace(/æ/g, "ae").replace(/ø/g, "oe").replace(/å/g, "aa").replace(/ß/g, "ss")
       .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
       .replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
-    return !n ? "my_block" : /^[0-9]/.test(n) ? `block_${n}` : n;
+    // a Python keyword can't be a function's name: "continue" -> continue_ (emkay-voice/blocks#32)
+    return !n ? "my_block" : /^[0-9]/.test(n) ? `block_${n}` : PY_KEYWORDS.has(n) ? `${n}_` : n;
   }
+  const PY_KEYWORDS = new Set(("false none true and as assert async await break class continue def del elif else except " +
+    "finally for from global if import in is lambda nonlocal not or pass raise return try while with yield").split(" "));
 
   /** The Python of a block you made: "def roll_dice(skill, sides):" and its body. */
   /** A block whose Python uses `message` (the sentence's message: its session, its data) gets it too. */

@@ -412,6 +412,14 @@ _json.dumps(_ns["analyze"](${JSON.stringify(src)}, ${JSON.stringify(reserved)}),
       blocks.push({ type: STARTER_BLOCK[s.starter], x: 30, y, inputs });
       y += 90 + 34 * n;
     }
+    // what it listens for on the bus (#32): self.add_event("topic", self.handler) in initialize() –
+    // "when the message comes on the bus" with the handler's own block
+    for (const ev of a.bus || []) {
+      const mine = myBlocks.find((b) => EB.pyName(b.name) === ev.fname);
+      if (!mine) continue;
+      blocks.push({ type: "emkay_on_message", x: 30, y, fields: { TYPE: ev.topic }, inputs: { DO: { block: { type: `emkay_my_${mine.id}` } } } });
+      y += 110;
+    }
     // the other kinds (#1): answers in a .list ("question | answer"), hints in one
     // ("word, word | sentence"), stations in the Python – as the blocks for them
     const kinds = { asked: 0, nobody: 0, play: 0 };
@@ -527,6 +535,13 @@ _json.dumps(_ns["analyze"](${JSON.stringify(src)}, ${JSON.stringify(reserved)}),
       // also its data per language (country_names.json …), which the Python reads itself
       const data = /^(json|txt|csv|tsv|ya?ml|xml)$/i.test(f.ext) && !/^(skill|controlpanel)\.json$/i.test(f.file);
       if ((used.has(f.name) || data) && f.ext !== "intent") extraFiles[`locale/${f.lang}/${f.sub ? f.sub + "/" : ""}${f.file}`] = f.text;
+    }
+    // the skill's own other modules (wikisource.py next to __init__.py, #32): my_blocks.py imports them as it did
+    for (const [p, text] of madeOver ? [] : Object.entries(files)) {
+      const rel = p.slice(pkgDir.length);
+      if ((pkgDir && !p.startsWith(pkgDir)) || !rel.endsWith(".py") || p === initPath || !pkgDir && rel.includes("/") ||
+          /(^|\/)(setup|version|my_blocks|conftest)\.py$/.test(rel) || /(^|\/)(tests?|tools|docs?)\//.test(rel)) continue;
+      extraFiles[rel] = text;
     }
     // the skill's own data next to its Python (data/countries.json …): where it was, so the Python finds it
     let dataBytes = 0;

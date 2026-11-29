@@ -142,7 +142,7 @@ for (const lang of Object.keys(TEXTS)) {
   fs.writeFileSync(path.join(ldir, "requirements.txt"), ls.requirements.map((r) => r + "\n").join(""));
   const lp = ls.problems.map((p) => p.key + (p.lang ? ` ${p.lang}` : ""));
   const lok = !lp.length && /def can_stop\(self, message=None\):\n.*\n\s+return bool\(True\)/.test(ls.files[`${ls.module}/__init__.py`]) &&
-    /def shutdown\(self\):/.test(ls.files[`${ls.module}/__init__.py`]);
+    /def shutdown\(self[^)]*\):/.test(ls.files[`${ls.module}/__init__.py`]);
   console.log(`${lok ? "✓" : "✗"} ${lang}: when Emkay starts, someone says stop, the skill closes → ${ls.skillId}` + (lp.length ? ` – ${lp.join(", ")}` : ""));
   if (!lok) bad++;
   lw.dispose();
