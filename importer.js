@@ -258,6 +258,41 @@ _json.dumps(_ns["analyze"](${JSON.stringify(src)}, ${JSON.stringify(reserved)}),
     const a = await readPython(files[initPath]);
     if (!a.ok) throw new Error("ui.import.no_skill");
 
+    // Adapt intents (keywords, #30): their words become sentences – each line of the keywords the
+    // handler doesn't read, in the order the intent needs them, then {slot} for each one it reads
+    // ("tell me about {country}"); one_of(…) one at a time; just one keyword: its lines
+    const adaptNotes = [];
+    for (const h of a.handlers.filter((h) => h.adapt)) {
+      const reads = new Set(h.steps.flatMap((st) => [...(st.slots || []), ...Object.values(st.data || {}).map((v) => v.slot).filter(Boolean)])
+        .map((x) => x.toLowerCase()));
+      const vocLines = (name) => {
+        const by = {};
+        for (const f of loc.files) if (f.ext === "voc" && f.name.toLowerCase() === name.toLowerCase())
+          (by[f.lang] ||= []).push(...f.text.split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith("#"))
+            .flatMap((l) => l.split("|").map((x) => x.trim()).filter(Boolean)));
+        return by;
+      };
+      const groups = (h.adapt.one_of.length ? h.adapt.one_of : [[]]).map((one) => [...h.adapt.require, ...one]);
+      const per = {};
+      for (const need of groups) {
+        const phrases = need.filter((v) => !reads.has(v.toLowerCase())), slots = need.filter((v) => reads.has(v.toLowerCase()));
+        const langsHere = new Set(need.flatMap((v) => Object.keys(vocLines(v))));
+        for (const l of langsHere) {
+          let lines = [""];
+          for (const v of phrases) {
+            const vs = vocLines(v)[l] || [];
+            lines = lines.flatMap((x) => vs.map((w) => `${x} ${w}`)).slice(0, 60);
+          }
+          const tail = slots.map((v) => `{${v.toLowerCase()}}`).join(" ");
+          const sentences = phrases.length ? lines.map((x) => `${x} ${tail}`.trim())
+            : slots.length === 1 ? (vocLines(slots[0])[l] || []) : [tail];
+          (per[l] ||= []).push(...sentences.map((x) => x.replace(/\s+/g, " ")));
+        }
+      }
+      loc.intent[h.intent] = Object.fromEntries(Object.entries(per).map(([l, v]) => [l, [...new Set(v)]]));
+      adaptNotes.push({ name: h.adapt.name, optional: h.adapt.optionally });
+    }
+
     // the languages: those the intents have, and Blocks speaks
     const langs = [...new Set(a.handlers.flatMap((h) => Object.keys(loc.intent[h.intent] || {})))];
     if (!langs.length) langs.push(skillTag(pageLang));
@@ -345,7 +380,8 @@ _json.dumps(_ns["analyze"](${JSON.stringify(src)}, ${JSON.stringify(reserved)}),
           // the handler's variables: skill.<name> – the blocks' own when the blocks have one
           myBlocks.push({ id, name, kind: "do",
                           inputs: s.slots.map((slot) => ({ name: slot, type: "text" })), code: s.code, packages: [] });
-          const inputs = Object.fromEntries(s.slots.map((slot, i) => [`IN_${i}`, { block: { type: "emkay_heard", fields: { NAME: slot } } }]));
+          // what was said for {slot} (an Adapt intent's keyword is its sentences' {slot}, lower case – #30)
+          const inputs = Object.fromEntries(s.slots.map((slot, i) => [`IN_${i}`, { block: { type: "emkay_heard", fields: { NAME: h.adapt ? slot.toLowerCase() : slot } } }]));
           steps.push({ type: `emkay_my_${id}`, ...(s.slots.length ? { inputs } : {}) });
         }
       }
@@ -413,6 +449,17 @@ _json.dumps(_ns["analyze"](${JSON.stringify(src)}, ${JSON.stringify(reserved)}),
         }
       }
     }
+    // answers it works out itself (@common_query, #29): its own block in "when someone asks something",
+    // given what was asked and the language
+    const answers = a.kinds.includes("asked") && !kinds.asked ? myBlocks.find((b, i) => a.helpers[i]?.answers) : null;
+    if (answers) {
+      const h = a.helpers[myBlocks.indexOf(answers)];
+      const inputs = Object.fromEntries(h.inputs.map((n, i) => [`IN_${i}`,
+        { block: { type: /^(lang|language|locale)$/i.test(n) ? "emkay_asked_lang" : "emkay_asked" } }]));
+      blocks.push({ type: "emkay_when_asked_any", x: 30, y, inputs: { ANSWER: { block: { type: `emkay_my_${answers.id}`, inputs } } } });
+      y += 120;
+      kinds.askedAny = 1;   // its own Python, in an own block – not "made over" from a list
+    }
     if (a.kinds.includes("nobody")) {
       const rows = listFiles();
       if (rows) {
@@ -465,13 +512,17 @@ _json.dumps(_ns["analyze"](${JSON.stringify(src)}, ${JSON.stringify(reserved)}),
     }
 
     // made into blocks, a skill of only these kinds needs none of its Python
-    const madeOver = !a.handlers.length && !(a.starters || []).length && (kinds.asked || kinds.nobody || kinds.play);
+    const madeOver = !a.handlers.length && !(a.starters || []).length && !kinds.askedAny && (kinds.asked || kinds.nobody || kinds.play);
     if (madeOver) myBlocks.length = 0;
     if (myBlocks.length && pkgs.length) myBlocks[0].packages = pkgs;
 
     // the locale files the Python uses, as they are (the blocks make the rest)
     const extraFiles = {};
-    const used = new Set([...a.dialogs.filter((d) => !sayUsed.has(d) || a.handlers.some((h) => h.steps.some((s) => s.code && s.code.includes(d)))), ...a.vocs]);
+    // every dialog the blocks don't say themselves: Python may name one in a variable ("about_country" from a function)
+    const allDialogs = [...new Set([...a.dialogs, ...Object.keys(loc.dialog)])];
+    const inCode = (d) => [...a.handlers, ...(a.starters || [])].some((h) => h.steps.some((s) => s.code && s.code.includes(d))) ||
+      a.helpers.some((h) => h.code.includes(d));
+    const used = new Set([...allDialogs.filter((d) => !sayUsed.has(d) || inCode(d)), ...a.vocs]);
     for (const f of madeOver ? [] : loc.files) {
       // also its data per language (country_names.json …), which the Python reads itself
       const data = /^(json|txt|csv|tsv|ya?ml|xml)$/i.test(f.ext) && !/^(skill|controlpanel)\.json$/i.test(f.file);
@@ -498,9 +549,9 @@ _json.dumps(_ns["analyze"](${JSON.stringify(src)}, ${JSON.stringify(reserved)}),
                      variables: [...variables].map(([name, id]) => ({ name, id })) },
       },
       report: { handlers: a.handlers.length, mine: myBlocks.length, kinds, kindsSeen: a.kinds,
-                skipped: madeOver ? [] : a.skipped.filter((s) => !(s.what === "common_query" && kinds.asked) &&
+                skipped: madeOver ? [] : a.skipped.filter((s) => !(s.what === "common_query" && (kinds.asked || kinds.askedAny)) &&
                   !(s.what === "fallback_handler" && kinds.nobody) && !(/^ocp_/.test(s.what) && kinds.play)), files: Object.keys(extraFiles).length,
-                media: media.length, tooBig },
+                media: media.length, tooBig, adapt: adaptNotes },
     };
   }
 

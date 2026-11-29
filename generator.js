@@ -182,6 +182,20 @@
         ...(lines.some((l) => /super\(\)\.shutdown\(\)/.test(l)) ? ["        super().shutdown()"] : [])].join("\n");
       closing.forEach(([p, m], i) => { p.members = p.members.flatMap((x) => (x !== m ? [x] : i ? [] : [merged])); });
     }
+    // two kinds that answer questions (fixed questions, and the skill's own answers – #29): one common
+    // query, which asks each and gives the surest answer
+    const asking = parts.flatMap((p) => (p.members || []).filter((m) => m.startsWith("    @common_query()")).map((m) => [p, m]));
+    if (asking.length > 1) {
+      asking.forEach(([p, m], i) => {
+        const own = m.replace("    @common_query()\n", "").replace("def match_common_query(", `def _answers_${i + 1}(`);
+        p.members = p.members.map((x) => (x === m ? own : x));
+      });
+      asking[0][0].members.push(`    @common_query()
+    def match_common_query(self, phrase, lang):
+        """Someone asked something: the surest of our answers, or None if it isn't ours."""
+        found = [a for a in (${asking.map((_, i) => `self._answers_${i + 1}(phrase, lang)`).join(", ")}) if a]
+        return max(found, key=lambda a: a[1]) if found else None`);
+    }
     [...kinds].forEach(([, list], i) => {
       const p = parts[i];
       const text = [...(p.top || []), ...(p.init || []),
