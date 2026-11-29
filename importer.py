@@ -37,6 +37,9 @@ LIFECYCLE = {
 # what OpenVoiceOS runs that has a block (#23): when the skill starts, someone
 # says stop, the skill closes. can_stop() is the stop block's "if", a block of its own.
 STARTERS = {"initialize": "start", "stop": "stop", "shutdown": "close"}
+# self.log.<this>(…) as the log block's level (#38)
+LOG_LEVELS = {"info": "info", "warning": "warning", "warn": "warning", "error": "error", "exception": "error",
+              "debug": "debug", "critical": "error"}
 DIALOG_CALLS = {"speak_dialog", "get_response", "ask_yesno", "ask_selection", "translate",
                 "translate_list", "translate_namedvalues", "find_resource"}
 
@@ -93,6 +96,18 @@ def spec_of(code, params, fnames):
                 and isinstance(c.args[0], ast.Name) and c.args[0].id == "skill" and not c.keywords
                 and not any(isinstance(a, ast.Starred) for a in c.args))
 
+    def is_settings(e):   # skill.settings / self.settings
+        return (isinstance(e, ast.Attribute) and e.attr == "settings" and isinstance(e.value, ast.Name)
+                and e.value.id in ("skill", "self"))
+
+    def log_call(c):   # skill.log.info(x) …: the log block (#38) -> its level
+        f = c.func if isinstance(c, ast.Call) else None
+        if (isinstance(f, ast.Attribute) and f.attr in LOG_LEVELS and isinstance(f.value, ast.Attribute)
+                and f.value.attr == "log" and isinstance(f.value.value, ast.Name) and f.value.value.id in ("skill", "self")
+                and len(c.args) == 1 and not c.keywords and not isinstance(c.args[0], ast.Starred)):
+            return LOG_LEVELS[f.attr]
+        return None
+
     def val(e):
         if isinstance(e, ast.Constant):
             if isinstance(e.value, bool):
@@ -115,6 +130,10 @@ def spec_of(code, params, fnames):
             return out
         if isinstance(e, ast.UnaryOp) and isinstance(e.op, ast.Not):
             return {"t": "not", "a": val(e.operand)}
+        if (isinstance(e, ast.Call) and isinstance(e.func, ast.Attribute) and e.func.attr == "get" and len(e.args) == 1
+                and not e.keywords and is_settings(e.func.value) and isinstance(e.args[0], ast.Constant)
+                and isinstance(e.args[0].value, str)):
+            return {"t": "setting", "key": e.args[0].value}   # skill.settings.get("x"): the setting's value (#38)
         if own_call(e):
             return {"t": "callv", "fname": e.func.id, "args": [val(a) for a in e.args[1:]], "code": ast.unparse(e)}
         return {"t": "pyv", "code": ast.unparse(e)}
@@ -143,6 +162,8 @@ def spec_of(code, params, fnames):
             elif isinstance(st, ast.Expr) and own_call(st.value):
                 out.append({"t": "call", "fname": st.value.func.id, "args": [val(a) for a in st.value.args[1:]],
                             "code": ast.unparse(st)})
+            elif isinstance(st, ast.Expr) and log_call(st.value):
+                out.append({"t": "log", "level": log_call(st.value), "value": val(st.value.args[0])})
             elif isinstance(st, ast.Pass):
                 continue
             else:
@@ -580,6 +601,16 @@ def analyze(source, reserved=()):
                 and h.value.id == "self" and h.attr in helpers):
             return None
         return topic, h.attr
+    settings_changed = []   # self.settings_change_callback = self.handler in initialize(): when a setting is changed (#38)
+
+    def settings_cb(st):
+        """self.settings_change_callback = self.handle_x -> "handle_x"."""
+        if (isinstance(st, ast.Assign) and len(st.targets) == 1 and isinstance(st.targets[0], ast.Attribute)
+                and st.targets[0].attr == "settings_change_callback" and isinstance(st.targets[0].value, ast.Name)
+                and st.targets[0].value.id == "self" and isinstance(st.value, ast.Attribute)
+                and isinstance(st.value.value, ast.Name) and st.value.value.id == "self" and st.value.attr in helpers):
+            return st.value.attr
+        return None
     uses_folder = [False]   # the code looks next to its Python for its files (#24)
     for intent, node in handlers:
         body = list(node.body)
@@ -590,7 +621,10 @@ def analyze(source, reserved=()):
             keep = []
             for st in body:
                 ev = bus_event(st)
-                if ev:
+                cb = settings_cb(st)
+                if cb:
+                    settings_changed.append(helpers[cb])
+                elif ev:
                     bus.append({"topic": ev[0], "fname": helpers[ev[1]]})
                     bus_handlers.add(ev[1])
                 else:
@@ -760,7 +794,7 @@ def analyze(source, reserved=()):
                 stations = found
                 break
     return {"ok": True, "class": skill_cls.name, "handlers": out_handlers, "starters": out_starters, "helpers": out_helpers,
-            "uses_folder": uses_folder[0], "bus": bus,
+            "uses_folder": uses_folder[0], "bus": bus, "settings_changed": settings_changed,
             "kinds": kinds, "stations": stations,
             "skipped": skipped, "problems": problems, "dialogs": sorted(dialog_refs), "vocs": sorted(voc_refs)}
 

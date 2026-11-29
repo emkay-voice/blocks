@@ -62,7 +62,7 @@ for d in sorted(Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/emkay-blocks-ch
     # the starters and timers (#1, #4): their methods, called now instead of waiting
     # a starter that waits for a message (on the bus, from Home Assistant): the message, sent now
     src = (pkg / "__init__.py").read_text()
-    for kind, method in re.findall(r'self\.add_event\("((?:emkay\.ha|[\w.-]+))", self\.(_(?:on_message|when_ha|when_sensor)\w*)\)', src):
+    for kind, method in re.findall(r'self\.add_event\("((?:emkay\.ha|[\w.:-]+))", self\.(_(?:on_message|when_ha|when_sensor|when_emkay)\w*)\)', src):
         said.clear()
         sensor = re.search(r'def %s\(self, message=None\):\n(?:.*\n)*?.*sensor_id"\) != "(\w+)"' % method, src)
         bus.emit(Message(kind, {"name": "test", "state": True, "sensor_id": sensor.group(1) if sensor else None}))
@@ -70,6 +70,14 @@ for d in sorted(Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/emkay-blocks-ch
         ok = bool(said)
         bad += not ok
         print(f"   {'✓' if ok else '✗'} {kind}: {said}")
+    # a setting changed in the control panel (#38): what OVOS calls then
+    if "self.settings_change_callback = self." in src:
+        said.clear()
+        skill.settings_change_callback()
+        sleep(0.3)
+        ok = bool(said)
+        bad += not ok
+        print(f"   {'✓' if ok else '✗'} a setting was changed: {said}")
     for name in sorted(n for n in vars(cls) if re.match(r"_(every_day|every_minutes|on_start|in_minutes|on_date)", n)):
         said.clear()
         try:
