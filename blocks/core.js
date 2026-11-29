@@ -197,8 +197,13 @@
   /** The Python of a block you made: "def roll_dice(skill, sides):" and its body. */
   /** A block whose Python uses `message` (the sentence's message: its session, its data) gets it too. */
   const usesMessage = (b) => /\bmessage\b/.test(String(b.code || "")) && !b.inputs.some((i) => pyName(i.name) === "message");
+  /** An input's default (a skill opened as blocks keeps its function's, emkay-voice/blocks#23) – only
+   *  when every input after it has one too, as Python wants. */
+  const hasDefault = (i) => i.default != null && String(i.default) !== "";
+  const withDefault = (b, n) => b.inputs.slice(n).every(hasDefault);
   function myBlockPython(b) {
-    const params = ["skill", ...b.inputs.map((i) => pyName(i.name)), ...(usesMessage(b) ? ["message=None"] : [])].join(", ");
+    const params = ["skill", ...b.inputs.map((i, n) => pyName(i.name) + (withDefault(b, n) ? `=${i.default}` : "")),
+                    ...(usesMessage(b) ? ["message=None"] : [])].join(", ");
     const body = String(b.code || "").replace(/\t/g, "    ").split("\n");
     const lines = body.some((l) => l.trim()) ? body : ["pass"];
     // its description is the function's docstring
@@ -229,7 +234,7 @@
       gen.forBlock[type] = (block) => {
         gen.definitions_.emkay_my_blocks = "from . import my_blocks";
         const call = `my_blocks.${pyName(b.name)}(${["self", ...b.inputs.map((i, n) =>
-          gen.valueToCode(block, `IN_${n}`, python.Order.NONE) || (i.type === "number" ? "0" : '""')),
+          gen.valueToCode(block, `IN_${n}`, python.Order.NONE) || (withDefault(b, n) ? String(i.default) : i.type === "number" ? "0" : '""')),
           ...(usesMessage(b) ? ["message=message"] : [])].join(", ")})`;
         return b.kind === "value" ? [call, python.Order.FUNCTION_CALL] : `${call}\n`;
       };

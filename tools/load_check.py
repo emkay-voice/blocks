@@ -79,6 +79,19 @@ for d in sorted(Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/emkay-blocks-ch
         except Exception as e:
             bad += 1
             print(f"   ✗ {name}: {e!r}")
+    # when someone says stop (#23): the skill takes the stop, and stops
+    if re.search(r"def can_stop\(self", src):
+        said.clear()
+        try:
+            took = skill.can_stop(Message("mycroft.stop"))
+            skill.stop()
+            sleep(0.3)
+            ok = took is True and bool(said)
+            print(f"   {'✓' if ok else '✗'} stop: takes it={took} {said}")
+        except Exception as e:
+            ok = False
+            print(f"   ✗ stop: {e!r}")
+        bad += not ok
     # a skill that answers questions (#1): its first question in each language finds its answer
     if hasattr(skill, "match_common_query"):
         for lang_dir in sorted((pkg / "locale").iterdir()):
@@ -144,6 +157,12 @@ for d in sorted(Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/emkay-blocks-ch
                 ok = bool(answer) and bool(paragraphs) and (phrase is None or answer["title"].lower() == phrase)
                 bad += not ok
                 print(f"   {'✓' if ok else '✗'} {lang} read “{phrase or 'anything'}”: {answer.get('title')} ({answer.get('confidence')}), {len(paragraphs)} paragraphs")
+    said.clear()
     skill.shutdown()
+    # when the skill closes (#23): its blocks happen as it closes
+    if re.search(r"def shutdown\(self\):", src):
+        sleep(0.3)
+        bad += not said
+        print(f"   {'✓' if said else '✗'} closes: {said}")
     sys.path.remove(str(d))
 sys.exit(1 if bad else 0)

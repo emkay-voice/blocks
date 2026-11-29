@@ -241,19 +241,14 @@ _json.dumps(_ns["analyze"](${JSON.stringify(src)}, ${JSON.stringify(reserved)}),
     // the class's other methods and the module's functions: own blocks, called from the Python
     for (const h of a.helpers) {
       myBlocks.push({ id: blockId(h.fname, taken), name: h.words, kind: h.value ? "value" : "do", description: h.doc || "",
-                      inputs: h.inputs.map((n) => ({ name: n, type: "text" })), code: h.code, packages: [] });
+                      inputs: h.inputs.map((n) => ({ name: n, type: "text", ...(n in (h.defaults || {}) ? { default: h.defaults[n] } : {}) })),
+                      code: h.code, packages: [] });
     }
     const blocks = [];
     let y = 30;
     const sayUsed = new Set();
-    for (const h of a.handlers) {
-      const intent = loc.intent[h.intent] || {};
-      const n = Math.max(1, ...langs.map((l) => (intent[l] || []).length));
-      let sentences = null;
-      for (let i = n - 1; i >= 0; i--) {
-        const data = JSON.stringify(Object.fromEntries(langs.map((l) => [l, (intent[l] || [])[i] ?? ""])));
-        sentences = { type: "emkay_sentence", data, ...(sentences ? { next: { block: sentences } } : {}) };
-      }
+    /** A handler's (or a starter's) steps as a chain of blocks: say, say one of, and own blocks with the rest. */
+    const stepsChain = (h) => {
       const steps = [];
       let k = 0;
       for (const s of h.steps) {
@@ -268,8 +263,11 @@ _json.dumps(_ns["analyze"](${JSON.stringify(src)}, ${JSON.stringify(reserved)}),
         } else if (s.code) {
           const id = blockId(`${h.words}${k ? ` ${k + 1}` : ""}`, taken);
           k++;
+          // its function in my_blocks.py has a name of its own: a helper may be called the same (fart() and handle_fart)
+          let name = `${h.words}${k > 1 ? ` ${k}` : ""}`;
+          while (myBlocks.some((b) => EB.pyName(b.name) === EB.pyName(name))) name += " 2";
           // the handler's variables: skill.<name> – the blocks' own when the blocks have one
-          myBlocks.push({ id, name: `${h.words}${k > 1 ? ` ${k}` : ""}`, kind: "do",
+          myBlocks.push({ id, name, kind: "do",
                           inputs: s.slots.map((slot) => ({ name: slot, type: "text" })), code: s.code, packages: [] });
           const inputs = Object.fromEntries(s.slots.map((slot, i) => [`IN_${i}`, { block: { type: "emkay_heard", fields: { NAME: slot } } }]));
           steps.push({ type: `emkay_my_${id}`, ...(s.slots.length ? { inputs } : {}) });
@@ -277,8 +275,30 @@ _json.dumps(_ns["analyze"](${JSON.stringify(src)}, ${JSON.stringify(reserved)}),
       }
       let chain = null;
       for (let i = steps.length - 1; i >= 0; i--) chain = { ...steps[i], ...(chain ? { next: { block: chain } } : {}) };
+      return { chain, n: steps.length };
+    };
+    for (const h of a.handlers) {
+      const intent = loc.intent[h.intent] || {};
+      const n = Math.max(1, ...langs.map((l) => (intent[l] || []).length));
+      let sentences = null;
+      for (let i = n - 1; i >= 0; i--) {
+        const data = JSON.stringify(Object.fromEntries(langs.map((l) => [l, (intent[l] || [])[i] ?? ""])));
+        sentences = { type: "emkay_sentence", data, ...(sentences ? { next: { block: sentences } } : {}) };
+      }
+      const { chain, n: steps } = stepsChain(h);
       blocks.push({ type: "emkay_when_said", x: 30, y, inputs: { SENTENCES: { block: sentences }, ...(chain ? { DO: { block: chain } } : {}) } });
-      y += 90 + 34 * (n + steps.length);
+      y += 90 + 34 * (n + steps);
+    }
+    // what OpenVoiceOS runs (#23): initialize() → when Emkay starts, stop() → when someone says stop
+    // (can_stop() its "if", an own block), shutdown() → when the skill closes
+    const canStop = myBlocks.find((b, i) => a.helpers[i]?.can_stop);
+    const STARTER_BLOCK = { start: "emkay_on_start", stop: "emkay_on_stop", close: "emkay_on_close" };
+    for (const s of a.starters || []) {
+      const { chain, n } = stepsChain(s);
+      const inputs = { ...(chain ? { DO: { block: chain } } : {}) };
+      if (s.starter === "stop" && canStop) inputs.IF = { block: { type: `emkay_my_${canStop.id}` } };
+      blocks.push({ type: STARTER_BLOCK[s.starter], x: 30, y, inputs });
+      y += 90 + 34 * n;
     }
     // the other kinds (#1): answers in a .list ("question | answer"), hints in one
     // ("word, word | sentence"), stations in the Python – as the blocks for them
@@ -369,7 +389,7 @@ _json.dumps(_ns["analyze"](${JSON.stringify(src)}, ${JSON.stringify(reserved)}),
     }
 
     // made into blocks, a skill of only these kinds needs none of its Python
-    const madeOver = !a.handlers.length && (kinds.asked || kinds.nobody || kinds.play);
+    const madeOver = !a.handlers.length && !(a.starters || []).length && (kinds.asked || kinds.nobody || kinds.play);
     if (madeOver) myBlocks.length = 0;
     if (myBlocks.length && pkgs.length) myBlocks[0].packages = pkgs;
 

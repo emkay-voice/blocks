@@ -1,0 +1,1 @@
+Quando alguém diz “pare”: termine o que a skill tem em andamento – um timer, um jogo, um som. Com algo em “se”, a skill só aceita o “pare” enquanto isso for verdade, para que um “pare” dirigido à música não seja pego por uma skill que não tem nada em andamento.
