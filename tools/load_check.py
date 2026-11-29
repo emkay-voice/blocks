@@ -166,7 +166,7 @@ for d in sorted(Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/emkay-blocks-ch
     said.clear()
     skill.shutdown()
     # when the skill closes (#23): its blocks happen as it closes
-    if re.search(r'def shutdown\(self\):\n\s+"""The skill closes', src):
+    if re.search(r'def shutdown\(self[^)]*\):\n\s+"""The skill closes', src):
         sleep(0.3)
         bad += not said
         print(f"   {'✓' if said else '✗'} closes: {said}")

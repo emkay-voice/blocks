@@ -49,7 +49,12 @@ def pyname(s):
     import unicodedata
     s = "".join(c for c in unicodedata.normalize("NFD", s) if unicodedata.category(c) != "Mn")
     s = re.sub(r"[^a-z0-9]+", "_", s).strip("_")
-    return "my_block" if not s else ("block_" + s if s[0].isdigit() else s)
+    if not s:
+        return "my_block"
+    if s[0].isdigit():
+        return "block_" + s
+    import keyword
+    return s + "_" if keyword.iskeyword(s) or s in ("false", "none", "true") else s
 
 
 def words(name):
@@ -64,6 +69,13 @@ def is_self_call(node, names=None):
     return (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
             and isinstance(node.func.value, ast.Name) and node.func.value.id == "self"
             and (names is None or node.func.attr in names))
+
+
+def is_plain(node):
+    """A value that is only literals and arithmetic on them: 5, "x", 60 * 60 * 24, ("a", "b")."""
+    allowed = (ast.Constant, ast.BinOp, ast.UnaryOp, ast.Tuple, ast.List, ast.Set, ast.Dict, ast.Load,
+               ast.operator, ast.unaryop)
+    return all(isinstance(n, allowed) for n in ast.walk(node))
 
 
 def adapt_of(call):
@@ -174,8 +186,9 @@ def is_path_parent(node):
 class Rewrite(ast.NodeTransformer):
     """A handler's or helper's code as an own block's: see the module's docstring."""
 
-    def __init__(self, helpers, funcs, local_attr, slots, props=None):
+    def __init__(self, helpers, funcs, local_attr, slots, props=None, keep_message=False):
         self.helpers, self.funcs, self.local_attr, self.slots = helpers, funcs, local_attr, slots
+        self.keep_message = keep_message   # a helper given the message: message.data stays message.data
         self.props = props or {}
         self.problems = []
 
@@ -194,7 +207,7 @@ class Rewrite(ast.NodeTransformer):
             new = ast.Call(func=ast.Name(self.funcs[node.func.id], ast.Load()),
                            args=[ast.Name("skill", ast.Load())] + node.args, keywords=node.keywords)
             return self.generic_visit(ast.copy_location(new, node))
-        k = slot_of(node)
+        k = None if self.keep_message else slot_of(node)
         if k is not None:
             self.slots.setdefault(k, pyname(k))
             default = node.args[1] if len(node.args) > 1 else None
@@ -206,13 +219,18 @@ class Rewrite(ast.NodeTransformer):
         return self.generic_visit(node)
 
     def visit_Subscript(self, node):
-        k = slot_of(node)
+        k = None if self.keep_message else slot_of(node)
         if k is not None:
             self.slots.setdefault(k, pyname(k))
             return ast.copy_location(ast.Name(self.slots[k], ast.Load()), node)
         return self.generic_visit(node)
 
     def visit_Attribute(self, node):
+        if (isinstance(node.value, ast.Name) and node.value.id in ("self", "cls") and node.attr in self.class_values
+                and isinstance(node.ctx, ast.Load)):   # skill.INDEX_CACHE_TTL -> INDEX_CACHE_TTL (or its value block)
+            if node.attr in self.computed:
+                return ast.copy_location(ast.Call(ast.Name(self.computed[node.attr], ast.Load()), [ast.Name("skill", ast.Load())], []), node)
+            return ast.copy_location(ast.Name(node.attr, ast.Load()), node)
         if is_path_parent(node):                       # Path(__file__).parent -> Path(skill_folder(skill))
             v = node.value
             if isinstance(v.func, ast.Attribute) and v.func.attr in ("resolve", "absolute"):
@@ -232,6 +250,16 @@ class Rewrite(ast.NodeTransformer):
         return self.generic_visit(node)
 
     computed = {}   # the module's worked-out values: name -> its value block (analyze sets it)
+    setters = {}    # a property with a setter -> the setter's own block
+    class_values = set()   # the skill class's own values
+
+    def visit_Assign(self, node):
+        t = node.targets[0] if len(node.targets) == 1 else None
+        if (isinstance(t, ast.Attribute) and isinstance(t.value, ast.Name) and t.value.id == "self"
+                and t.attr in self.setters):   # skill.index = v -> set_index(skill, v)
+            call = ast.Call(ast.Name(self.setters[t.attr], ast.Load()), [ast.Name("skill", ast.Load()), self.visit(node.value)], [])
+            return ast.copy_location(ast.Expr(call), node)
+        return self.generic_visit(node)
 
     def visit_Name(self, node):
         if node.id == "self":
@@ -259,31 +287,45 @@ def analyze(source, reserved=()):
     imports = {}      # name -> the import line that brings it
     consts = {}       # name -> its assignment line (a plain value)
     computed_nodes = {}   # name -> its value, worked out when the module loads: a value block of its own
+    const_values = {}     # a plain value's value (a bus message's topic)
+    module_classes = {}   # name -> a class of the module's own (StoryFetchError): a value block giving it (#32)
+    class_values = set()  # the skill class's own values (INDEX_CACHE_TTL): skill.X is the value X (#32)
     funcs = {}        # module function -> own block function name
     func_nodes = []
+    # the module's top: what's in a try (try: from .x import y / except ImportError: …) counts too – its first way
+    top = []
     for node in tree.body:
+        top += node.body if isinstance(node, ast.Try) else [node]
+    for node in top:
         if isinstance(node, ast.Import):
             for a in node.names:
                 imports[(a.asname or a.name).split(".")[0]] = ast.unparse(ast.Import([a]))
-        elif isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
+        elif isinstance(node, ast.ImportFrom) and (node.module or node.level):
+            # from .wikisource import is_wikisource: the skill's own module, next to my_blocks.py too (#32)
             for a in node.names:
-                if a.name != "*":
-                    imports[a.asname or a.name] = ast.unparse(ast.ImportFrom(node.module, [a], 0))
+                if a.name != "*" and (a.asname or a.name) not in imports:
+                    imports[a.asname or a.name] = ast.unparse(ast.ImportFrom(node.module, [a], node.level))
         elif isinstance(node, ast.Assign) and all(isinstance(t, ast.Name) for t in node.targets):
-            try:
-                ast.literal_eval(node.value)   # a plain value: put first in each block that uses it
+            if is_plain(node.value):           # a plain value: put first in each block that uses it
                 for t in node.targets:
                     consts[t.id] = ast.unparse(node)
-            except Exception:                  # worked out (CORE_DATA = _load_core_data()): a value block, once
+                    try:
+                        const_values[t.id] = ast.literal_eval(node.value)
+                    except Exception:
+                        pass
+            else:                              # worked out (CORE_DATA = _load_core_data()): a value block, once
                 for t in node.targets:
                     computed_nodes[t.id] = node.value
         elif isinstance(node, ast.FunctionDef):
             func_nodes.append(node)
+        elif isinstance(node, ast.ClassDef):
+            module_classes[node.name] = node   # the skill's class is taken out below
     skill_cls = next((n for n in tree.body if isinstance(n, ast.ClassDef) and any(
         (isinstance(b, ast.Name) and b.id.endswith("Skill")) or (isinstance(b, ast.Attribute) and b.attr.endswith("Skill"))
         for b in n.bases)), None)
     if skill_cls is None:
         return {"ok": False, "error": "no_skill_class"}
+    module_classes.pop(skill_cls.name, None)
 
     used_names = set()
     for f in func_nodes:
@@ -294,7 +336,15 @@ def analyze(source, reserved=()):
     handlers, helper_nodes, skipped = [], [], []
     for node in skill_cls.body:
         if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            if not (isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant)):
+            if isinstance(node, ast.Assign) and all(isinstance(t, ast.Name) for t in node.targets):
+                # a value of the class (INDEX_CACHE_TTL = 60 * 60 * 24 * 7): as the module's (#32)
+                for t in node.targets:
+                    class_values.add(t.id)
+                    if is_plain(node.value):
+                        consts[t.id] = ast.unparse(node)
+                    else:
+                        computed_nodes[t.id] = node.value
+            elif not (isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant)):
                 skipped.append({"what": "class", "name": ast.unparse(node).split("\n")[0][:60]})
             continue
         decos = []
@@ -322,6 +372,10 @@ def analyze(source, reserved=()):
             handlers.append((None, node))      # a starter (#23): its blocks are made as a handler's
         elif not decos and node.name == "can_stop":
             helper_nodes.append(node)          # the stop block's "if": a block of its own
+        elif "setter" in kinds and not intent:
+            # a property's setter (@index.setter): an own block "set index"; skill.index = v calls it (#32)
+            node._emkay = {"setter"}
+            helper_nodes.append(node)
         elif "common_query" in kinds and not intent:
             # answers questions (@common_query): the answer is an own block – "when someone asks something"
             node._emkay = {"common_query"}
@@ -334,8 +388,11 @@ def analyze(source, reserved=()):
             skipped.append({"what": decos[0][0] if decos else "lifecycle", "name": node.name})
         else:
             helper_nodes.append(node)
-    helpers = {n.name: pyname(words(n.name)) for n in helper_nodes}
+    def hkey(n):   # a setter has the property's name: its own key
+        return n.name + "=" if "setter" in getattr(n, "_emkay", ()) else n.name
+    helpers = {hkey(n): pyname(words(("set " if hkey(n) != n.name else "") + n.name)) for n in helper_nodes}
     computed = {k: pyname(words(k)) for k in computed_nodes}
+    computed.update({k: pyname(re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", k)) for k in module_classes})   # StoryFetchError -> story_fetch_error
     props = {}
     taken = set()
     for table in (helpers, funcs, computed):
@@ -348,6 +405,10 @@ def analyze(source, reserved=()):
     for k in props:
         helpers.pop(k, None)     # read as self.x, not called
     Rewrite.computed = computed  # CORE_DATA -> core_data(skill)
+    Rewrite.setters = {k[:-1]: v for k, v in helpers.items() if k.endswith("=")}   # skill.index = v -> set_index(skill, v)
+    Rewrite.class_values = class_values
+    for k in Rewrite.setters:
+        helpers.pop(k + "=", None)
 
     dialog_refs, voc_refs = set(), set()
 
@@ -365,6 +426,8 @@ def analyze(source, reserved=()):
     def needs(code_nodes, params=()):
         """The module's imports and constants the code uses, as lines to put first."""
         names = {n.id for c in code_nodes for n in ast.walk(c) if isinstance(n, ast.Name)} - set(params)
+        names |= {n.attr for c in code_nodes for n in ast.walk(c) if isinstance(n, ast.Attribute)
+                  and isinstance(n.value, ast.Name) and n.value.id in ("self", "cls") and n.attr in class_values}
         lines = [imports[n] for n in sorted(names) if n in imports]
         lines += [consts[n] for n in sorted(names) if n in consts and n not in imports]
         return list(dict.fromkeys(lines))
@@ -383,12 +446,41 @@ def analyze(source, reserved=()):
                 and isinstance(c.func.value.func, ast.Name) and c.func.value.func.id == "super")
 
     out_handlers, out_starters, problems = [], [], []
+    bus_handlers, bus = set(), []   # self.add_event("topic", self.handler) in initialize(): a bus starter each (#32)
+
+    def bus_event(st):
+        """self.add_event(TOPIC, self.handle_x) with a topic that is text -> (topic, "handle_x")."""
+        c = st.value if isinstance(st, ast.Expr) else None
+        if not (isinstance(c, ast.Call) and isinstance(c.func, ast.Attribute) and c.func.attr == "add_event"
+                and isinstance(c.func.value, ast.Name) and c.func.value.id == "self" and len(c.args) == 2 and not c.keywords):
+            return None
+        topic, h = c.args
+        if isinstance(topic, ast.Name):
+            topic = const_values.get(topic.id)
+        elif isinstance(topic, ast.Constant):
+            topic = topic.value
+        else:
+            topic = None
+        if not (isinstance(topic, str) and topic and isinstance(h, ast.Attribute) and isinstance(h.value, ast.Name)
+                and h.value.id == "self" and h.attr in helpers):
+            return None
+        return topic, h.attr
     uses_folder = [False]   # the code looks next to its Python for its files (#24)
     for intent, node in handlers:
         body = list(node.body)
         if body and isinstance(body[0], ast.Expr) and isinstance(body[0].value, ast.Constant) and isinstance(body[0].value.value, str):
             body = body[1:]
         body = [s for s in body if not is_super_call(s)]
+        if intent is None and node.name == "initialize":
+            keep = []
+            for st in body:
+                ev = bus_event(st)
+                if ev:
+                    bus.append({"topic": ev[0], "fname": helpers[ev[1]]})
+                    bus_handlers.add(ev[1])
+                else:
+                    keep.append(st)
+            body = keep
         params = [a.arg for a in node.args.args[1:]]
         local_attr = {n: attr(n) for n in assigned_names(body) if n not in params}
         refs(body)
@@ -464,6 +556,9 @@ def analyze(source, reserved=()):
                 defaults[a.arg] = ast.unparse(d)
             except Exception:
                 defaults[a.arg] = "None"
+        had_message = "message" in args
+        if is_method and node.name in bus_handlers and "message" in args:
+            args = [a for a in args if a != "message"]   # a bus message's handler: the block gets the message as a sentence's does
         if is_method and node.name == "can_stop":   # the stop block's "if": no input for a message it doesn't read
             args = [a for a in args if any(isinstance(n, ast.Name) and n.id == a for s in node.body for n in ast.walk(s))]
         body = list(node.body)
@@ -471,15 +566,34 @@ def analyze(source, reserved=()):
         if body and isinstance(body[0], ast.Expr) and isinstance(body[0].value, ast.Constant) and isinstance(body[0].value.value, str):
             doc, body = body[0].value.value, body[1:]
         refs(body)
-        rw = Rewrite(helpers, funcs, {}, {}, props)
+        rw = Rewrite(helpers, funcs, {}, {}, props, keep_message=had_message)
         code = block_code(body or [ast.Pass()], rw)
         uses_folder[0] |= "folder" in rw.problems
         returns = any(isinstance(n, ast.Return) and n.value is not None for s in body for n in ast.walk(s))
-        fname = props.get(node.name) or (helpers if is_method else funcs)[node.name]
+        if "setter" in getattr(node, "_emkay", ()):
+            fname = Rewrite.setters[node.name]
+        else:
+            fname = props.get(node.name) or (helpers if is_method else funcs)[node.name]
         out_helpers.append({"name": node.name, "fname": fname, "can_stop": is_method and node.name == "can_stop",
                             "answers": "common_query" in getattr(node, "_emkay", ()), "words": fname.replace("_", " "), "inputs": args,
                             "defaults": {a: defaults[a] for a in args if a in defaults},
                             "code": code, "doc": " ".join((doc or "").split()), "value": returns, "message": "message" in rw.problems and "message" not in args})
+
+    # the module's own classes (class StoryFetchError(Exception)): a value block each that gives the class –
+    # the same one every time, so raise in one block and except in another meet (#32)
+    for name, cnode in module_classes.items():
+        fname = computed[name]
+        rw = Rewrite(helpers, funcs, {}, {}, props)
+        cnode = ast.parse(ast.unparse(cnode)).body[0]
+        cnode.bases = [rw.visit(b) for b in cnode.bases]
+        ast.fix_missing_locations(cnode)
+        pre = needs([cnode])
+        body = "\n".join("    " + l if l else l for l in ast.unparse(cnode).split("\n"))
+        code = "\n".join(pre + ([""] if pre else []) + [
+            f"if not hasattr({fname}, \"value\"):", body, f"    {fname}.value = {name}", f"return {fname}.value"])
+        out_helpers.append({"name": name, "fname": fname, "can_stop": False, "answers": False, "words": fname.replace("_", " "),
+                            "inputs": [], "defaults": {}, "code": code, "value": True, "message": False,
+                            "doc": f"The class {name} of the skill's Python – the same one every time."})
 
     # the module's worked-out values (CORE_DATA = _load_core_data()): a value block each, worked out
     # the first time it is asked for and kept – as the module did when it loaded
@@ -494,7 +608,7 @@ def analyze(source, reserved=()):
             f"if not hasattr({fname}, \"value\"):",
             f"    {fname}.value = {ast.unparse(expr)}",
             f"return {fname}.value"])
-        out_helpers.append({"name": name, "fname": fname, "can_stop": False, "words": fname.replace("_", " "), "inputs": [],
+        out_helpers.append({"name": name, "fname": fname, "can_stop": False, "answers": False, "words": fname.replace("_", " "), "inputs": [],
                             "defaults": {}, "code": code, "value": True, "message": False,
                             "doc": f"{name} in the skill's Python: worked out the first time it is asked for, and kept."})
 
@@ -523,7 +637,7 @@ def analyze(source, reserved=()):
                 stations = found
                 break
     return {"ok": True, "class": skill_cls.name, "handlers": out_handlers, "starters": out_starters, "helpers": out_helpers,
-            "uses_folder": uses_folder[0],
+            "uses_folder": uses_folder[0], "bus": bus,
             "kinds": kinds, "stations": stations,
             "skipped": skipped, "problems": problems, "dialogs": sorted(dialog_refs), "vocs": sorted(voc_refs)}
 

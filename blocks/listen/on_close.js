@@ -13,7 +13,7 @@ EmkayBlocks.block({
     build(list, k) {
       const body = list.map((b) => k.gen.prefixLines(k.gen.statementToCode(b, "DO"), k.gen.INDENT)).join("").replace(/\n$/, "");
       return {
-        members: [`    def shutdown(self):
+        members: [`    def shutdown(self, message=None):
         """The skill closes: Emkay stops, or the skill is changed or removed."""
 ${body || "        pass"}`],
       };

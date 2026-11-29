@@ -23,7 +23,7 @@ EmkayBlocks.block({
         members: [`    def can_stop(self, message=None):
         """Someone said "stop": is something of ours going?"""
         return bool(${conds.length === 1 ? conds[0] : `(${conds.join(") or (")})`})`,
-        `    def stop(self):
+        `    def stop(self, message=None):
         """Someone said "stop" (OpenVoiceOS' stop)."""
 ${body || "        pass"}`],
       };
