@@ -20,7 +20,20 @@ function myToolbox() {
   ];
   if (project.myBlocks.length) out.push({ kind: "label", text: t("ui.my.edit_hint") });
   for (const b of project.myBlocks) out.push({ kind: "block", type: `emkay_my_${b.id}` });
+  // what an own block made of blocks is built with (its Define, #34)
+  const build = (MANIFEST.categories.find((c) => c.mine)?.blocks || []).filter((id) => id !== "define");
+  if (build.length) out.push({ kind: "label", text: t("ui.my.made_of_blocks") }, ...build.map((id) => ({ kind: "block", type: `emkay_${id}` })));
   return out;
+}
+
+/** The Define blocks of own block `id` (#34). */
+function defineOf(id) {
+  return ws.getBlocksByType("emkay_define", false).filter((d) => { try { return JSON.parse(d.data || "{}").id === id; } catch { return false; } });
+}
+/** An own block made of blocks: its Python as its Define makes it now (generator.js), or null. */
+function madeOf(b) {
+  const d = defineOf(b.id)[0];
+  return d && current?.sections?.[d.id] ? current.sections[d.id] : null;
 }
 
 /** In Show (picture) and Play (sound): + Picture… / + Sound…, then a block for each of yours (#2, #3). */
@@ -180,7 +193,10 @@ function openBlockEditor(b, start = null) {
   $("mb-inputs").innerHTML = "";
   for (const i of b ? b.inputs : start?.inputs || []) inputRow(i);
   PyEditor.setVars(G.variables(python, ws));
-  PyEditor.open(b ? b.code : start?.code || 'skill.speak("Hello!")', (b ? b.inputs : start?.inputs || []).map((i) => EB.pyName(i.name)));
+  // made of blocks (#34): its Python as the blocks make it now
+  const madeCode = b?.blocks ? madeOf(b) : null;
+  if (b) b.shownCode = madeCode ?? b.code;
+  PyEditor.open(b ? b.shownCode : start?.code || 'skill.speak("Hello!")', (b ? b.inputs : start?.inputs || []).map((i) => EB.pyName(i.name)));
   $("mb-packages").value = (b ? b.packages || [] : start?.packages || []).join(", ");
   PyEditor.describe();
   $("mb-delete").hidden = $("mb-export").hidden = !b;
@@ -235,6 +251,15 @@ $("myblock-form").onsubmit = (e) => {
     code: PyEditor.getCode().replace(/\s+$/, ""),
     packages: $("mb-packages").value.split(/[,\s]+/).map((x) => x.trim()).filter(Boolean),
   };
+  // made of blocks (#34): its Python changed, it is Python now and its Define goes; else its Define shows its new name
+  if (editing?.blocks) {
+    const same = block.code === String(editing.shownCode ?? editing.code ?? "").replace(/\s+$/, "");
+    if (same) { block.blocks = true; block.code = editing.code; }
+    for (const d of defineOf(editing.id)) {
+      if (same) d.setFieldValue(block.name + block.inputs.map((i) => ` (${i.name})`).join(""), "NAME");
+      else d.dispose(true);
+    }
+  }
   if (editing) project.myBlocks[project.myBlocks.indexOf(editing)] = block;
   else project.myBlocks.push(block);
   $("myblock").close();

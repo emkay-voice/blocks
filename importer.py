@@ -78,6 +78,83 @@ def is_plain(node):
     return all(isinstance(n, allowed) for n in ast.walk(node))
 
 
+CMP = {ast.Eq: "EQ", ast.NotEq: "NEQ", ast.Lt: "LT", ast.LtE: "LTE", ast.Gt: "GT", ast.GtE: "GTE"}
+
+
+def spec_of(code, params, fnames):
+    """An own block's Python as blocks (emkay-voice/blocks#34): a list of statements, each
+    {"t": "if" | "for" | "while" | "set" | "return" | "call" | "py", …}; values
+    {"t": "text" | "num" | "bool" | "none" | "local" | "input" | "cmp" | "and" | "or" | "not" | "callv" | "pyv", …}.
+    What isn't a block stays Python ("py", "pyv") in its place."""
+    params = set(params)
+
+    def own_call(c):   # fname(skill, a, b): a call of an own block, with its inputs
+        return (isinstance(c, ast.Call) and isinstance(c.func, ast.Name) and c.func.id in fnames and c.args
+                and isinstance(c.args[0], ast.Name) and c.args[0].id == "skill" and not c.keywords
+                and not any(isinstance(a, ast.Starred) for a in c.args))
+
+    def val(e):
+        if isinstance(e, ast.Constant):
+            if isinstance(e.value, bool):
+                return {"t": "bool", "v": e.value}
+            if e.value is None:
+                return {"t": "none"}
+            if isinstance(e.value, (int, float)):
+                return {"t": "num", "v": e.value}
+            if isinstance(e.value, str) and "\n" not in e.value:
+                return {"t": "text", "v": e.value}
+        if isinstance(e, ast.Name) and e.id not in ("skill", "self", "True", "False", "None"):
+            return {"t": "input" if e.id in params else "local", "name": e.id}
+        if isinstance(e, ast.Compare) and len(e.ops) == 1 and type(e.ops[0]) in CMP:
+            return {"t": "cmp", "op": CMP[type(e.ops[0])], "a": val(e.left), "b": val(e.comparators[0])}
+        if isinstance(e, ast.BoolOp):
+            kind = "and" if isinstance(e.op, ast.And) else "or"
+            out = val(e.values[-1])
+            for v in reversed(e.values[:-1]):
+                out = {"t": kind, "a": val(v), "b": out}
+            return out
+        if isinstance(e, ast.UnaryOp) and isinstance(e.op, ast.Not):
+            return {"t": "not", "a": val(e.operand)}
+        if own_call(e):
+            return {"t": "callv", "fname": e.func.id, "args": [val(a) for a in e.args[1:]], "code": ast.unparse(e)}
+        return {"t": "pyv", "code": ast.unparse(e)}
+
+    def stmts(body):
+        out = []
+        for st in body:
+            if isinstance(st, ast.If):
+                arms, node = [], st
+                while True:
+                    arms.append([val(node.test), stmts(node.body)])
+                    if len(node.orelse) == 1 and isinstance(node.orelse[0], ast.If):
+                        node = node.orelse[0]
+                        continue
+                    break
+                out.append({"t": "if", "arms": arms, "else": stmts(node.orelse) if node.orelse else None})
+            elif isinstance(st, ast.For) and isinstance(st.target, ast.Name) and not st.orelse:
+                out.append({"t": "for", "var": st.target.id, "iter": val(st.iter), "body": stmts(st.body)})
+            elif isinstance(st, ast.While) and not st.orelse:
+                out.append({"t": "while", "test": val(st.test), "body": stmts(st.body)})
+            elif (isinstance(st, ast.Assign) and len(st.targets) == 1 and isinstance(st.targets[0], ast.Name)
+                  and st.targets[0].id not in params):
+                out.append({"t": "set", "var": st.targets[0].id, "value": val(st.value)})
+            elif isinstance(st, ast.Return):
+                out.append({"t": "return", "value": val(st.value) if st.value is not None else None})
+            elif isinstance(st, ast.Expr) and own_call(st.value):
+                out.append({"t": "call", "fname": st.value.func.id, "args": [val(a) for a in st.value.args[1:]],
+                            "code": ast.unparse(st)})
+            elif isinstance(st, ast.Pass):
+                continue
+            else:
+                out.append({"t": "py", "code": ast.unparse(st)})
+        return out
+
+    try:
+        return stmts(ast.parse(code).body)
+    except SyntaxError:
+        return [{"t": "py", "code": code}]
+
+
 def adapt_of(call):
     """IntentBuilder("x").require("A").optionally("B").one_of("C", "D") -> what it needs, or None."""
     need, optional, one_of = [], [], []
@@ -407,6 +484,7 @@ def analyze(source, reserved=()):
     Rewrite.computed = computed  # CORE_DATA -> core_data(skill)
     Rewrite.setters = {k[:-1]: v for k, v in helpers.items() if k.endswith("=")}   # skill.index = v -> set_index(skill, v)
     Rewrite.class_values = class_values
+    own_fnames = {*helpers.values(), *funcs.values(), *computed.values(), *Rewrite.setters.values(), *props.values(), FOLDER}
     for k in Rewrite.setters:
         helpers.pop(k + "=", None)
 
@@ -492,7 +570,8 @@ def analyze(source, reserved=()):
                 rw = Rewrite(helpers, funcs, local_attr, slots, props)
                 code = block_code(pending, rw)
                 used = sorted({k for k, v in slots.items() if re.search(rf"\b{v}\b", code)})
-                steps.append({"code": code, "slots": used, "message": "message" in rw.problems})
+                steps.append({"code": code, "slots": used, "message": "message" in rw.problems,
+                              "blocks": spec_of(code, [slots[k] for k in used] + ["message"], own_fnames)})
                 uses_folder[0] |= "folder" in rw.problems
                 pending = []
 
@@ -577,7 +656,8 @@ def analyze(source, reserved=()):
         out_helpers.append({"name": node.name, "fname": fname, "can_stop": is_method and node.name == "can_stop",
                             "answers": "common_query" in getattr(node, "_emkay", ()), "words": fname.replace("_", " "), "inputs": args,
                             "defaults": {a: defaults[a] for a in args if a in defaults},
-                            "code": code, "doc": " ".join((doc or "").split()), "value": returns, "message": "message" in rw.problems and "message" not in args})
+                            "code": code, "doc": " ".join((doc or "").split()), "value": returns, "message": "message" in rw.problems and "message" not in args,
+                            "blocks": spec_of(code, args + (["message"] if had_message else []), own_fnames)})
 
     # the module's own classes (class StoryFetchError(Exception)): a value block each that gives the class –
     # the same one every time, so raise in one block and except in another meet (#32)
