@@ -47,6 +47,8 @@
       "blocks": [
         "say",
         "say_one_of",
+        "pause",
+        "spelled",
         "ask",
         "ask_choice",
         "yes",
