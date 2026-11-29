@@ -132,11 +132,22 @@
       "colour": "#2fa38c",
       "blocks": [
         "when_ha",
-        "when_sensor",
-        "sensor",
         "home_assistant",
         "home_assistant_answer",
         "from_the_web"
+      ]
+    },
+    {
+      "id": "device",
+      "colour": "#4f8fb0",
+      "blocks": [
+        "device_info",
+        "when_sensor",
+        "sensor",
+        "camera_show",
+        "volume_set",
+        "volume_change",
+        "volume"
       ]
     },
     {

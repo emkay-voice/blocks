@@ -5,6 +5,7 @@
 EmkayBlocks.sensorOptions = (t) => [
   "battery_percent", "battery_charging", "network_online", "screen_orientation", "motion_moving",
   "phone_position", "compass_direction", "light_illuminance", "microphone_level", "position_location",
+  "presence_user_active", "presence_screen_locked",
 ].map((s) => [t(s), s]);
 
 EmkayBlocks.block({

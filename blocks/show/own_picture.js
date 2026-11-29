@@ -17,6 +17,9 @@ import mimetypes
 from pathlib import Path
 data = "".join((Path(__file__).parent / "media" / f"{name}.b64").read_text().split())
 kind = mimetypes.guess_type(name)[0] or "image/png"
-skill.gui.show_image(f"data:{kind};base64,{data}")`,
+# as gui.show_image does – which only takes a file or an http address, not a data: URI
+skill.gui["image"], skill.gui["title"], skill.gui["caption"] = f"data:{kind};base64,{data}", None, None
+skill.gui["fill"], skill.gui["background_color"] = "PreserveAspectFit", None
+skill.gui.show_page("SYSTEM_ImageFrame")`,
   },
 });

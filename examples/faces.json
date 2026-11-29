@@ -16,18 +16,18 @@
   "eu": "Aurpegiak eta irudiak"
  },
  "description": {
-  "en": "Say “be a robot” and Emkay gets a robot face; “be yourself” brings its own face back. “Show me a star” puts a star on the screen.",
-  "da": "Sig “vær en robot”, så får Emkay et robotansigt; “vær dig selv” giver det eget ansigt tilbage. “Vis mig en stjerne” sætter en stjerne på skærmen.",
-  "de": "Sag „sei ein Roboter“ und Emkay bekommt ein Robotergesicht; „sei du selbst“ bringt sein eigenes zurück. „Zeig mir einen Stern“ zeigt einen Stern.",
-  "nl": "Zeg “wees een robot” en Emkay krijgt een robotgezicht; “wees jezelf” geeft het eigen gezicht terug. “Laat een ster zien” zet een ster op het scherm.",
-  "fr": "Dis « sois un robot » et Emkay prend un visage de robot ; « sois toi-même » lui rend le sien. « Montre-moi une étoile » affiche une étoile.",
-  "es": "Di «sé un robot» y Emkay pone cara de robot; «sé tú mismo» le devuelve la suya. «Enséñame una estrella» pone una estrella en la pantalla.",
-  "it": "Di “sii un robot” ed Emkay prende una faccia da robot; “sii te stesso” gli ridà la sua. “Mostrami una stella” mette una stella sullo schermo.",
-  "pt-br": "Diga “seja um robô” e o Emkay ganha um rosto de robô; “seja você mesmo” devolve o dele. “Me mostre uma estrela” põe uma estrela na tela.",
-  "pt": "Diz “sê um robô” e o Emkay fica com cara de robô; “sê tu próprio” devolve-lhe a dele. “Mostra-me uma estrela” põe uma estrela no ecrã.",
-  "ca": "Digues «sigues un robot» i l'Emkay posa cara de robot; «sigues tu mateix» li torna la seva. «Mostra'm una estrella» posa una estrella a la pantalla.",
-  "gl": "Di «sé un robot» e o Emkay pon cara de robot; «sé ti mesmo» devólvelle a súa. «Amósame unha estrela» pon unha estrela na pantalla.",
-  "eu": "Esan «izan robot bat» eta Emkayk robot-aurpegia jarriko du; «izan zu zeu» esanda bere aurpegia itzuliko zaio. «Erakutsi izar bat» pantailan izar bat jartzen du."
+  "en": "Say “be a robot” and Emkay gets a robot face; “be yourself” brings its own face back. “Show me a star” puts a star on the screen. “Take a picture of me” takes one with the camera and shows it.",
+  "da": "Sig “vær en robot”, så får Emkay et robotansigt; “vær dig selv” giver det eget ansigt tilbage. “Vis mig en stjerne” sætter en stjerne på skærmen. “Tag et billede af mig” tager et med kameraet og viser det.",
+  "de": "Sag „sei ein Roboter“ und Emkay bekommt ein Robotergesicht; „sei du selbst“ bringt sein eigenes zurück. „Zeig mir einen Stern“ zeigt einen Stern. „Mach ein Foto von mir“ macht eins mit der Kamera und zeigt es.",
+  "nl": "Zeg “wees een robot” en Emkay krijgt een robotgezicht; “wees jezelf” geeft het eigen gezicht terug. “Laat een ster zien” zet een ster op het scherm. “Maak een foto van mij” maakt er een met de camera en laat hem zien.",
+  "fr": "Dis « sois un robot » et Emkay prend un visage de robot ; « sois toi-même » lui rend le sien. « Montre-moi une étoile » affiche une étoile. « Prends une photo de moi » en prend une avec la caméra et la montre.",
+  "es": "Di «sé un robot» y Emkay pone cara de robot; «sé tú mismo» le devuelve la suya. «Enséñame una estrella» pone una estrella en la pantalla. «Hazme una foto» hace una con la cámara y la muestra.",
+  "it": "Di “sii un robot” ed Emkay prende una faccia da robot; “sii te stesso” gli ridà la sua. “Mostrami una stella” mette una stella sullo schermo. “Fammi una foto” ne scatta una con la fotocamera e la mostra.",
+  "pt-br": "Diga “seja um robô” e o Emkay ganha um rosto de robô; “seja você mesmo” devolve o dele. “Me mostre uma estrela” põe uma estrela na tela. “Tire uma foto minha” tira uma com a câmera e mostra.",
+  "pt": "Diz “sê um robô” e o Emkay fica com cara de robô; “sê tu próprio” devolve-lhe a dele. “Mostra-me uma estrela” põe uma estrela no ecrã. “Tira-me uma fotografia” tira uma com a câmara e mostra-a.",
+  "ca": "Digues «sigues un robot» i l'Emkay posa cara de robot; «sigues tu mateix» li torna la seva. «Mostra'm una estrella» posa una estrella a la pantalla. «Fes-me una foto» en fa una amb la càmera i la mostra.",
+  "gl": "Di «sé un robot» e o Emkay pon cara de robot; «sé ti mesmo» devólvelle a súa. «Amósame unha estrela» pon unha estrela na pantalla. «Sácame unha foto» saca unha coa cámara e amósaa.",
+  "eu": "Esan «izan robot bat» eta Emkayk robot-aurpegia jarriko du; «izan zu zeu» esanda bere aurpegia itzuliko zaio. «Erakutsi izar bat» pantailan izar bat jartzen du. «Atera iezadazu argazki bat» kamerarekin argazki bat atera eta erakusten du."
  },
  "langs": [
   "en-US",
@@ -171,6 +171,45 @@
                }
               }
              }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "type": "emkay_when_said",
+     "x": 480,
+     "y": 330,
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "{\"en-US\": \"take a picture of me\", \"da-DK\": \"tag et billede af mig\", \"de-DE\": \"mach ein foto von mir\", \"nl-NL\": \"maak een foto van mij\", \"fr-FR\": \"prends une photo de moi\", \"es-ES\": \"hazme una foto\", \"it-IT\": \"fammi una foto\", \"pt-BR\": \"tire uma foto minha\", \"pt-PT\": \"tira-me uma fotografia\", \"ca-ES\": \"fes-me una foto\", \"gl-ES\": \"sácame unha foto\", \"eu-ES\": \"atera iezadazu argazki bat\"}",
+        "fields": {
+         "TEXT": "take a picture of me"
+        }
+       }
+      },
+      "DO": {
+       "block": {
+        "type": "emkay_say",
+        "data": "{\"en-US\": \"Smile!\", \"da-DK\": \"Smil!\", \"de-DE\": \"Lächeln!\", \"nl-NL\": \"Lachen!\", \"fr-FR\": \"Souris !\", \"es-ES\": \"¡Sonríe!\", \"it-IT\": \"Sorridi!\", \"pt-BR\": \"Sorria!\", \"pt-PT\": \"Sorri!\", \"ca-ES\": \"Somriu!\", \"gl-ES\": \"Sorrí!\", \"eu-ES\": \"Irribarre egin!\"}",
+        "fields": {
+         "TEXT": "Smile!"
+        },
+        "next": {
+         "block": {
+          "type": "emkay_camera_show",
+          "next": {
+           "block": {
+            "type": "emkay_say",
+            "data": "{\"en-US\": \"There you are!\", \"da-DK\": \"Der er du!\", \"de-DE\": \"Da bist du!\", \"nl-NL\": \"Daar ben je!\", \"fr-FR\": \"Te voilà !\", \"es-ES\": \"¡Ahí estás!\", \"it-IT\": \"Eccoti!\", \"pt-BR\": \"Aí está você!\", \"pt-PT\": \"Aí estás tu!\", \"ca-ES\": \"Aquí estàs!\", \"gl-ES\": \"Aí estás!\", \"eu-ES\": \"Hor zaude!\"}",
+            "fields": {
+             "TEXT": "There you are!"
             }
            }
           }
