@@ -69,6 +69,8 @@
         "show_table",
         "show_done",
         "show_busy",
+        "show_countdown",
+        "show_clock",
         "clear_screen",
         "face",
         "own_face"
