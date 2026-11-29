@@ -418,6 +418,22 @@ Blockly.ContextMenuRegistry.registry.register({
   weight: -2,
 });
 
+// Right-click a block of your own that is made of blocks (#38): Go to its Define – on the workspace or in the toolbox
+Blockly.ContextMenuRegistry.registry.register({
+  id: "emkay_go_to_define",
+  scopeType: Blockly.ContextMenuRegistry.ScopeType.BLOCK,
+  displayText: () => t("ui.my.go_to_define"),
+  preconditionFn: (scope) => (myBlockOf(scope.block) && defineOf(myBlockOf(scope.block).id).length ? "enabled" : "hidden"),
+  callback: (scope) => {
+    const d = defineOf(myBlockOf(scope.block).id)[0];
+    ws.getFlyout?.()?.hide?.();
+    ws.getToolbox?.()?.clearSelection?.();
+    ws.centerOnBlock(d.id);
+    d.select();
+  },
+  weight: -2,
+});
+
 Blockly.ContextMenuRegistry.registry.register({
   id: "emkay_show_python",
   scopeType: Blockly.ContextMenuRegistry.ScopeType.BLOCK,

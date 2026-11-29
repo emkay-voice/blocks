@@ -33,6 +33,7 @@
         "every_day",
         "every_minutes",
         "on_date",
+        "when_emkay",
         "on_message",
         "message_data"
       ]
@@ -84,9 +85,16 @@
       "colour": "#8f6fd8",
       "blocks": [
         "remember",
-        "recall",
+        "recall"
+      ]
+    },
+    {
+      "id": "settings",
+      "colour": "#7d68c4",
+      "blocks": [
         "setting",
-        "setting_value"
+        "setting_value",
+        "when_setting_changed"
       ]
     },
     {
@@ -135,6 +143,7 @@
         "local",
         "for_each",
         "give_back",
+        "log",
         "python",
         "python_value"
       ]

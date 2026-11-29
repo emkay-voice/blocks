@@ -195,6 +195,31 @@ for (const lang of Object.keys(TEXTS)) {
   console.log(`${mok ? "✓" : "✗"} ${lang}: something to play it finds itself, what the media player shows, a fallback that decides → ${ms.skillId}` + (mp.length ? ` – ${mp.join(", ")}` : ""));
   if (!mok) bad++;
   mw.dispose();
+  // what happens around the skill, the log, and a setting changed in the control panel (#38)
+  const ew = new Blockly.Workspace();
+  const saying = (text, next) => ({ block: { type: "emkay_say", fields: { TEXT: text }, ...(next ? { next } : {}) } });
+  Blockly.serialization.workspaces.load({ blocks: { languageVersion: 0, blocks: [
+    { type: "emkay_setting", x: 0, y: 0, fields: { KEY: "name", KIND: "text", DEFAULT: "Emkay", TEXT: "Name" } },
+    { type: "emkay_when_emkay", x: 0, y: 200, fields: { EVENT: "wakeword" }, inputs: { DO: { block: { type: "emkay_log", fields: { LEVEL: "info" },
+      inputs: { TEXT: { block: { type: "text", fields: { TEXT: "woken" } } } }, next: saying("I'm awake") } } } },
+    { type: "emkay_when_emkay", x: 0, y: 400, fields: { EVENT: "heard" }, inputs: { DO: saying("You said something") } },
+    { type: "emkay_when_setting_changed", x: 0, y: 600, inputs: { DO: saying("Something changed") } }] } }, ew);
+  const es = G.skill(python, ew, { title: "Around Me", langs: ["en-US"], author: "emkay-voice", lang: "en-US", myBlocks: [] });
+  const edir = path.join(out, "around_me.en");
+  fs.rmSync(edir, { recursive: true, force: true });
+  for (const [p, text] of Object.entries(es.files)) {
+    fs.mkdirSync(path.dirname(path.join(edir, p)), { recursive: true });
+    fs.writeFileSync(path.join(edir, p), text);
+  }
+  fs.writeFileSync(path.join(edir, "skill_id"), es.skillId);
+  fs.writeFileSync(path.join(edir, "requirements.txt"), es.requirements.map((r) => r + "\n").join(""));
+  const ep = es.problems.map((p) => p.key + (p.lang ? ` ${p.lang}` : ""));
+  const epy = es.files[`${es.module}/__init__.py`];
+  const eok = !ep.length && epy.includes('"recognizer_loop:wakeword"') && epy.includes('"recognizer_loop:utterance"') &&
+    /self\.settings_change_callback = self\./.test(epy) && /self\.log\.info\(str\(['"]woken['"]\)\)/.test(epy) && Object.keys(es.files).some((f) => f.endsWith("settingsmeta.json"));
+  console.log(`${eok ? "✓" : "✗"} ${lang}: when Emkay hears the wake word, the log, when a setting is changed → ${es.skillId}` + (ep.length ? ` – ${ep.join(", ")}` : ""));
+  if (!eok) bad++;
+  ew.dispose();
   // … and in two languages – what describing it to a model gives, translated on the device (model.js)
   const two = EmkayPlan.toWorkspace({ title: { "en-US": "Hello", "da-DK": "Hej" }, lang: "da-DK", when: [
     { said: [{ "en-US": "hello emkay", "da-DK": "hej emkay" }], do: [{ say: { "en-US": "Hello there!", "da-DK": "Hej med dig!" } }] }] });

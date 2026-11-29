@@ -272,8 +272,9 @@ _json.dumps(_ns["analyze"](${JSON.stringify(src)}, ${JSON.stringify(reserved)}),
         case "input": return { type: "emkay_input", fields: { NAME: v.name } };
         case "cmp": return { type: "logic_compare", fields: { OP: v.op }, inputs: { A: { block: val(v.a) }, B: { block: val(v.b) } } };
         case "and": case "or":
-          return { type: "logic_operation", fields: { OP: v.t.toUpperCase() }, inputs: { A: { block: val(v.a) }, B: { block: val(v.b) } } };
-        case "not": return { type: "logic_negate", inputs: { BOOL: { block: val(v.a) } } };
+          return { type: "logic_operation", fields: { OP: v.t.toUpperCase() }, inputs: { A: { block: cond(v.a) }, B: { block: cond(v.b) } } };
+        case "not": return { type: "logic_negate", inputs: { BOOL: { block: cond(v.a) } } };
+        case "setting": return { type: "emkay_setting_value", fields: { KEY: v.key } };   // #38
         case "callv": {
           const own = byFn.get(v.fname);
           if (own && own.kind === "value" && v.args.length <= own.inputs.length) return call(own, v.args);
@@ -282,6 +283,9 @@ _json.dumps(_ns["analyze"](${JSON.stringify(src)}, ${JSON.stringify(reserved)}),
         default: return { type: "emkay_python_value", fields: { CODE: v.code || "None" } };
       }
     };
+    // where Blockly wants true/false (if, while, and/or, not): a text or a number stays the Python it was (#38)
+    const cond = (v) => (v && (v.t === "text" || v.t === "num")
+      ? (count++, { type: "emkay_python_value", fields: { CODE: v.t === "text" ? JSON.stringify(v.v) : String(v.v) } }) : val(v));
     const call = (own, args) => ({ type: `emkay_my_${own.id}`,
       ...(args.length ? { inputs: Object.fromEntries(args.map((a, i) => [`IN_${i}`, { block: val(a) }])) } : {}) });
     const chain = (list) => {
@@ -302,13 +306,14 @@ _json.dumps(_ns["analyze"](${JSON.stringify(src)}, ${JSON.stringify(reserved)}),
       switch (st.t) {
         case "if": {
           const inputs = {};
-          st.arms.forEach(([test, body], i) => { inputs[`IF${i}`] = { block: val(test) }; Object.assign(inputs, into(`DO${i}`, body)); });
+          st.arms.forEach(([test, body], i) => { inputs[`IF${i}`] = { block: cond(test) }; Object.assign(inputs, into(`DO${i}`, body)); });
           if (st.else) Object.assign(inputs, into("ELSE", st.else));
           return { type: "controls_if", extraState: { ...(st.arms.length > 1 ? { elseIfCount: st.arms.length - 1 } : {}), ...(st.else ? { hasElse: true } : {}) }, inputs };
         }
         case "for": return { type: "emkay_for_each", fields: { NAME: st.var }, inputs: { LIST: { block: val(st.iter) }, ...into("DO", st.body) } };
-        case "while": return { type: "controls_whileUntil", fields: { MODE: "WHILE" }, inputs: { BOOL: { block: val(st.test) }, ...into("DO", st.body) } };
+        case "while": return { type: "controls_whileUntil", fields: { MODE: "WHILE" }, inputs: { BOOL: { block: cond(st.test) }, ...into("DO", st.body) } };
         case "set": return { type: "emkay_local_set", fields: { NAME: st.var }, inputs: { VALUE: { block: val(st.value) } } };
+        case "log": return { type: "emkay_log", fields: { LEVEL: st.level }, inputs: { TEXT: { block: val(st.value) } } };   // #38
         case "return": return { type: "emkay_give_back", ...(st.value ? { inputs: { VALUE: { block: val(st.value) } } } : {}) };
         case "call": {
           const own = byFn.get(st.fname);
@@ -498,10 +503,21 @@ _json.dumps(_ns["analyze"](${JSON.stringify(src)}, ${JSON.stringify(reserved)}),
     }
     // what it listens for on the bus (#32): self.add_event("topic", self.handler) in initialize() –
     // "when the message comes on the bus" with the handler's own block
+    // – or "when Emkay …" for OpenVoiceOS' own messages: the wake word, listening, talking … (#38)
+    const emkayEvent = Object.fromEntries(Object.entries(EB.WHEN_EMKAY || {}).map(([k, topic]) => [topic, k]));
     for (const ev of a.bus || []) {
       const mine = myBlocks.find((b) => EB.pyName(b.name) === ev.fname);
       if (!mine) continue;
-      blocks.push({ type: "emkay_on_message", x: 30, y, fields: { TYPE: ev.topic }, inputs: { DO: { block: { type: `emkay_my_${mine.id}` } } } });
+      const DO = { DO: { block: { type: `emkay_my_${mine.id}` } } };
+      if (emkayEvent[ev.topic]) blocks.push({ type: "emkay_when_emkay", x: 30, y, fields: { EVENT: emkayEvent[ev.topic] }, inputs: DO });
+      else blocks.push({ type: "emkay_on_message", x: 30, y, fields: { TYPE: ev.topic }, inputs: DO });
+      y += 110;
+    }
+    // self.settings_change_callback = self.handler (#38): "when a setting is changed" with the handler's own block
+    for (const fname of a.settings_changed || []) {
+      const mine = myBlocks.find((b) => EB.pyName(b.name) === fname);
+      if (!mine) continue;
+      blocks.push({ type: "emkay_when_setting_changed", x: 30, y, inputs: { DO: { block: { type: `emkay_my_${mine.id}` } } } });
       y += 110;
     }
     // the other kinds (#1): answers in a .list ("question | answer"), hints in one
