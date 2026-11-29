@@ -24,7 +24,7 @@ const Importer = (() => {
     return m ? { owner: m[1], repo: m[2], branch: m[3] } : null;
   }
 
-  /** The repository's text files that matter for blocks: {path: text}. */
+  /** The repository's text files that matter for blocks: {path: text}; its sounds and pictures (#24): {path: base64}. */
   async function fromGitHub(input, progress) {
     const r = parseRepo(input);
     if (!r) throw new Error("ui.import.not_found");
@@ -48,18 +48,43 @@ const Importer = (() => {
       else if (tree.status !== 404) all = await jsdelivr(branch);
       if (!all) throw new Error(tree.status === 404 ? "ui.import.not_found" : "ui.import.rate");
     }
-    const paths = all.filter(wanted);
-    const files = {};
-    let done = 0;
-    progress(fmt("ui.import.fetching", { n: paths.length }));
+    const paths = all.filter(wanted), mediaPaths = all.filter(wantedMedia);
+    const files = {}, media = {}, tooBig = [];
+    let done = 0, total = 0;
+    const n = paths.length + mediaPaths.length;
+    progress(fmt("ui.import.fetching", { n }));
+    const raw = (p) => fetch(`https://raw.githubusercontent.com/${r.owner}/${r.repo}/${encodeURIComponent(branch)}/${p.split("/").map(encodeURIComponent).join("/")}`);
     for (let i = 0; i < paths.length; i += 12) {
       await Promise.all(paths.slice(i, i + 12).map(async (p) => {
-        const res = await fetch(`https://raw.githubusercontent.com/${r.owner}/${r.repo}/${encodeURIComponent(branch)}/${p.split("/").map(encodeURIComponent).join("/")}`);
+        const res = await raw(p);
         if (res.ok) files[p] = await res.text();
-        progress(fmt("ui.import.fetching", { n: paths.length - ++done }));
+        progress(fmt("ui.import.fetching", { n: n - ++done }));
       }));
     }
-    return { files, name: r.repo, owner: r.owner };
+    for (let i = 0; i < mediaPaths.length; i += 12) {
+      await Promise.all(mediaPaths.slice(i, i + 12).map(async (p) => {
+        const res = await raw(p);
+        if (res.ok) {
+          const bytes = new Uint8Array(await res.arrayBuffer());
+          if (bytes.length > MEDIA_MAX || total + bytes.length > MEDIA_TOTAL) tooBig.push(p);
+          else { media[p] = toBase64(bytes); total += bytes.length; }
+        }
+        progress(fmt("ui.import.fetching", { n: n - ++done }));
+      }));
+    }
+    return { files, name: r.repo, owner: r.owner, media: { media, tooBig } };
+  }
+
+  /** A sound or a picture the skill has of its own (#24): it comes along as one of the skill's own. */
+  const MEDIA_EXT = /\.(mp3|wav|ogg|flac|png|jpe?g|gif|webp|svg)$/i;
+  const MEDIA_TOTAL = 8 * 1024 * 1024;   // all of them: a skill made in Blocks carries them in itself
+  function wantedMedia(p) {
+    return !/(^|\/)(tests?|docs?|\.github|node_modules|build|dist)\//i.test(p) && MEDIA_EXT.test(p);
+  }
+  function toBase64(bytes) {
+    let bin = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
   }
 
   /** A file the blocks need: the Python, the sentences and answers in our languages, the project files. */
@@ -218,7 +243,7 @@ _json.dumps(_ns["analyze"](${JSON.stringify(src)}, ${JSON.stringify(reserved)}),
     return { type: "emkay_say_one_of", inputs: { VARIANTS: { block: chain } } };
   }
 
-  async function analyzeSkill(files, repoName, progress) {
+  async function analyzeSkill(files, repoName, progress, extra = {}) {
     const initPath = findSkill(files);
     if (!initPath) throw new Error("ui.import.no_skill");
     const pkgDir = initPath.replace(/__init__\.py$/, "");
@@ -243,6 +268,36 @@ _json.dumps(_ns["analyze"](${JSON.stringify(src)}, ${JSON.stringify(reserved)}),
       myBlocks.push({ id: blockId(h.fname, taken), name: h.words, kind: h.value ? "value" : "do", description: h.doc || "",
                       inputs: h.inputs.map((n) => ({ name: n, type: "text", ...(n in (h.defaults || {}) ? { default: h.defaults[n] } : {}) })),
                       code: h.code, packages: [] });
+    }
+    // its own sounds and pictures (#24): the skill's media (Play and Show), and – when its Python looks
+    // next to itself for them – "skill folder", where they are as they were
+    const media = [], folderFiles = {};
+    for (const [p, data] of Object.entries(extra.media || {})) {
+      if (pkgDir && !p.startsWith(pkgDir)) continue;
+      const rel = p.slice(pkgDir.length);
+      const clean = (x) => x.toLowerCase().replace(/[^a-z0-9._-]+/g, "_").replace(/^[._]+/, "");
+      let name = clean(rel.split("/").pop()) || "media";
+      if (media.some((m) => m.name === name)) name = clean(rel.replace(/\//g, "_"));
+      media.push({ name, data });
+      folderFiles[rel] = name;
+    }
+    const tooBig = (extra.tooBig || []).filter((p) => !pkgDir || p.startsWith(pkgDir)).map((p) => p.slice(pkgDir.length));
+    if (a.uses_folder) {
+      myBlocks.push({ id: blockId("skill folder", taken), name: "skill folder", kind: "value", inputs: [], packages: [],
+        description: "The skill's own files – its sounds and pictures – as they were next to its Python, unpacked from media/ the first time.",
+        code: [
+          "import base64",
+          "from pathlib import Path",
+          `files = ${JSON.stringify(folderFiles)}`,
+          'here = Path(skill.file_system.path) / "files"',
+          'media = Path(__file__).parent / "media"',
+          "for path, name in files.items():",
+          "    target = here / path",
+          "    if not target.exists():",
+          "        target.parent.mkdir(parents=True, exist_ok=True)",
+          '        target.write_bytes(base64.b64decode("".join((media / f"{name}.b64").read_text().split())))',
+          "return str(here)",
+        ].join("\n") });
     }
     const blocks = [];
     let y = 30;
@@ -408,13 +463,14 @@ _json.dumps(_ns["analyze"](${JSON.stringify(src)}, ${JSON.stringify(reserved)}),
     })().replace(/^./, (c) => c.toUpperCase());
     return {
       project: {
-        emkayBlocks: 1, title, author: "", description: "", langs, myBlocks, extraFiles,
+        emkayBlocks: 1, title, author: "", description: "", langs, myBlocks, extraFiles, media,
         workspace: { blocks: { languageVersion: 0, blocks },
                      variables: [...variables].map(([name, id]) => ({ name, id })) },
       },
       report: { handlers: a.handlers.length, mine: myBlocks.length, kinds, kindsSeen: a.kinds,
                 skipped: madeOver ? [] : a.skipped.filter((s) => !(s.what === "common_query" && kinds.asked) &&
-                  !(s.what === "fallback_handler" && kinds.nobody) && !(/^ocp_/.test(s.what) && kinds.play)), files: Object.keys(extraFiles).length },
+                  !(s.what === "fallback_handler" && kinds.nobody) && !(/^ocp_/.test(s.what) && kinds.play)), files: Object.keys(extraFiles).length,
+                media: media.length, tooBig },
     };
   }
 
@@ -428,14 +484,14 @@ _json.dumps(_ns["analyze"](${JSON.stringify(src)}, ${JSON.stringify(reserved)}),
   }
 
   /** files {path: text} -> the project loaded, and what happened. */
-  async function open(files, name, progress, owner = null) {
+  async function open(files, name, progress, owner = null, extra = {}) {
     if (files["blocks.json"]) {
       try {
         const p = JSON.parse(files["blocks.json"]);
         if (p.emkayBlocks === 1) return roundTrip(files, p);
       } catch {}
     }
-    const { project: p, report } = await analyzeSkill(files, name, progress);
+    const { project: p, report } = await analyzeSkill(files, name, progress, extra);
     const id = skillIdOf(files, name, owner);
     if (id) p.skillId = id;
     if (owner) p.author = owner;
@@ -456,5 +512,5 @@ _json.dumps(_ns["analyze"](${JSON.stringify(src)}, ${JSON.stringify(reserved)}),
     return report;
   }
 
-  return { open, fromGitHub, parseRepo, wanted, myBlocksPy };
+  return { open, fromGitHub, parseRepo, wanted, wantedMedia, myBlocksPy, toBase64, MEDIA_TOTAL };
 })();

@@ -60,7 +60,8 @@ const makeZip = (() => {
 
 // …and reading one: a zip's text files, {path: text} – stored or deflated, as
 // Blocks and most zip tools make them (emkay-voice/blocks#8)
-async function readZip(bytes) {
+/** The zip's text files: {path: text}; with `media`, its sounds and pictures go there too, {path: base64} (#24). */
+async function readZip(bytes, media = null) {
   const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   let end = bytes.length - 22;
   while (end >= 0 && dv.getUint32(end, true) !== 0x06054b50) end--;
@@ -74,18 +75,29 @@ async function readZip(bytes) {
     const local = dv.getUint32(p + 42, true);
     const name = new TextDecoder().decode(bytes.subarray(p + 46, p + 46 + nameLen));
     p += 46 + nameLen + extra + comment;
-    if (name.endsWith("/") || !/\.(py|json|toml|cfg|txt|md|intent|dialog|voc|entity|rx|value|word|list|blacklist|qml|jsonl)$/i.test(name)) continue;
+    const isMedia = media && /\.(mp3|wav|ogg|flac|png|jpe?g|gif|webp|svg)$/i.test(name);
+    if (name.endsWith("/") || (!isMedia && !/\.(py|json|toml|cfg|txt|md|intent|dialog|voc|entity|rx|value|word|list|blacklist|qml|jsonl)$/i.test(name))) continue;
     const start = local + 30 + dv.getUint16(local + 26, true) + dv.getUint16(local + 28, true);
     let data = bytes.subarray(start, start + size);
     if (method === 8) data = new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
     else if (method !== 0) continue;
-    files[name] = new TextDecoder().decode(data);
+    if (isMedia) {
+      let bin = "";
+      for (let j = 0; j < data.length; j += 0x8000) bin += String.fromCharCode.apply(null, data.subarray(j, j + 0x8000));
+      media[name] = btoa(bin);
+    } else files[name] = new TextDecoder().decode(data);
   }
   // a repository in one folder (<name>/…, as Blocks and GitHub make them): without it
   const keys = Object.keys(files);
   const tops = new Set(keys.map((f) => f.split("/")[0]));
   if (tops.size === 1 && keys.every((f) => f.includes("/"))) {
     const top = [...tops][0].length + 1;
+    if (media) for (const k of Object.keys(media)) {
+      if (!k.startsWith([...tops][0] + "/")) continue;
+      const v = media[k];
+      delete media[k];
+      media[k.slice(top)] = v;
+    }
     return Object.fromEntries(Object.entries(files).map(([k, v]) => [k.slice(top), v]));
   }
   return files;
