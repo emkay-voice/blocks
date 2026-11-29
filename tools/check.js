@@ -256,7 +256,10 @@ for (const lang of Object.keys(TEXTS)) {
     when(200, "show the scores", { type: "emkay_show_table", inputs: { TITLE: txt("Scores"), COLUMNS: list(txt("Name"), txt("Points")),
       ROWS: list(list(txt("Ann"), txt("3")), txt("Bo")) } }),
     when(400, "did it work", { type: "emkay_show_done", fields: { HOW: "True" }, inputs: { TEXT: txt("The lights are on") } }),
-    when(600, "are you busy", { type: "emkay_show_busy", inputs: { TEXT: txt("Fetching the news") } })] } }, sw);
+    when(600, "are you busy", { type: "emkay_show_busy", inputs: { TEXT: txt("Fetching the news") } }),
+    when(800, "count down for the eggs", { type: "emkay_show_countdown", fields: { UNIT: "60" },
+      inputs: { AMOUNT: { block: { type: "math_number", fields: { NUM: 3 } } }, LABEL: txt("Eggs") } }),
+    when(1000, "show me the clock", { type: "emkay_show_clock" })] } }, sw);
   const ss = G.skill(python, sw, { title: "On Screen", langs: ["en-US"], author: "emkay-voice", lang: "en-US", myBlocks: [] });
   const sdir = path.join(out, "on_screen.en");
   fs.rmSync(sdir, { recursive: true, force: true });
@@ -268,8 +271,8 @@ for (const lang of Object.keys(TEXTS)) {
   fs.writeFileSync(path.join(sdir, "requirements.txt"), ss.requirements.map((r) => r + "\n").join(""));
   const sp = ss.problems.map((p) => p.key + (p.lang ? ` ${p.lang}` : ""));
   const spy = ss.files[`${ss.module}/__init__.py`];
-  const sok = !sp.length && ["show_text(str(text), title=", 'show_page("SYSTEM_table")', "show_status_animation(", "show_loading_animation("].every((x) => spy.includes(x));
-  console.log(`${sok ? "✓" : "✗"} ${lang}: a title and a text, a table, it worked, busy → ${ss.skillId}` + (sp.length ? ` – ${sp.join(", ")}` : ""));
+  const sok = !sp.length && ["show_text(str(text), title=", 'show_page("SYSTEM_table")', "show_status_animation(", "show_loading_animation(", 'show_page("SYSTEM_timer"', 'show_page("SYSTEM_clock")'].every((x) => spy.includes(x));
+  console.log(`${sok ? "✓" : "✗"} ${lang}: a title and a text, a table, it worked, busy, a countdown, the clock → ${ss.skillId}` + (sp.length ? ` – ${sp.join(", ")}` : ""));
   if (!sok) bad++;
   sw.dispose();
   // a block of your own made of blocks, with Blocks' function blocks inside (show, wait, days until):
