@@ -1,0 +1,1 @@
+When someone says stop: end what the skill has going – a timer, a game, a sound. With something in “if”, the skill only takes the stop while that is true, so a stop meant for the music isn't taken by a skill with nothing going.

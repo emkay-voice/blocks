@@ -124,6 +124,28 @@ for (const lang of Object.keys(TEXTS)) {
   console.log(`${pp.length ? "✗" : "✓"} ${lang}: a plan → ${ps.skillId}, ${pw.getAllBlocks(false).length} blocks` + (pp.length ? ` – ${pp.join(", ")}` : ""));
   if (pp.length) bad++;
   pw.dispose();
+  // what OpenVoiceOS runs (#23): when Emkay starts, when someone says stop (with an "if"), when the skill closes
+  const say = (text) => ({ block: { type: "emkay_say", data: JSON.stringify({ "en-US": text }), fields: { TEXT: text } } });
+  const lw = new Blockly.Workspace();
+  Blockly.serialization.workspaces.load({ blocks: { languageVersion: 0, blocks: [
+    { type: "emkay_on_start", x: 0, y: 0, inputs: { DO: say("Hello.") } },
+    { type: "emkay_on_stop", x: 0, y: 100, inputs: { IF: { block: { type: "logic_boolean", fields: { BOOL: "TRUE" } } }, DO: say("Stopped.") } },
+    { type: "emkay_on_close", x: 0, y: 200, inputs: { DO: say("Bye.") } }] } }, lw);
+  const ls = G.skill(python, lw, { title: "Lifecycle", langs: ["en-US"], author: "emkay-voice", lang: "en-US", myBlocks: [] });
+  const ldir = path.join(out, "lifecycle.en");
+  fs.rmSync(ldir, { recursive: true, force: true });
+  for (const [p, text] of Object.entries(ls.files)) {
+    fs.mkdirSync(path.dirname(path.join(ldir, p)), { recursive: true });
+    fs.writeFileSync(path.join(ldir, p), text);
+  }
+  fs.writeFileSync(path.join(ldir, "skill_id"), ls.skillId);
+  fs.writeFileSync(path.join(ldir, "requirements.txt"), ls.requirements.map((r) => r + "\n").join(""));
+  const lp = ls.problems.map((p) => p.key + (p.lang ? ` ${p.lang}` : ""));
+  const lok = !lp.length && /def can_stop\(self, message=None\):\n.*\n\s+return bool\(True\)/.test(ls.files[`${ls.module}/__init__.py`]) &&
+    /def shutdown\(self\):/.test(ls.files[`${ls.module}/__init__.py`]);
+  console.log(`${lok ? "✓" : "✗"} ${lang}: when Emkay starts, someone says stop, the skill closes → ${ls.skillId}` + (lp.length ? ` – ${lp.join(", ")}` : ""));
+  if (!lok) bad++;
+  lw.dispose();
   // … and in two languages – what describing it to a model gives, translated on the device (model.js)
   const two = EmkayPlan.toWorkspace({ title: { "en-US": "Hello", "da-DK": "Hej" }, lang: "da-DK", when: [
     { said: [{ "en-US": "hello emkay", "da-DK": "hej emkay" }], do: [{ say: { "en-US": "Hello there!", "da-DK": "Hej med dig!" } }] }] });

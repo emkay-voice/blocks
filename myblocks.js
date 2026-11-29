@@ -146,6 +146,7 @@ function inputRow(input = { name: "", type: "text" }) {
     <button type="button" class="x" aria-label="×">×</button>`;
   const [name, type] = [row.querySelector("input"), row.querySelector("select")];
   name.value = input.name;
+  if (input.default != null) row.dataset.default = input.default;   // its Python default, kept
   name.placeholder = t("ui.my.input_ph");
   type.options[0].textContent = t("ui.my.type_text");
   type.options[1].textContent = t("ui.my.type_number");
@@ -158,6 +159,7 @@ function inputRow(input = { name: "", type: "text" }) {
 function editorInputs() {
   return [...$("mb-inputs").querySelectorAll(".row")].map((r) => ({
     name: r.querySelector("input").value.trim(), type: r.querySelector("select").value,
+    ...(r.dataset.default != null ? { default: r.dataset.default } : {}),
   }));
 }
 

@@ -1,0 +1,1 @@
+Quando qualcuno dice stop: ferma quello che la skill ha in corso – un timer, un gioco, un suono. Con qualcosa in «se», la skill prende lo stop solo finché è vero, così uno stop per la musica non lo prende una skill che non ha niente in corso.

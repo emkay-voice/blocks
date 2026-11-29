@@ -1,0 +1,1 @@
+Wenn jemand Stopp sagt: beende, was der Skill gerade macht – einen Timer, ein Spiel, einen Ton. Mit etwas bei „falls“ nimmt der Skill das Stopp nur, solange das stimmt, damit ein Stopp für die Musik nicht von einem Skill genommen wird, der nichts am Laufen hat.

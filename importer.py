@@ -2,7 +2,9 @@
 
 Runs in Emkay (Pyodide), sent by importer.js: analyze(source, reserved) -> JSON.
 It reads the skill's class with ast and says, for each padatious intent
-handler (@intent_handler("x.intent")), what its blocks are:
+handler (@intent_handler("x.intent")) – and for initialize(), stop() and
+shutdown(), which become "when Emkay starts", "when someone says stop" and
+"when the skill closes" (#23) – what its blocks are:
 
   {"say": name, "data": {placeholder: {"slot": k} | {"var": v}}}   self.speak_dialog("name", {...})
   {"text": "..."}                                                   self.speak("...")
@@ -26,6 +28,9 @@ LIFECYCLE = {
     "on_settings_changed", "handle_settings_change", "default_shutdown", "can_answer",
     "CQS_match_query_phrase", "CQS_action", "get_intro_message", "runtime_requirements",
 }
+# what OpenVoiceOS runs that has a block (#23): when the skill starts, someone
+# says stop, the skill closes. can_stop() is the stop block's "if", a block of its own.
+STARTERS = {"initialize": "start", "stop": "stop", "shutdown": "close"}
 DIALOG_CALLS = {"speak_dialog", "get_response", "ask_yesno", "ask_selection", "translate",
                 "translate_list", "translate_namedvalues", "find_resource"}
 
@@ -146,6 +151,11 @@ class Rewrite(ast.NodeTransformer):
         if (isinstance(node.value, ast.Name) and node.value.id == "self" and node.attr in self.props
                 and isinstance(node.ctx, ast.Load)):
             return ast.copy_location(ast.Call(ast.Name(self.props[node.attr], ast.Load()), [ast.Name("skill", ast.Load())], []), node)
+        if (isinstance(node.value, ast.Name) and node.value.id == "self" and node.attr in self.helpers
+                and isinstance(node.ctx, ast.Load)):
+            # a method handed on, not called (a timer's callback): the own block, with the skill
+            fn = self.helpers[node.attr]
+            return ast.copy_location(ast.parse(f"lambda *args, **kwargs: {fn}(skill, *args, **kwargs)", mode="eval").body, node)
         return self.generic_visit(node)
 
     def visit_Name(self, node):
@@ -222,6 +232,10 @@ def analyze(source, reserved=()):
             handlers.append((intent, node))
         elif intent is False:
             continue
+        elif not decos and node.name in STARTERS:
+            handlers.append((None, node))      # a starter (#23): its blocks are made as a handler's
+        elif not decos and node.name == "can_stop":
+            helper_nodes.append(node)          # the stop block's "if": a block of its own
         elif node.name not in LIFECYCLE and kinds and kinds <= {"staticmethod", "property", "classmethod"}:
             node._emkay = kinds        # helpers too: self.x / self.f() become calls of own blocks
             helper_nodes.append(node)
@@ -248,8 +262,10 @@ def analyze(source, reserved=()):
         for n in nodes:
             for c in ast.walk(n):
                 if isinstance(c, ast.Call) and isinstance(c.func, ast.Attribute):
-                    if c.func.attr in DIALOG_CALLS and c.args and isinstance(c.args[0], ast.Constant) and isinstance(c.args[0].value, str):
-                        dialog_refs.add(c.args[0].value.rsplit(".", 1)[0])
+                    if c.func.attr in DIALOG_CALLS and c.args:   # also "confess" if … else "deny"
+                        for n in ast.walk(c.args[0]):
+                            if isinstance(n, ast.Constant) and isinstance(n.value, str):
+                                dialog_refs.add(n.value.rsplit(".", 1)[0])
                     if c.func.attr in ("voc_match", "voc_list") and len(c.args) > 1 and isinstance(c.args[1], ast.Constant) and isinstance(c.args[1].value, str):
                         voc_refs.add(c.args[1].value)
 
@@ -267,11 +283,18 @@ def analyze(source, reserved=()):
         pre = needs(stmts)
         return "\n".join(pre + ([""] if pre else []) + [ast.unparse(s) for s in body])
 
-    out_handlers, problems = [], []
+    def is_super_call(s):
+        """super().initialize() / super().stop() …: what OVOSSkill does itself, and the blocks' skill too."""
+        c = s.value if isinstance(s, ast.Expr) else None
+        return (isinstance(c, ast.Call) and isinstance(c.func, ast.Attribute) and isinstance(c.func.value, ast.Call)
+                and isinstance(c.func.value.func, ast.Name) and c.func.value.func.id == "super")
+
+    out_handlers, out_starters, problems = [], [], []
     for intent, node in handlers:
         body = list(node.body)
         if body and isinstance(body[0], ast.Expr) and isinstance(body[0].value, ast.Constant) and isinstance(body[0].value.value, str):
             body = body[1:]
+        body = [s for s in body if not is_super_call(s)]
         params = [a.arg for a in node.args.args[1:]]
         local_attr = {n: attr(n) for n in assigned_names(body) if n not in params}
         refs(body)
@@ -321,14 +344,30 @@ def analyze(source, reserved=()):
                 continue
             pending.append(s)
         flush()
-        out_handlers.append({"intent": intent, "name": node.name, "words": words(node.name), "steps": steps,
-                             "vars": {k: v for k, v in local_attr.items()}})
+        out = {"intent": intent, "name": node.name, "words": words(node.name), "steps": steps,
+               "vars": {k: v for k, v in local_attr.items()}}
+        if intent is None:
+            out["starter"] = STARTERS[node.name]
+            out["words"] = {"start": "set up", "stop": "stop", "close": "tidy up"}[out["starter"]]
+            out_starters.append(out)
+        else:
+            out_handlers.append(out)
 
     out_helpers = []
     for node in helper_nodes + func_nodes:
         is_method = node in helper_nodes
         static = "staticmethod" in getattr(node, "_emkay", ())
         args = [a.arg for a in node.args.args[1 if is_method and not static else 0:]]
+        # the inputs' defaults – those that are plain values; a call without them still works
+        defaults = {}
+        for a, d in zip(node.args.args[len(node.args.args) - len(node.args.defaults):], node.args.defaults):
+            try:
+                ast.literal_eval(d)
+                defaults[a.arg] = ast.unparse(d)
+            except Exception:
+                defaults[a.arg] = "None"
+        if is_method and node.name == "can_stop":   # the stop block's "if": no input for a message it doesn't read
+            args = [a for a in args if any(isinstance(n, ast.Name) and n.id == a for s in node.body for n in ast.walk(s))]
         body = list(node.body)
         doc = None
         if body and isinstance(body[0], ast.Expr) and isinstance(body[0].value, ast.Constant) and isinstance(body[0].value.value, str):
@@ -338,7 +377,8 @@ def analyze(source, reserved=()):
         code = block_code(body or [ast.Pass()], rw)
         returns = any(isinstance(n, ast.Return) and n.value is not None for s in body for n in ast.walk(s))
         fname = props.get(node.name) or (helpers if is_method else funcs)[node.name]
-        out_helpers.append({"name": node.name, "fname": fname, "words": fname.replace("_", " "), "inputs": args,
+        out_helpers.append({"name": node.name, "fname": fname, "can_stop": is_method and node.name == "can_stop", "words": fname.replace("_", " "), "inputs": args,
+                            "defaults": {a: defaults[a] for a in args if a in defaults},
                             "code": code, "doc": " ".join((doc or "").split()), "value": returns, "message": "message" in rw.problems and "message" not in args})
 
     # the kinds of skill it is besides intents (#1): answers questions, a fallback, plays things
@@ -365,7 +405,7 @@ def analyze(source, reserved=()):
             if found:
                 stations = found
                 break
-    return {"ok": True, "class": skill_cls.name, "handlers": out_handlers, "helpers": out_helpers,
+    return {"ok": True, "class": skill_cls.name, "handlers": out_handlers, "starters": out_starters, "helpers": out_helpers,
             "kinds": kinds, "stations": stations,
             "skipped": skipped, "problems": problems, "dialogs": sorted(dialog_refs), "vocs": sorted(voc_refs)}
 
