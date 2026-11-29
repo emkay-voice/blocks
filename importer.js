@@ -95,8 +95,14 @@ const Importer = (() => {
     if (/(^|\/)media\/[^/]+\.b64$/.test(p)) return true;   // your own pictures and sounds (#2, #3)
     const parts = p.split("/");
     const lang = parts.slice(0, -1).find((s) => LANG_DIR.test(s));
-    if (!lang || !matchLang(lang)) return false;
-    return /\.(intent|dialog|voc|entity|rx|value|word|list|json)$/i.test(p);
+    if (lang) return !!matchLang(lang) && /\.(intent|dialog|voc|entity|rx|value|word|list|json|txt|csv|tsv|ya?ml|xml)$/i.test(p);
+    return isData(p);   // the skill's own data next to its Python (data/countries.json …)
+  }
+  /** A file of data the skill reads itself: it comes along as it is, where it was. */
+  const DATA_TOTAL = 4 * 1024 * 1024;
+  function isData(p) {
+    return /\.(json|txt|csv|tsv|ya?ml|xml)$/i.test(p) &&
+      !/(^|\/)(package(-lock)?\.json|tsconfig\.json|[^/]*requirements[^/]*\.txt|skill\.json|blocks\.json|settingsmeta\.json|controlpanel\.json|\.[^/]*)$/i.test(p);
   }
 
   // ------------------------------------------------------------ helpers
@@ -283,19 +289,34 @@ _json.dumps(_ns["analyze"](${JSON.stringify(src)}, ${JSON.stringify(reserved)}),
     }
     const tooBig = (extra.tooBig || []).filter((p) => !pkgDir || p.startsWith(pkgDir)).map((p) => p.slice(pkgDir.length));
     if (a.uses_folder) {
+      // the skill's folder: its files as they were next to its Python – data as it is, and its sounds and
+      // pictures put back from media/ the first time; where the skill's own folder can't be written to
+      // (an install that's read-only), a copy of it under the skill's own files
       myBlocks.push({ id: blockId("skill folder", taken), name: "skill folder", kind: "value", inputs: [], packages: [],
-        description: "The skill's own files – its sounds and pictures – as they were next to its Python, unpacked from media/ the first time.",
+        description: "The skill's own folder, with its files as they were next to its Python – its sounds and pictures put back from media/ the first time.",
         code: [
           "import base64",
+          "import shutil",
           "from pathlib import Path",
           `files = ${JSON.stringify(folderFiles)}`,
-          'here = Path(skill.file_system.path) / "files"',
-          'media = Path(__file__).parent / "media"',
-          "for path, name in files.items():",
-          "    target = here / path",
-          "    if not target.exists():",
-          "        target.parent.mkdir(parents=True, exist_ok=True)",
-          '        target.write_bytes(base64.b64decode("".join((media / f"{name}.b64").read_text().split())))',
+          "here = Path(__file__).parent",
+          'media = here / "media"',
+          "",
+          "def put_back(folder):",
+          "    for path, name in files.items():",
+          "        target = folder / path",
+          "        if not target.exists():",
+          "            target.parent.mkdir(parents=True, exist_ok=True)",
+          '            target.write_bytes(base64.b64decode("".join((media / f"{name}.b64").read_text().split())))',
+          "",
+          "try:",
+          "    put_back(here)",
+          "except OSError:",
+          '    copy = Path(skill.file_system.path) / "files"',
+          "    if not copy.exists():",
+          "        shutil.copytree(here, copy)",
+          "    put_back(copy)",
+          "    here = copy",
           "return str(here)",
         ].join("\n") });
     }
@@ -452,7 +473,16 @@ _json.dumps(_ns["analyze"](${JSON.stringify(src)}, ${JSON.stringify(reserved)}),
     const extraFiles = {};
     const used = new Set([...a.dialogs.filter((d) => !sayUsed.has(d) || a.handlers.some((h) => h.steps.some((s) => s.code && s.code.includes(d)))), ...a.vocs]);
     for (const f of madeOver ? [] : loc.files) {
-      if (used.has(f.name) && f.ext !== "intent") extraFiles[`locale/${f.lang}/${f.sub ? f.sub + "/" : ""}${f.file}`] = f.text;
+      // also its data per language (country_names.json …), which the Python reads itself
+      const data = /^(json|txt|csv|tsv|ya?ml|xml)$/i.test(f.ext) && !/^(skill|controlpanel)\.json$/i.test(f.file);
+      if ((used.has(f.name) || data) && f.ext !== "intent") extraFiles[`locale/${f.lang}/${f.sub ? f.sub + "/" : ""}${f.file}`] = f.text;
+    }
+    // the skill's own data next to its Python (data/countries.json …): where it was, so the Python finds it
+    let dataBytes = 0;
+    for (const [p, text] of madeOver ? [] : Object.entries(files)) {
+      if ((pkgDir && !p.startsWith(pkgDir)) || !isData(p) || /(^|\/)locale\//.test(p.slice(pkgDir.length))) continue;
+      if ((dataBytes += text.length) > DATA_TOTAL) { tooBig.push(p.slice(pkgDir.length)); continue; }
+      extraFiles[p.slice(pkgDir.length)] = text;
     }
     if (settingsFile && !settingsAsBlocks) extraFiles["settingsmeta.json"] = files[settingsFile];
 
