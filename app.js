@@ -657,6 +657,7 @@ function showImported(r) {
     if (r.kinds?.askedAny) html += `<p>${t("ui.import.made_asked_any")}</p>`;
     if (r.kinds?.playAny) html += `<p>${t("ui.import.made_play_any")}</p>`;
     if (r.kinds?.nobodyAny) html += `<p>${t("ui.import.made_nobody_any")}</p>`;
+    if (r.kinds?.converseAny) html += `<p>${t("ui.import.made_converse")}</p>`;
     if ((r.kindsSeen || []).some((k) => !r.kinds?.[k] && !r.kinds?.[`${k}Any`])) html += `<p>${t("ui.import.kind_own")}</p>`;
     if (r.skipped.length) {
       html += `<p>${t("ui.import.python")}</p><ul>` + r.skipped.map((s) =>

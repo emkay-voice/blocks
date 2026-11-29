@@ -70,6 +70,14 @@ for d in sorted(Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/emkay-blocks-ch
         ok = bool(said)
         bad += not ok
         print(f"   {'✓' if ok else '✗'} {kind}: {said}")
+    # a conversation (#42): converse() takes what is said next when the block says it was ours
+    if "def converse(self, message=None)" in src:
+        said.clear()
+        took = [skill.converse(Message("x", {"utterance": u, "utterances": [u], "lang": "en-US"})) for u in ("and tomorrow", "zzz")]
+        sleep(0.3)
+        ok = took == [True, False] and bool(said) and skill.can_converse(Message("x", {"utterances": ["zzz"], "lang": "en-US"}))
+        bad += not ok
+        print(f"   {'✓' if ok else '✗'} in a conversation, took: {took} {said}")
     # a setting changed in the control panel (#38): what OVOS calls then
     if "self.settings_change_callback = self." in src:
         said.clear()

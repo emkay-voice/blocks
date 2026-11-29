@@ -499,6 +499,16 @@ def analyze(source, reserved=()):
             continue
         elif not decos and node.name in STARTERS:
             handlers.append((None, node))      # a starter (#23): its blocks are made as a handler's
+        elif (not decos and node.name == "converse" and not intent
+              and [a.arg for a in node.args.args[1:]] in ([], ["message"])):
+            # converse(self, message) (#42): an own block saying whether a sentence in a conversation was ours –
+            # "when we're talking and they say something – try"
+            node._emkay = {"converse"}
+            helper_nodes.append(node)
+            skipped.append({"what": "converse", "name": node.name})
+        elif not decos and node.name == "can_converse" and not intent:
+            node._emkay = {"can_converse"}     # its "if" (#42): an own block of its own
+            helper_nodes.append(node)
         elif not decos and node.name == "can_stop":
             helper_nodes.append(node)          # the stop block's "if": a block of its own
         elif "setter" in kinds and not intent:
@@ -707,7 +717,7 @@ def analyze(source, reserved=()):
             except Exception:
                 defaults[a.arg] = "None"
         had_message = "message" in args
-        found_kind = getattr(node, "_emkay", set()) & {"ocp_search", "ocp_featured_media", "fallback_handler"}
+        found_kind = getattr(node, "_emkay", set()) & {"ocp_search", "ocp_featured_media", "fallback_handler", "converse", "can_converse"}
         if found_kind and is_method and "message" in args:
             args = [a for a in args if a != "message"]   # a fallback: the block gets the message as a sentence's does
         if is_method and node.name in bus_handlers and "message" in args:
@@ -731,7 +741,7 @@ def analyze(source, reserved=()):
         out_helpers.append({"name": node.name, "fname": fname, "can_stop": is_method and node.name == "can_stop",
                             "answers": "common_query" in getattr(node, "_emkay", ()), "words": fname.replace("_", " "), "inputs": args,
                             "plays": "ocp_search" in found_kind, "featured": "ocp_featured_media" in found_kind,
-                            "nobody": "fallback_handler" in found_kind,
+                            "nobody": "fallback_handler" in found_kind, "converse": "converse" in found_kind, "can_converse": "can_converse" in found_kind,
                             "defaults": {a: defaults[a] for a in args if a in defaults},
                             "code": code, "doc": " ".join((doc or "").split()), "value": returns, "message": "message" in rw.problems and "message" not in args,
                             "blocks": spec_of(code, args + (["message"] if had_message else []), own_fnames)})

@@ -239,7 +239,8 @@
     // the kind of skill: OVOSSkill, or one that is also a fallback and/or plays things
     const bases = [...new Set(parts.map((p) => p.base).filter(Boolean))];
     const baseImports = { FallbackSkill: "from ovos_workshop.skills.fallback import FallbackSkill",
-      OVOSCommonPlaybackSkill: "from ovos_workshop.skills.common_play import OVOSCommonPlaybackSkill" };
+      OVOSCommonPlaybackSkill: "from ovos_workshop.skills.common_play import OVOSCommonPlaybackSkill",
+      ConversationalSkill: EB.CONVERSE_BASE };
     const py = [
       `# ${project.title || n.name} – made with Emkay Blocks (https://blocks.emkay.ai).`,
       "# The blocks are in blocks.json in the repository; open it in Emkay Blocks to change them.",

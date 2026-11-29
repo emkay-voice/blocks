@@ -20,7 +20,10 @@
         "asked",
         "asked_lang",
         "when_not_understood",
-        "when_not_understood_any"
+        "when_not_understood_any",
+        "when_talking",
+        "keep_talking",
+        "end_talking"
       ]
     },
     {
