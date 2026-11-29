@@ -8,17 +8,30 @@
         "when_said",
         "sentence",
         "heard",
-        "said",
+        "said"
+      ]
+    },
+    {
+      "id": "answer",
+      "colour": "#d4842f",
+      "blocks": [
         "when_asked",
         "when_asked_any",
         "asked",
         "asked_lang",
         "when_not_understood",
-        "every_day",
-        "every_minutes",
+        "when_not_understood_any"
+      ]
+    },
+    {
+      "id": "when",
+      "colour": "#c9a43a",
+      "blocks": [
         "on_start",
         "on_stop",
         "on_close",
+        "every_day",
+        "every_minutes",
         "on_date",
         "on_message",
         "message_data"
@@ -88,6 +101,11 @@
         "jam",
         "stop_music",
         "station",
+        "when_play",
+        "media_item",
+        "play_asked",
+        "play_kind",
+        "featured",
         "read",
         "read_text",
         "paragraph"

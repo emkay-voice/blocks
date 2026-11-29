@@ -155,6 +155,37 @@ def spec_of(code, params, fnames):
         return [{"t": "py", "code": code}]
 
 
+class YieldToList(ast.NodeTransformer):
+    """A generator's yields as a list (#36): yield x -> _found.append(x), yield from xs -> _found.extend(xs),
+    return -> return _found – so an own block gives them all back."""
+
+    def visit_Expr(self, node):
+        if isinstance(node.value, (ast.Yield, ast.YieldFrom)):
+            how = "append" if isinstance(node.value, ast.Yield) else "extend"
+            arg = node.value.value or ast.Constant(None)
+            call = ast.Call(ast.Attribute(ast.Name("_found", ast.Load()), how, ast.Load()), [arg], [])
+            return ast.copy_location(ast.Expr(call), node)
+        return node
+
+    def visit_Return(self, node):
+        return ast.copy_location(ast.Return(ast.Name("_found", ast.Load())), node) if node.value is None else node
+
+    def visit_FunctionDef(self, node):   # a function inside keeps its own yields
+        return node
+    visit_AsyncFunctionDef = visit_Lambda = visit_FunctionDef
+
+
+def yields_as_list(body):
+    """The body of a generator as one that returns a list of what it yielded; others as they are."""
+    if not any(isinstance(n, (ast.Yield, ast.YieldFrom)) for st in body for n in ast.walk(st)):
+        return body
+    body = [YieldToList().visit(ast.parse(ast.unparse(st)).body[0]) for st in body]
+    out = [ast.parse("_found = []").body[0], *body, ast.parse("return _found").body[0]]
+    for st in out:
+        ast.fix_missing_locations(st)
+    return out
+
+
 def adapt_of(call):
     """IntentBuilder("x").require("A").optionally("B").one_of("C", "D") -> what it needs, or None."""
     need, optional, one_of = [], [], []
@@ -453,6 +484,12 @@ def analyze(source, reserved=()):
             # a property's setter (@index.setter): an own block "set index"; skill.index = v calls it (#32)
             node._emkay = {"setter"}
             helper_nodes.append(node)
+        elif kinds & {"ocp_search", "ocp_featured_media", "fallback_handler"} and not intent:
+            # plays things (@ocp_search, @ocp_featured_media) or takes what nobody understood (@fallback_handler):
+            # an own block giving what it found / whether it was ours, in its block (#36)
+            node._emkay = kinds & {"ocp_search", "ocp_featured_media", "fallback_handler"}
+            helper_nodes.append(node)
+            skipped.append({"what": sorted(node._emkay)[0], "name": node.name})
         elif "common_query" in kinds and not intent:
             # answers questions (@common_query): the answer is an own block – "when someone asks something"
             node._emkay = {"common_query"}
@@ -636,6 +673,9 @@ def analyze(source, reserved=()):
             except Exception:
                 defaults[a.arg] = "None"
         had_message = "message" in args
+        found_kind = getattr(node, "_emkay", set()) & {"ocp_search", "ocp_featured_media", "fallback_handler"}
+        if found_kind and is_method and "message" in args:
+            args = [a for a in args if a != "message"]   # a fallback: the block gets the message as a sentence's does
         if is_method and node.name in bus_handlers and "message" in args:
             args = [a for a in args if a != "message"]   # a bus message's handler: the block gets the message as a sentence's does
         if is_method and node.name == "can_stop":   # the stop block's "if": no input for a message it doesn't read
@@ -644,6 +684,7 @@ def analyze(source, reserved=()):
         doc = None
         if body and isinstance(body[0], ast.Expr) and isinstance(body[0].value, ast.Constant) and isinstance(body[0].value.value, str):
             doc, body = body[0].value.value, body[1:]
+        body = yields_as_list(body)   # a media search yields what it found: as a list (#36)
         refs(body)
         rw = Rewrite(helpers, funcs, {}, {}, props, keep_message=had_message)
         code = block_code(body or [ast.Pass()], rw)
@@ -655,6 +696,8 @@ def analyze(source, reserved=()):
             fname = props.get(node.name) or (helpers if is_method else funcs)[node.name]
         out_helpers.append({"name": node.name, "fname": fname, "can_stop": is_method and node.name == "can_stop",
                             "answers": "common_query" in getattr(node, "_emkay", ()), "words": fname.replace("_", " "), "inputs": args,
+                            "plays": "ocp_search" in found_kind, "featured": "ocp_featured_media" in found_kind,
+                            "nobody": "fallback_handler" in found_kind,
                             "defaults": {a: defaults[a] for a in args if a in defaults},
                             "code": code, "doc": " ".join((doc or "").split()), "value": returns, "message": "message" in rw.problems and "message" not in args,
                             "blocks": spec_of(code, args + (["message"] if had_message else []), own_fnames)})

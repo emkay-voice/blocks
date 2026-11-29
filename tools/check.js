@@ -169,6 +169,32 @@ for (const lang of Object.keys(TEXTS)) {
   console.log(`${aok ? "✓" : "✗"} ${lang}: when someone asks, and when someone asks something → ${as.skillId}` + (ap.length ? ` – ${ap.join(", ")}` : ""));
   if (!aok) bad++;
   aw.dispose();
+  // something to play found by the skill itself, what the media player shows, and a fallback that decides itself (#36)
+  const mw = new Blockly.Workspace();
+  const item = (title) => ({ block: { type: "emkay_media_item", fields: { KIND: "RADIO" }, inputs: {
+    TITLE: { block: { type: "text", fields: { TEXT: title } } }, URL: { block: { type: "text", fields: { TEXT: "https://example.org/stream" } } },
+    SURE: { block: { type: "math_number", fields: { NUM: 90 } } } } } });
+  Blockly.serialization.workspaces.load({ blocks: { languageVersion: 0, blocks: [
+    { type: "emkay_station", x: 0, y: 0, fields: { NAME: "Fixed FM", WORDS: "", URL: "https://example.org/fixed", IMAGE: "" } },
+    { type: "emkay_when_play", x: 0, y: 200, inputs: { FOUND: item("Found FM") } },
+    { type: "emkay_featured", x: 0, y: 400, inputs: { FOUND: item("Found FM") } },
+    { type: "emkay_when_not_understood_any", x: 0, y: 600, inputs: { TRY: { block: { type: "logic_compare", fields: { OP: "EQ" },
+      inputs: { A: { block: { type: "emkay_said" } }, B: { block: { type: "text", fields: { TEXT: "zzz" } } } } } } } }] } }, mw);
+  const ms = G.skill(python, mw, { title: "Found Media", langs: ["en-US"], author: "emkay-voice", lang: "en-US", myBlocks: [] });
+  const mdir = path.join(out, "found_media.en");
+  fs.rmSync(mdir, { recursive: true, force: true });
+  for (const [p, text] of Object.entries(ms.files)) {
+    fs.mkdirSync(path.dirname(path.join(mdir, p)), { recursive: true });
+    fs.writeFileSync(path.join(mdir, p), text);
+  }
+  fs.writeFileSync(path.join(mdir, "skill_id"), ms.skillId);
+  fs.writeFileSync(path.join(mdir, "requirements.txt"), ms.requirements.map((r) => r + "\n").join(""));
+  const mp = ms.problems.map((p) => p.key + (p.lang ? ` ${p.lang}` : ""));
+  const mpy = ms.files[`${ms.module}/__init__.py`];
+  const mok = !mp.length && (mpy.match(/def __init__\(/g) || []).length === 1 && (mpy.match(/def _media_list\(/g) || []).length === 1;
+  console.log(`${mok ? "✓" : "✗"} ${lang}: something to play it finds itself, what the media player shows, a fallback that decides → ${ms.skillId}` + (mp.length ? ` – ${mp.join(", ")}` : ""));
+  if (!mok) bad++;
+  mw.dispose();
   // … and in two languages – what describing it to a model gives, translated on the device (model.js)
   const two = EmkayPlan.toWorkspace({ title: { "en-US": "Hello", "da-DK": "Hej" }, lang: "da-DK", when: [
     { said: [{ "en-US": "hello emkay", "da-DK": "hej emkay" }], do: [{ say: { "en-US": "Hello there!", "da-DK": "Hej med dig!" } }] }] });

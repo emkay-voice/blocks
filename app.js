@@ -655,7 +655,9 @@ function showImported(r) {
     for (const k of ["asked", "nobody", "play"]) if (r.kinds?.[k]) html += `<p>${fmt(`ui.import.made_${k}`, { n: r.kinds[k] })}</p>`;
     // its own answers (@common_query, #29) are in "when someone asks something"
     if (r.kinds?.askedAny) html += `<p>${t("ui.import.made_asked_any")}</p>`;
-    if ((r.kindsSeen || []).some((k) => !r.kinds?.[k] && !(k === "asked" && r.kinds?.askedAny))) html += `<p>${t("ui.import.kind_own")}</p>`;
+    if (r.kinds?.playAny) html += `<p>${t("ui.import.made_play_any")}</p>`;
+    if (r.kinds?.nobodyAny) html += `<p>${t("ui.import.made_nobody_any")}</p>`;
+    if ((r.kindsSeen || []).some((k) => !r.kinds?.[k] && !r.kinds?.[`${k}Any`])) html += `<p>${t("ui.import.kind_own")}</p>`;
     if (r.skipped.length) {
       html += `<p>${t("ui.import.python")}</p><ul>` + r.skipped.map((s) =>
         `<li><code>${esc(s.name)}</code> – ${esc(s.what === "adapt" ? t("ui.import.kind_adapt") : s.what === "lifecycle" ? t("ui.import.kind_lifecycle") : "@" + s.what)}</li>`).join("") + "</ul>";

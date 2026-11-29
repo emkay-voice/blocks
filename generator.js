@@ -196,6 +196,15 @@
         found = [a for a in (${asking.map((_, i) => `self._answers_${i + 1}(phrase, lang)`).join(", ")}) if a]
         return max(found, key=lambda a: a[1]) if found else None`);
     }
+    // parts that both set the skill up (__init__: what kinds of media it plays, #36): the one that takes the
+    // most; the same helper at the top only once
+    const inits = parts.filter((p) => (p.init || []).some((x) => x.includes("def __init__(")));
+    if (inits.length > 1) {
+      const keep = inits.reduce((a, b) => (b.init.join("").length > a.init.join("").length ? b : a));
+      for (const p of inits) if (p !== keep) p.init = p.init.filter((x) => !x.includes("def __init__("));
+    }
+    const tops = new Set();
+    for (const p of parts) p.top = (p.top || []).filter((x) => !tops.has(x) && tops.add(x));
     [...kinds].forEach(([, list], i) => {
       const p = parts[i];
       const text = [...(p.top || []), ...(p.init || []),
