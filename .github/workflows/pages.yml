@@ -33,6 +33,7 @@ jobs:
           npm i --no-save blockly@$(cat vendor/blockly/VERSION)
           node tools/build.js
           node tools/check.js /tmp/check
+          node tools/snippets.js /tmp/snippets.json
       - name: The skills load in ovos-workshop and answer
         run: |
           pip install ovos-workshop
@@ -93,6 +94,9 @@ jobs:
           cp index.html *.js importer.py texts.json icon.svg _site/
           cp -r blocks examples vendor poc _site/
           node tools/library.js _site/library.json
+          # every block as the Python it makes, for Emkay Code's snippets (#40)
+          npm i --no-save blockly@$(cat vendor/blockly/VERSION)
+          node tools/snippets.js _site/snippets.json
           [ -f CNAME ] && cp CNAME _site/ || true
           # this version into every file the page asks for, so the browser's cache never mixes two
           v=${GITHUB_SHA::7}
