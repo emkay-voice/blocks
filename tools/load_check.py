@@ -107,6 +107,19 @@ for d in sorted(Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/emkay-blocks-ch
             ok = bool(got and got[0] == "olleh")
             bad += not ok
             print(f"   {'✓' if ok else '✗'} asked something: {got}")
+    # found by the skill itself (#36): what it plays for "play anything", what the media player shows, and its fallback
+    if re.search(r"def search_blocks_1\(", src):
+        from ovos_utils.ocp import MediaType
+        found = skill.search_blocks_1("anything", MediaType.GENERIC)
+        shown = skill.featured_blocks()
+        ok = bool(found) and found[0].title == "Found FM" and bool(shown)
+        bad += not ok
+        print(f"   {'✓' if ok else '✗'} play: {[m.title for m in found]} shown {[m.title for m in shown]}")
+    if re.search(r"def handle_not_understood_try_1\(", src):
+        took = [skill.handle_not_understood_try_1(Message("x", {"utterance": u, "utterances": [u], "lang": "en-US"})) for u in ("zzz", "hello")]
+        ok = took == [True, False] and skill.can_answer(Message("x", {"utterances": ["qqq"], "lang": "en-US"}))
+        bad += not ok
+        print(f"   {'✓' if ok else '✗'} nobody understood, tried: {took}")
     # a fallback (#1): a sentence with one of its words is taken and spoken to; one without isn't
     sleep(0.3)
     if getattr(skill, "_fallback_handlers", None):
@@ -124,6 +137,8 @@ for d in sorted(Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/emkay-blocks-ch
                     print(f"   {'✓' if ok else '✗'} {lang} not understood “{utterance}”: {'taken' if took else 'not ours'} {said}")
     # something to play (#3): "play <its name>" finds it
     for search in getattr(skill, "_search_handlers", []):
+        if getattr(search, "__name__", "").startswith("search_blocks"):
+            continue   # what the skill finds itself (#36) is checked above
         mod_stations = getattr(mod, "STATIONS", [])
         for name, *_ in mod_stations:
             got = search(name.lower())

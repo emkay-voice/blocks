@@ -552,6 +552,35 @@ _json.dumps(_ns["analyze"](${JSON.stringify(src)}, ${JSON.stringify(reserved)}),
       y += 120;
       kinds.askedAny = 1;   // its own Python, in an own block – not "made over" from a list
     }
+    // what it finds to play itself (@ocp_search, @ocp_featured_media) and its own fallback (@fallback_handler, #36):
+    // its own blocks in "when someone wants something played", "what to show in the media player" and
+    // "when nobody understood – try"
+    const ownOf = (flag) => myBlocks.filter((b, i) => a.helpers[i]?.[flag]);
+    const helperOf = (b) => a.helpers[myBlocks.indexOf(b)];
+    const plugged = (b, map) => {
+      const h = helperOf(b);
+      const inputs = Object.fromEntries(h.inputs.map((n, i) => [`IN_${i}`, { block: { type: map(n) } }]));
+      return { type: `emkay_my_${b.id}`, ...(h.inputs.length ? { inputs } : {}) };
+    };
+    if (!kinds.play) {
+      for (const b of ownOf("plays")) {
+        blocks.push({ type: "emkay_when_play", x: 30, y, inputs: { FOUND: { block: plugged(b, (n) => (/type|kind/i.test(n) ? "emkay_play_kind" : "emkay_play_asked")) } } });
+        y += 120;
+        kinds.playAny = 1;
+      }
+      for (const b of ownOf("featured")) {
+        blocks.push({ type: "emkay_featured", x: 30, y, inputs: { FOUND: { block: plugged(b, () => "emkay_play_asked") } } });
+        y += 90;
+        kinds.playAny = 1;
+      }
+    }
+    if (!listFiles()) {
+      for (const b of ownOf("nobody")) {
+        blocks.push({ type: "emkay_when_not_understood_any", x: 30, y, inputs: { TRY: { block: plugged(b, () => "emkay_said") } } });
+        y += 100;
+        kinds.nobodyAny = 1;
+      }
+    }
     if (a.kinds.includes("nobody")) {
       const rows = listFiles();
       if (rows) {
@@ -604,7 +633,7 @@ _json.dumps(_ns["analyze"](${JSON.stringify(src)}, ${JSON.stringify(reserved)}),
     }
 
     // made into blocks, a skill of only these kinds needs none of its Python
-    const madeOver = !a.handlers.length && !(a.starters || []).length && !kinds.askedAny && (kinds.asked || kinds.nobody || kinds.play);
+    const madeOver = !a.handlers.length && !(a.starters || []).length && !kinds.askedAny && !kinds.playAny && !kinds.nobodyAny && (kinds.asked || kinds.nobody || kinds.play);
     if (madeOver) myBlocks.length = 0;
     if (myBlocks.length && pkgs.length) myBlocks[0].packages = pkgs;
 
@@ -653,7 +682,7 @@ _json.dumps(_ns["analyze"](${JSON.stringify(src)}, ${JSON.stringify(reserved)}),
       },
       report: { handlers: a.handlers.length, mine: myBlocks.length, kinds, kindsSeen: a.kinds,
                 skipped: madeOver ? [] : a.skipped.filter((s) => !(s.what === "common_query" && (kinds.asked || kinds.askedAny)) &&
-                  !(s.what === "fallback_handler" && kinds.nobody) && !(/^ocp_/.test(s.what) && kinds.play)), files: Object.keys(extraFiles).length,
+                  !(s.what === "fallback_handler" && (kinds.nobody || kinds.nobodyAny)) && !(/^ocp_/.test(s.what) && (kinds.play || kinds.playAny))), files: Object.keys(extraFiles).length,
                 media: media.length, tooBig, adapt: adaptNotes },
     };
   }
