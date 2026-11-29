@@ -245,6 +245,23 @@
     if (defs.length) Blockly.common.defineBlocksWithJsonArray(defs);
   }
 
+  /** A name of an own block's own value (#34), as Python has it: its letters kept, a keyword with _. */
+  function localName(s) {
+    let n = String(s || "").trim().replace(/[^A-Za-z0-9_]+/g, "_").replace(/^_+(?=[0-9])/, "");
+    if (!n) n = "value";
+    if (/^[0-9]/.test(n)) n = `v_${n}`;
+    return PY_KEYWORDS.has(n.toLowerCase()) && /^[a-z]/.test(n) ? `${n}_` : n;
+  }
+  /** A Python block's code: one line in the block, or more lines in its data (shown as the first). */
+  function pythonOf(block) {
+    const shown = block.getFieldValue("CODE") || "";
+    try {
+      const d = block.data ? JSON.parse(block.data) : null;
+      if (d && d.code && d.shown === shown) return d.code;
+    } catch {}
+    return shown || "pass";
+  }
+
   return { block, blocks, state, define, texts, setText, chain, placeholders, textBlocks, isText,
-           defineMyBlocks, myBlockPython, pyName, MY_COLOUR };
+           defineMyBlocks, myBlockPython, pyName, localName, pythonOf, MY_COLOUR };
 });

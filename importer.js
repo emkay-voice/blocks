@@ -249,6 +249,87 @@ _json.dumps(_ns["analyze"](${JSON.stringify(src)}, ${JSON.stringify(reserved)}),
     return { type: "emkay_say_one_of", inputs: { VARIANTS: { block: chain } } };
   }
 
+  /** The Define blocks of own blocks whose Python became blocks (importer.py spec_of, #34). */
+  function defineBlocks(specs, myBlocks, blocks) {
+    const byFn = new Map(myBlocks.map((b) => [EB.pyName(b.name), b]));
+    let count = 0;
+    const py = (code) => {
+      count++;
+      const lines = String(code).split("\n");
+      if (lines.length === 1) return { type: "emkay_python", fields: { CODE: code } };
+      const shown = `${lines[0]} …`;
+      return { type: "emkay_python", fields: { CODE: shown }, data: JSON.stringify({ code, shown }) };
+    };
+    const val = (v) => {
+      count++;
+      if (!v) return { type: "logic_null" };
+      switch (v.t) {
+        case "text": return { type: "text", fields: { TEXT: v.v } };
+        case "num": return { type: "math_number", fields: { NUM: v.v } };
+        case "bool": return { type: "logic_boolean", fields: { BOOL: v.v ? "TRUE" : "FALSE" } };
+        case "none": return { type: "logic_null" };
+        case "local": return { type: "emkay_local", fields: { NAME: v.name } };
+        case "input": return { type: "emkay_input", fields: { NAME: v.name } };
+        case "cmp": return { type: "logic_compare", fields: { OP: v.op }, inputs: { A: { block: val(v.a) }, B: { block: val(v.b) } } };
+        case "and": case "or":
+          return { type: "logic_operation", fields: { OP: v.t.toUpperCase() }, inputs: { A: { block: val(v.a) }, B: { block: val(v.b) } } };
+        case "not": return { type: "logic_negate", inputs: { BOOL: { block: val(v.a) } } };
+        case "callv": {
+          const own = byFn.get(v.fname);
+          if (own && own.kind === "value" && v.args.length <= own.inputs.length) return call(own, v.args);
+          return { type: "emkay_python_value", fields: { CODE: v.code } };
+        }
+        default: return { type: "emkay_python_value", fields: { CODE: v.code || "None" } };
+      }
+    };
+    const call = (own, args) => ({ type: `emkay_my_${own.id}`,
+      ...(args.length ? { inputs: Object.fromEntries(args.map((a, i) => [`IN_${i}`, { block: val(a) }])) } : {}) });
+    const chain = (list) => {
+      let out = null;
+      for (let i = list.length - 1; i >= 0; i--) {
+        const b = stmt(list[i]);
+        if (out) {
+          if (b.type === "emkay_give_back") { out = null; }   // nothing comes after giving back
+          else b.next = { block: out };
+        }
+        out = b;
+      }
+      return out;
+    };
+    const into = (name, list) => { const c = chain(list || []); return c ? { [name]: { block: c } } : {}; };
+    const stmt = (st) => {
+      count++;
+      switch (st.t) {
+        case "if": {
+          const inputs = {};
+          st.arms.forEach(([test, body], i) => { inputs[`IF${i}`] = { block: val(test) }; Object.assign(inputs, into(`DO${i}`, body)); });
+          if (st.else) Object.assign(inputs, into("ELSE", st.else));
+          return { type: "controls_if", extraState: { ...(st.arms.length > 1 ? { elseIfCount: st.arms.length - 1 } : {}), ...(st.else ? { hasElse: true } : {}) }, inputs };
+        }
+        case "for": return { type: "emkay_for_each", fields: { NAME: st.var }, inputs: { LIST: { block: val(st.iter) }, ...into("DO", st.body) } };
+        case "while": return { type: "controls_whileUntil", fields: { MODE: "WHILE" }, inputs: { BOOL: { block: val(st.test) }, ...into("DO", st.body) } };
+        case "set": return { type: "emkay_local_set", fields: { NAME: st.var }, inputs: { VALUE: { block: val(st.value) } } };
+        case "return": return { type: "emkay_give_back", ...(st.value ? { inputs: { VALUE: { block: val(st.value) } } } : {}) };
+        case "call": {
+          const own = byFn.get(st.fname);
+          if (own && own.kind === "do" && st.args.length <= own.inputs.length) return call(own, st.args);
+          return py(st.code);
+        }
+        default: return py(st.code);
+      }
+    };
+    let y = 30;
+    for (const [own, spec] of specs) {
+      count = 0;
+      const body = chain(spec);
+      const label = own.name + own.inputs.map((i) => ` (${i.name})`).join("");
+      blocks.push({ type: "emkay_define", x: 900, y, data: JSON.stringify({ id: own.id }), fields: { NAME: label },
+                    ...(body ? { inputs: { DO: { block: body } } } : {}) });
+      own.blocks = true;
+      y += 70 + 32 * count;
+    }
+  }
+
   async function analyzeSkill(files, repoName, progress, extra = {}) {
     const initPath = findSkill(files);
     if (!initPath) throw new Error("ui.import.no_skill");
@@ -305,10 +386,12 @@ _json.dumps(_ns["analyze"](${JSON.stringify(src)}, ${JSON.stringify(reserved)}),
       return variables.get(name);
     };
     // the class's other methods and the module's functions: own blocks, called from the Python
+    const specs = [];   // [own block, its Python as blocks] (#34)
     for (const h of a.helpers) {
       myBlocks.push({ id: blockId(h.fname, taken), name: h.words, kind: h.value ? "value" : "do", description: h.doc || "",
                       inputs: h.inputs.map((n) => ({ name: n, type: "text", ...(n in (h.defaults || {}) ? { default: h.defaults[n] } : {}) })),
                       code: h.code, packages: [] });
+      if (h.blocks) specs.push([myBlocks[myBlocks.length - 1], h.blocks]);
     }
     // its own sounds and pictures (#24): the skill's media (Play and Show), and – when its Python looks
     // next to itself for them – "skill folder", where they are as they were
@@ -380,6 +463,7 @@ _json.dumps(_ns["analyze"](${JSON.stringify(src)}, ${JSON.stringify(reserved)}),
           // the handler's variables: skill.<name> – the blocks' own when the blocks have one
           myBlocks.push({ id, name, kind: "do",
                           inputs: s.slots.map((slot) => ({ name: slot, type: "text" })), code: s.code, packages: [] });
+          if (s.blocks) specs.push([myBlocks[myBlocks.length - 1], s.blocks]);
           // what was said for {slot} (an Adapt intent's keyword is its sentences' {slot}, lower case – #30)
           const inputs = Object.fromEntries(s.slots.map((slot, i) => [`IN_${i}`, { block: { type: "emkay_heard", fields: { NAME: h.adapt ? slot.toLowerCase() : slot } } }]));
           steps.push({ type: `emkay_my_${id}`, ...(s.slots.length ? { inputs } : {}) });
@@ -551,6 +635,10 @@ _json.dumps(_ns["analyze"](${JSON.stringify(src)}, ${JSON.stringify(reserved)}),
       extraFiles[p.slice(pkgDir.length)] = text;
     }
     if (settingsFile && !settingsAsBlocks) extraFiles["settingsmeta.json"] = files[settingsFile];
+
+    // own blocks made of blocks (#34): each one's Define, to the right of the starters, with its Python as
+    // blocks – if/else, loops, its own values, calls of the other own blocks – and Python where it isn't
+    if (!madeOver) defineBlocks(specs, myBlocks, blocks);
 
     const title = (() => {
       const sj = loc.files.find((f) => f.file === "skill.json" && sameLang(f.lang, "en-US")) || loc.files.find((f) => f.file === "skill.json");

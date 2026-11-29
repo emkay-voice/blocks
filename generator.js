@@ -282,8 +282,22 @@
     for (const p of parts) Object.assign(pkg, p.files || {});
     // files that came with a skill opened as blocks (#8): what its Python uses, as they were
     for (const [p, text] of Object.entries(project.extraFiles || {})) if (!(p in pkg)) pkg[p] = text;
+    // your own blocks made of blocks (their Define, #34): the function is made from the blocks inside –
+    // blocks write self., so the skill is self too; what they need imported comes first
+    const made = {};
+    for (const d of workspace.getTopBlocks(true).filter((b) => b.type === "emkay_define" && b.isEnabled())) {
+      let id = null;
+      try { id = JSON.parse(d.data || "{}").id; } catch {}
+      if (!id) continue;
+      const before = new Set(Object.keys(gen.definitions_ || {}));
+      const body = gen.statementToCode(d, "DO").split("\n").map((l) => l.replace(/^ {4}/, "")).join("\n").replace(/\s+$/, "");
+      const imports = Object.entries(gen.definitions_ || {}).filter(([k, v]) => !before.has(k) && /^(import|from) /.test(String(v)))
+        .map(([, v]) => String(v));
+      made[id] = ["self = skill   # the blocks inside write self.", ...imports, body || "pass"].join("\n");
+      sections[d.id] = made[id];
+    }
     // your own blocks (emkay-voice/blocks#6): plain functions in my_blocks.py
-    const mine = project.myBlocks || [];
+    const mine = (project.myBlocks || []).map((b) => (made[b.id] ? { ...b, code: made[b.id] } : b));
     if (mine.length) {
       pkg["my_blocks.py"] = [
         `"""${(project.title || n.name).replace(/"/g, "'")} – your own blocks, made in Emkay Blocks.`,
@@ -291,6 +305,8 @@
         "Each block is a function: `skill` is the skill (skill.speak(...), skill.settings,",
         'skill.gui), the rest are the block\'s inputs. A block that gives a value returns it."""',
         "",
+        // one made of blocks calls the others as the skill does: my_blocks.x(self, …)
+        ...(Object.keys(made).length ? ["from . import my_blocks", ""] : []),
         ...mine.map((b) => "\n" + EB.myBlockPython(b)),
       ].join("\n");
     }

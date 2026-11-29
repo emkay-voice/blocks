@@ -109,7 +109,17 @@
     {
       "id": "my",
       "colour": "#d4537e",
-      "mine": true
+      "mine": true,
+      "blocks": [
+        "define",
+        "input",
+        "local_set",
+        "local",
+        "for_each",
+        "give_back",
+        "python",
+        "python_value"
+      ]
     },
     {
       "sep": true
