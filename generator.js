@@ -172,6 +172,16 @@
       },
     };
     const parts = [...kinds].map(([type, list]) => EB.blocks.get(type).skill.build(list, k));
+    // two parts that do something as the skill closes (something to read, and "when the skill closes",
+    // emkay-voice/blocks#23): one shutdown() with both, OVOSSkill's own (super()) last
+    const closing = parts.flatMap((p) => (p.members || []).filter((m) => m.startsWith("    def shutdown(self):")).map((m) => [p, m]));
+    if (closing.length > 1) {
+      const lines = closing.flatMap(([, m]) => m.split("\n").slice(1).filter((l) => !/^\s+"""/.test(l)));
+      const merged = ["    def shutdown(self):", '        """The skill closes: Emkay stops, or the skill is changed or removed."""',
+        ...lines.filter((l) => !/super\(\)\.shutdown\(\)/.test(l) && l.trim() !== "pass"),
+        ...(lines.some((l) => /super\(\)\.shutdown\(\)/.test(l)) ? ["        super().shutdown()"] : [])].join("\n");
+      closing.forEach(([p, m], i) => { p.members = p.members.flatMap((x) => (x !== m ? [x] : i ? [] : [merged])); });
+    }
     [...kinds].forEach(([, list], i) => {
       const p = parts[i];
       const text = [...(p.top || []), ...(p.init || []),
