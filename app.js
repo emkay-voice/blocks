@@ -505,12 +505,54 @@ function chat(kind, text) {
 }
 EmkayBridge.on("bus", (msg) => {
   if (msg.type === "speak" || msg.type === "ovos.utterance.speak") chat("emkay", msg.data?.utterance ?? "");
-  // another skill took the sentence: say which, so it's clear why your skill didn't answer
-  else if (msg.type === "ovos.intent.matched" && current && msg.data?.skill_id && msg.data.skill_id !== current.skillId) {
-    chat("note", fmt("ui.answered_by", { skill: msg.data.skill_id }));
-  }
   else if (msg.type === "recognizer_loop:utterance") chat("me", (msg.data?.utterances || []).join(" / "));
   else if (msg.type === "mycroft.skill.handler.error") chat("err", `✗ ${msg.data?.name || ""}: ${msg.data?.exception || msg.data?.error || ""}`);
+});
+
+// What happened? (#49): when a question is done, Emkay says how it went
+// (happened: answered, nobody understood it, something went wrong; who
+// answered and how long it took) – your skill stands out, so it's clear at
+// once whether it got the sentence, and if not, who did. A tap unfolds what
+// happened on the way (activity: heard, understood with intent and pipeline
+// stage, answered), the same Emkay's own What happened? shows.
+let turn = [];   // the activity since the last question
+EmkayBridge.on("activity", (ev) => {
+  if (ev.type === "recognizer_loop:utterance") turn = [];
+  turn.push(ev);
+});
+const skillName = (id) => String(id || "").replace(/\.[^.]+$/, "");
+function step(ev) {
+  const d = ev.data || {};
+  switch (ev.type) {
+    case "recognizer_loop:utterance": return `💬 “${(d.utterances || [""])[0]}”`;
+    case "ovos.intent.matched": {
+      const intent = String(d.intent_name || "").split(":").pop().replace(/\.intent$/, "");
+      return `🎯 ${skillName(d.skill_id)}: ${intent}` + (d.pipeline_id ? `  (${d.pipeline_id})` : "");
+    }
+    case "question:query.response": return d.answer && !d.searching ? `📥 ${skillName(d.skill_id)}` : "";
+    case "question:action": return `🏆 ${skillName(d.skill_id)}`;
+    case "complete_intent_failure": case "ovos.intent.unmatched": return "✗ —";
+    case "mycroft.skill.handler.error": return `✗ ${ev.skill_id || d.name || ""}: ${d.exception || d.error || ""}`;
+    case "speak": case "ovos.utterance.speak": return `🗣 “${d.utterance || ""}”`;
+    default:
+      if (/^ovos\.skills\.fallback\..*\.start$/.test(ev.type)) return `↪ ${ev.type.slice(21, -6)}`;
+      return "";
+  }
+}
+EmkayBridge.on("happened", (q) => {
+  const yours = !!current && skillName(q.by?.skill) === skillName(current.skillId);
+  const mark = { answered: "✓", unmatched: "?", error: "✗" }[q.outcome] || "·";
+  const who = q.outcome !== "answered" ? t(`ui.happened.${q.outcome}`)
+    : yours ? t("ui.happened.yours") : `${q.by_text || ""}${current ? ` – ${t("ui.happened.other")}` : ""}`;
+  const box = document.createElement("details");
+  box.className = `happened ${q.outcome} ${yours ? "yours" : ""}`;
+  const sum = document.createElement("summary");
+  sum.textContent = `${mark} ${who}${q.seconds != null ? ` · ${(+q.seconds).toFixed(1)} s` : ""}`;
+  const pre = document.createElement("pre");
+  pre.textContent = turn.map(step).filter(Boolean).join("\n");
+  box.append(sum, pre);
+  $("chat").prepend(box);
+  while ($("chat").children.length > 40) $("chat").lastChild.remove();
 });
 
 $("type").onsubmit = (e) => {
