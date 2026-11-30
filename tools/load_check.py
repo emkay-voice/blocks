@@ -40,6 +40,18 @@ for d in sorted(Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/emkay-blocks-ch
     bus.on("mycroft.volume.get", lambda m: bus.emit(m.response({"percent": 0.5, "muted": False})))
     # the jam band (#3), answered here: one jam
     bus.on("ovos.jamband.jams.list", lambda m: bus.emit(m.response({"jams": [{"id": "skill:blues", "name": "Blues"}]})))
+    # the home (ovos-PHAL-plugin-home, #51), answered here: every name is one device, that has every reading
+    home_dev = {"id": "demo:thing", "name": "the thing", "kind": "light", "room": "home:hall", "available": True,
+                "state": {"on": True, "temperature": 21, "humidity": 50, "co2": 600, "power": 5, "illuminance": 100,
+                          "battery": 90, "brightness": 60, "target_temperature": 21, "position": 50}}
+    bus.on("ovos.home.find", lambda m: bus.emit(m.response({"ok": True, "candidates": [],
+                                                            "match": "demo:scene" if m.data.get("kind") == "scene" else home_dev["id"],
+                                                            "type": "scene" if m.data.get("kind") == "scene" else "device"})))
+    bus.on("ovos.home.device.get", lambda m: bus.emit(m.response({"ok": True, "device": home_dev})))
+    bus.on("ovos.home.room.get", lambda m: bus.emit(m.response({"ok": True, "room": {"id": "home:hall", "name": "the hall"}, "devices": [home_dev]})))
+    bus.on("ovos.home.get", lambda m: bus.emit(m.response({"ok": True, "devices": [home_dev], "rooms": [], "scenes": []})))
+    bus.on("ovos.home.set", lambda m: bus.emit(m.response({"ok": True, "results": [{"id": home_dev["id"], "ok": True}]})))
+    bus.on("ovos.home.scene.activate", lambda m: bus.emit(m.response({"ok": True})))
     vocab = []   # something to read (#11): what it told the reading pipeline when it loaded
     bus.on("ovos.common_reading.vocabulary", lambda m: vocab.append(m.data))
     skill = cls(skill_id=skill_id, bus=bus)
@@ -65,10 +77,19 @@ for d in sorted(Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/emkay-blocks-ch
     # the starters and timers (#1, #4): their methods, called now instead of waiting
     # a starter that waits for a message (on the bus, from Home Assistant): the message, sent now
     src = (pkg / "__init__.py").read_text()
-    for kind, method in re.findall(r'self\.add_event\("((?:emkay\.ha|[\w.:-]+))", self\.(_(?:on_message|when_ha|when_sensor|when_emkay)\w*)\)', src):
+    for kind, method in re.findall(r'self\.add_event\("((?:emkay\.ha|[\w.:-]+))", self\.(_(?:on_message|when_ha|when_sensor|when_emkay|when_home)\w*)\)', src):
         said.clear()
         sensor = re.search(r'def %s\(self, message=None\):\n(?:.*\n)*?.*sensor_id"\) != "(\w+)"' % method, src)
-        bus.emit(Message(kind, {"name": "test", "state": True, "sensor_id": sensor.group(1) if sensor else None}))
+        data = {"name": "test", "state": True, "sensor_id": sensor.group(1) if sensor else None}
+        # the home's starters: the event they wait for, or a reading far past their line
+        event = re.search(r'def %s\(self, message=None\):\n(?:.*\n)*?.*_home_event_is\(self, message, "([\w.:]+)"' % method, src)
+        crossed = re.search(r'def %s\(self, message=None\):\n(?:.*\n)*?.*_home_crossed\(self, message, "[^"]*", "(\w+)", "[^"]*", (True|False), ' % method, src)
+        if event:
+            etype, _, action = event.group(1).partition(":")
+            data = {"type": etype, "device": "demo:thing", "room": "home:hall", "data": {"action": action or "press", "battery": 9}}
+        elif crossed:
+            data = {"devices": [{"id": "demo:thing", "state": {crossed.group(1): 1e9 if crossed.group(2) == "True" else -1e9}}]}
+        bus.emit(Message(kind, data))
         sleep(0.3)
         ok = bool(said)
         bad += not ok

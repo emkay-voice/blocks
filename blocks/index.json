@@ -132,6 +132,23 @@
       "media": "sound"
     },
     {
+      "id": "home",
+      "colour": "#3f9e5c",
+      "blocks": [
+        "when_home",
+        "when_home_reading",
+        "home_event",
+        "home_turn",
+        "home_set",
+        "home_change",
+        "home_color",
+        "home_scene",
+        "home_is_on",
+        "home_reading",
+        "home_lights_on"
+      ]
+    },
+    {
       "id": "house",
       "colour": "#2fa38c",
       "blocks": [
