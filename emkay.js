@@ -2,7 +2,9 @@
 // same way as Emkay Code drives it (emkay-voice/emkay web/dev.js):
 //
 //   to Emkay    {emkayDev: 1, op, id?, ...}   hello, load, say, speak, listen, translate, lang, python
-//   from Emkay  {emkayDev: 1, op, ...}        hello, result, bus, log
+//   from Emkay  {emkayDev: 1, op, ...}        hello, result, bus, log,
+//                                            activity (what happened, as it happens),
+//                                            happened (a question is done, in short)
 //
 // Emkay can't write first – it learns who we are from our first message –
 // so we say hello until it answers. A dev Emkay in a frame has its own
@@ -12,7 +14,7 @@ const EmkayBridge = (() => {
   const ORIGIN = new URL(base).origin;
 
   let frame = null, ready = false, lang = null, asked = null, nextId = 1, hello = null;
-  const waiting = new Map(), readyWaiters = [], listeners = { bus: [], ready: [] };
+  const waiting = new Map(), readyWaiters = [], listeners = { bus: [], ready: [], activity: [], happened: [] };
 
   /** Start Emkay in `box`, speaking `want` ("da-DK") if it can (?dev&lang=, emkay-voice/emkay#135). */
   function start(box, want = null) {
@@ -42,6 +44,10 @@ const EmkayBridge = (() => {
       const w = waiting.get(m.id);
       waiting.delete(m.id);
       if (w) m.ok ? w.resolve(m.result) : w.reject(new Error(m.error));
+    } else if (m.op === "activity") {
+      listeners.activity.forEach((f) => f(m.event));
+    } else if (m.op === "happened") {
+      listeners.happened.forEach((f) => f(m));
     } else if (m.op === "bus") {
       let msg;
       try { msg = JSON.parse(m.raw); } catch { return; }
