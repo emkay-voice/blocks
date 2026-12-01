@@ -53,6 +53,10 @@ and the issues here for the blocks to come.
   again). Tried in Blocks they don't switch anything – the Emkay next to the
   blocks runs in your browser, not in the house, so the home there is not
   your home. Put the skill on your Emkay Home, and they do.
+- **To the house** – Blocks served from an Emkay Home has a 🏠 button: the
+  skill goes to the house (signed in on the house page), which installs it in
+  its OVOS and lists it on its page with *Edit* (back here, from its
+  blocks) and *Remove*.
 - **The web** – fetch and send: *from the web* takes one value from a JSON
   address, *the text at* a page or a plain-words service, *the newest
   headlines* from a news feed (RSS or Atom), *the weather now* where the
