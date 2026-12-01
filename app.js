@@ -810,6 +810,39 @@ async function toDev() {
   $("devgo").showModal();
 }
 $("todev").onclick = toDev;
+
+// Send to the house (Blocks served from an Emkay Home): the skill's files, as
+// Download gives them, to the house – which keeps them, installs the skill in
+// its OVOS, and lists it on its page with Edit and Remove. The house page's
+// login (its cookie, on the same address) says it's you.
+$("tohouse").hidden = !EmkayBridge.fromHouse;
+$("tohouse").onclick = async () => {
+  if (!current?.name) return;
+  const btn = $("tohouse");
+  btn.disabled = true;
+  try {
+    const r = await fetch("/api/skills", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: current.name, files: repoFiles() }) });
+    if (r.status === 401 || r.status === 403) {
+      if (confirm(t("ui.house.login"))) open("/", "_blank", "noopener");
+      return;
+    }
+    if (!r.ok) throw new Error(r.statusText || String(r.status));
+    alert(fmt("ui.house.sent", { title: project.title || current.name }));
+  } catch (e) {
+    alert(fmt("ui.house.send_failed", { error: e.message }));
+  } finally { btn.disabled = false; }
+};
+/** One of the house's own skills, for Edit on the house page (?house=<package>). */
+async function fromHouse(name) {
+  try {
+    const r = await fetch(`/api/skills/${encodeURIComponent(name)}`, { cache: "no-store" });
+    if (!r.ok) throw new Error(String(r.status));
+    const { files } = await r.json();
+    $("opendlg").open || $("opendlg").showModal();
+    await openFiles(files, name);
+  } catch { alert(t("ui.house.open_failed")); }
+}
 document.querySelector("#pane-code .todev").onclick = toDev;
 $("dg-zip").onclick = downloadZip;
 $("title").oninput = soon;
@@ -974,8 +1007,14 @@ function linkHash() { return new URLSearchParams(location.hash.replace(/^#/, "")
 /** Open what a link asks for. here: in this page as it was – ask before what's on it goes. */
 async function fromLink(q, here) {
   const ex = q.get("example"), shared = q.get("block"), open = q.get("open");
-  if (!ex && !shared && !open) return;
-  if (here && (ex || open) && ws.getAllBlocks(false).length && !confirm(t("ui.confirm_new"))) return;
+  const house = EmkayBridge.fromHouse && q.get("house"), fresh = EmkayBridge.fromHouse && q.has("new");
+  if (!ex && !shared && !open && !house && !fresh) return;
+  // what's on the page goes: ask first (on a fresh start, the one starting block doesn't count)
+  const busy = ws.getAllBlocks(false).length > (here ? 0 : 1);
+  if (((here && (ex || open)) || house || fresh) && busy && !confirm(t("ui.confirm_new"))) return;
+  // the house page: Edit one of its skills, or a new one
+  if (house && /^[a-z0-9_-]+$/.test(house)) await fromHouse(house);
+  if (fresh) load({ title: "", workspace: emptyWorkspace(), langs: [skillTag(pageLang)], author: project.author });
   // an example (dev.emkay.ai/blocks/) – and with teach, Emkay shows how it's made (emkay-voice/blocks#12)
   if (ex && /^[\w-]+$/.test(ex)) {
     try {
