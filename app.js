@@ -163,7 +163,8 @@ function deviceBlocks(d) {
 function houseToolbox() {
   const out = [{ kind: "sep", gap: 24 }];
   if (!house) return [...out, { kind: "label", text: t("ui.house.none") }, { kind: "button", text: t("ui.house.fetch"), callbackKey: "house-fetch" }];
-  out.push({ kind: "label", text: t("ui.house.yours") }, { kind: "button", text: t("ui.house.fetch"), callbackKey: "house-fetch" });
+  out.push({ kind: "label", text: t("ui.house.yours") }, { kind: "label", text: t("ui.house.try") },
+    { kind: "button", text: t("ui.house.fetch"), callbackKey: "house-fetch" });
   if (!house.devices?.length && !house.scenes?.length) return [...out, { kind: "label", text: t("ui.house.empty") }];
   for (const room of [...(house.rooms || []), ""]) {
     const devices = (house.devices || []).filter((d) => (d.room || "") === room);
