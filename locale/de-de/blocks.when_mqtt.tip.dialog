@@ -1,0 +1,1 @@
+Startet, wenn eine Nachricht auf einem MQTT-Thema kommt. + und # sind Platzhalter: haus/+/temperatur, zigbee2mqtt/#. „Die MQTT-Nachricht“ gibt, was kam.

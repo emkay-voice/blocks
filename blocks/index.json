@@ -145,17 +145,28 @@
         "home_scene",
         "home_is_on",
         "home_reading",
-        "home_lights_on"
+        "home_lights_on",
+        "when_ha",
+        "home_assistant",
+        "home_assistant_answer"
       ]
     },
     {
-      "id": "house",
-      "colour": "#2fa38c",
+      "id": "web",
+      "colour": "#2f8fa3",
       "blocks": [
-        "when_ha",
-        "home_assistant",
-        "home_assistant_answer",
-        "from_the_web"
+        "from_the_web",
+        "web_text",
+        "web_headlines",
+        "weather",
+        "web_ok",
+        "web_send",
+        "web_send_json",
+        "mqtt_broker",
+        "when_mqtt",
+        "mqtt_message",
+        "mqtt_last",
+        "mqtt_publish"
       ]
     },
     {

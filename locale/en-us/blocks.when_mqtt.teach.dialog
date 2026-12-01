@@ -1,0 +1,1 @@
+This block listens to an MQTT topic: when a message comes, the blocks inside it happen.

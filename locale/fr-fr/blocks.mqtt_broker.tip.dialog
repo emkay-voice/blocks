@@ -1,0 +1,1 @@
+Le broker MQTT avec lequel parle la skill – l’app Mosquitto de Home Assistant, par exemple. Mets-le dans « quand la skill démarre ». Sans lui : les réglages mqtt_host, mqtt_port, mqtt_user, mqtt_password, sinon localhost. MQTT marche sur un OpenVoiceOS comme Emkay Home, pas dans un navigateur.

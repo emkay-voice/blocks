@@ -1,0 +1,1 @@
+Stuurt naam = waarde als JSON naar een webadres – voor een webhook die {"message": "…"} wil, in Home Assistant, Discord of Slack.

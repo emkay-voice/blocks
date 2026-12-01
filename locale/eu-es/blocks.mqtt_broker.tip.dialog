@@ -1,0 +1,1 @@
+Skill-ak zein MQTT brokerrekin hitz egiten duen: Home Assistant-en Mosquitto app-a, adibidez. Jarri «skill-a abiaraztean» blokean. Gabe: mqtt_host, mqtt_port, mqtt_user, mqtt_password ezarpenak, bestela localhost. MQTT-k Emkay Home bezalako OpenVoiceOS batean funtzionatzen du, ez nabigatzaile batean.

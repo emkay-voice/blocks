@@ -1,0 +1,1 @@
+Começa quando chega uma mensagem num tópico MQTT. + e # são curingas: casa/+/temperatura, zigbee2mqtt/#. “A mensagem MQTT” dá o que chegou.

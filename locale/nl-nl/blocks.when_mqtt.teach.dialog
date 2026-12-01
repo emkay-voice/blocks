@@ -1,0 +1,1 @@
+Dit blok luistert naar een MQTT-onderwerp: als er een bericht komt, gebeuren de blokken erin.

@@ -1,0 +1,1 @@
+Denne blok lytter på et MQTT-emne: når der kommer en besked, sker blokkene inden i den.

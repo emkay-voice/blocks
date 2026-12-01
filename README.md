@@ -45,12 +45,21 @@ and the issues here for the blocks to come.
   [ovos-PHAL-plugin-home](https://github.com/emkay-voice/ovos-PHAL-plugin-home)
   on the bus (`ovos.home.*`). A name is what the house calls a device, a room
   or a scene; an empty one is the room the Emkay stands in.
-- **The house and the web** – *Home Assistant: turn on the light in the
-  kitchen* says a sentence to Home Assistant's Assist through Emkay's own
-  connection to it (or ovos-phal-plugin-ha-link on any OpenVoiceOS), the
-  device's own sensors (*the device's battery*, *when the device's … changes*,
-  from ovos-phal-plugin-browser), and
-  *from the web* takes one value from a JSON address.
+- **The web** – fetch and send: *from the web* takes one value from a JSON
+  address, *the text at* a page or a plain-words service, *the newest
+  headlines* from a news feed (RSS or Atom), *the weather now* where the
+  device is (Open-Meteo, no key), *… answers* for a site that is up – and
+  *send … to* puts a text on the web (a notification on your phone with
+  ntfy.sh), *send to … name = value* for a webhook that wants JSON.
+  And MQTT, the smart home's post office: *when MQTT topic … gets a
+  message*, *the last MQTT message on …*, *MQTT: send … to topic …*, with
+  *MQTT broker* (Home Assistant's Mosquitto, say) – on an OpenVoiceOS like
+  Emkay Home, as a browser can't open a connection of its own.
+  Home Assistant's own blocks (*Home Assistant: turn on the light in the
+  kitchen*, *when Home Assistant says*) sit with the home now.
+- **The device** – its own sensors (*the device's battery*, *when the
+  device's … changes*, from ovos-phal-plugin-browser), where it is and what
+  it is set to, the camera and the volume.
 - **Built on [Blockly](https://blockly.com)** (Apache-2.0, Raspberry Pi
   Foundation), vendored in `vendor/blockly/` – nothing is loaded from
   anyone else.

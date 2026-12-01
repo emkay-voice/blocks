@@ -1,0 +1,1 @@
+Questo blocco ascolta un argomento MQTT: quando arriva un messaggio, succedono i blocchi al suo interno.
