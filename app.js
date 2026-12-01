@@ -836,25 +836,46 @@ $("pagelang").onchange = async () => {
 };
 
 // ------------------------------------------------------------------- start
-/** A script, in order (the blocks register themselves with EmkayBlocks). */
+/** A script; with async off, scripts added together download side by side and still run in order
+ *  (the blocks register themselves with EmkayBlocks, and a category's first file may hold its helpers). */
 const script = (src) => new Promise((resolve, reject) => {
   const el = document.createElement("script");
   el.src = vurl(src);
+  el.async = false;
   el.onload = resolve;
   el.onerror = () => reject(new Error(`${src} did not load`));
   document.head.append(el);
 });
 
+/** The splash (index.html) while the page loads: a step, how far (0–1), and away when done. */
+function splash(text, part) {
+  const box = $("splash");
+  if (!box) return;
+  if (part >= 1) {
+    box.style.opacity = "0";
+    setTimeout(() => box.remove(), 350);
+    return;
+  }
+  if (text) $("splash-text").textContent = text;
+  $("splash-bar").style.width = `${Math.max(4, Math.round(part * 100))}%`;
+}
+
 (async () => {
+  splash(null, .1);
   [TEXTS, MANIFEST] = await Promise.all([fetch(vurl("texts.json")).then((r) => r.json()), fetch(vurl("blocks/index.json")).then((r) => r.json())]);
   PAGE_LANGS = Object.keys(TEXTS);
   pageLang = pickLang();
-  for (const c of MANIFEST.categories) for (const id of c.blocks || []) await script(`blocks/${c.id}/${id}.js`);
+  splash(t("ui.loading.blocks"), .3);
+  // every block file at once – they still run in the manifest's order
+  const files = MANIFEST.categories.flatMap((c) => (c.blocks || []).map((id) => `blocks/${c.id}/${id}.js`));
+  let done = 0;
+  await Promise.all(files.map((f) => script(f).then(() => splash(null, .3 + .5 * (++done / files.length)))));
   const picker = $("pagelang");
   for (const l of PAGE_LANGS) picker.append(new Option(TEXTS[l]["ui.lang_name"], l));
   picker.value = pageLang;
   if (shortCode(pageLang) !== "en") await blocklyMsg(pageLang);
   renderTexts();
+  splash(t("ui.loading.skill"), .85);
   inject();
   const p = saved();
   if (p && p.emkayBlocks === 1) load(p);
@@ -862,11 +883,16 @@ const script = (src) => new Promise((resolve, reject) => {
     const json = await (await fetch(vurl("examples/christmas.json"))).json();
     load(G.example(json, shortCode(pageLang)));
   }
+  splash(null, 1);
   // what a link asks for: ?… when it opened this page, #… when it came to this page as it was
   await fromLink(new URLSearchParams(location.search), false);
   await fromLink(linkHash(), false);
   history.replaceState(null, "", location.pathname);
-})();
+})().catch((e) => {
+  // the splash says what went wrong, rather than spinning on
+  console.error(e);
+  if ($("splash-text")) $("splash-text").textContent = `⚠ ${e.message || e}`;
+});
 
 // ------------------------------------------------------------- from a link
 // The store, the gallery and dev.emkay.ai link here with a tab name of their

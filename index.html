@@ -246,6 +246,27 @@
 </style>
 </head>
 <body>
+<!-- Shown at once, before Blockly and the blocks have loaded (a few MB on a
+     slow line): Emkay's face and how far it is. app.js fills in the steps
+     (splash()) and takes it away when the first skill is on the page. -->
+<div id="splash" style="position:fixed;inset:0;z-index:1000;background:#05070a;color:#c7d0dc;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font:15px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;transition:opacity .3s">
+  <img src="icon.svg" alt="" width="84" height="84">
+  <div style="font-weight:300;letter-spacing:.3em;font-size:22px;color:#fff">EMKAY <span style="color:#22a7f0">BLOCKS</span></div>
+  <div style="width:220px;height:4px;border-radius:4px;background:#232c38;overflow:hidden"><div id="splash-bar" style="width:4%;height:100%;background:#22a7f0;transition:width .2s"></div></div>
+  <div id="splash-text" style="color:#8a96a8;font-size:14px;min-height:21px"></div>
+</div>
+<script>
+// The splash's first words, before the page's texts have come: the browser's language.
+(() => {
+  const W = { en: "Getting the blocks ready …", da: "Gør blokkene klar …", de: "Die Blöcke werden vorbereitet …",
+    nl: "De blokken worden klaargezet …", fr: "Préparation des blocs …", es: "Preparando los bloques …",
+    it: "Preparo i blocchi …", pt: "A preparar os blocos …", ca: "Preparant els blocs …", gl: "Preparando os bloques …",
+    eu: "Blokeak prestatzen …" };
+  let l = "en";
+  try { l = (localStorage.getItem("emkay-site-lang") || navigator.language || "en").slice(0, 2).toLowerCase(); } catch {}
+  document.getElementById("splash-text").textContent = W[l] || W.en;
+})();
+</script>
 <header>
   <a class="mark" href="https://emkay.ai/" title="emkay.ai"><b>EMKAY <span>BLOCKS</span></b></a>
   <div class="field"><label for="title" data-t="ui.name_label"></label><input id="title" data-t-ph="ui.name_placeholder" maxlength="60"></div>
