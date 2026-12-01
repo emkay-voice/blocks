@@ -52,8 +52,8 @@ and the issues here for the blocks to come.
   it (↻ in the category fetches them again). From the house, the names come straight from it
   (signed in on the house page), and tried here the blocks reach the house's
   home too: the Emkay next to the blocks runs your skill in the browser, but
-  asks the house for the home – the lights really go on. (Its events, *when
-  a door opens*, only on the house itself so far.)
+  asks the house for the home – the lights really go on, and *when a door
+  opens* hears the house's door.
 - **To the house** – Blocks served from an Emkay Home has a 🏠 button: the
   skill goes to the house (signed in on the house page), which installs it in
   its OVOS and lists it on its page with *Edit* (back here, from its
