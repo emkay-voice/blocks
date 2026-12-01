@@ -49,9 +49,11 @@ and the issues here for the blocks to come.
   to its Emkay, so they share its pairing), a home block's name field also offers that
   house's names as you type: its rooms and devices (with their kind and
   room), its scenes for *start the scene*, and for a reading only what knows
-  it (↻ in the category fetches them again). Tried in Blocks they don't switch anything – the Emkay next to the
-  blocks runs in your browser, not in the house, so the home there is not
-  your home. Put the skill on your Emkay Home, and they do.
+  it (↻ in the category fetches them again). From the house, the names come straight from it
+  (signed in on the house page), and tried here the blocks reach the house's
+  home too: the Emkay next to the blocks runs your skill in the browser, but
+  asks the house for the home – the lights really go on. (Its events, *when
+  a door opens*, only on the house itself so far.)
 - **To the house** – Blocks served from an Emkay Home has a 🏠 button: the
   skill goes to the house (signed in on the house page), which installs it in
   its OVOS and lists it on its page with *Edit* (back here, from its

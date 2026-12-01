@@ -130,7 +130,16 @@ function toolbox() {
 let house = null;
 async function fetchHouse() {
   let got = null;
-  try { got = EmkayBridge.ready ? await EmkayBridge.home() : null; } catch { got = null; }
+  // from the house: straight from it, with the house page's login – no need to wait for Emkay
+  if (EmkayBridge.fromHouse) {
+    try {
+      const r = await fetch("/api/home", { cache: "no-store" });
+      if (r.ok) got = await r.json();
+    } catch { got = null; }
+  }
+  if (!got) {
+    try { got = EmkayBridge.ready ? await EmkayBridge.home() : null; } catch { got = null; }
+  }
   const changed = JSON.stringify(got) !== JSON.stringify(house);
   house = got;
   // the names to pick from in the home blocks' name fields
@@ -150,7 +159,7 @@ function houseToolbox() {
   out.push({ kind: "label", text: n || house.scenes?.length
     ? fmt("ui.house.names", { devices: n, rooms: (house.rooms || []).length, scenes: (house.scenes || []).length })
     : t("ui.house.empty") },
-  { kind: "label", text: t("ui.house.try") },
+  ...(EmkayBridge.fromHouse ? [{ kind: "label", text: t("ui.house.try") }] : []),
   { kind: "button", text: t("ui.house.fetch"), callbackKey: "house-fetch" });
   return out;
 }
@@ -166,6 +175,8 @@ function inject() {
   });
   ws.addChangeListener(onChange);
   ws.registerButtonCallback("house-fetch", () => fetchHouse());
+  // from the house, its names are there at once – before Emkay has started
+  if (EmkayBridge.fromHouse) fetchHouse();
 }
 
 // a block's TEXT is in the language being edited: keep its data in step
