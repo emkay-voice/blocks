@@ -268,5 +268,23 @@
    "gl": "A casa – Home Assistant e a web",
    "eu": "Etxea – Home Assistant eta weba"
   }
+ },
+ {
+  "id": "home",
+  "icon": "🏡",
+  "name": {
+   "en": "My home",
+   "da": "Mit hjem",
+   "de": "Mein Zuhause",
+   "nl": "Mijn huis",
+   "fr": "Ma maison",
+   "es": "Mi casa",
+   "it": "La mia casa",
+   "pt-br": "Minha casa",
+   "pt": "A minha casa",
+   "ca": "Casa meva",
+   "gl": "A miña casa",
+   "eu": "Nire etxea"
+  }
  }
 ]

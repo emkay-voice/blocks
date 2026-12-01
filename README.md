@@ -35,6 +35,16 @@ and the issues here for the blocks to come.
   picture or a recording (up to 1 MB) into the skill itself, as
   `media/<name>.b64`, with a block for it: *show my picture* (a `data:` URI on
   the screen) and *play my sound*.
+- **The home** – your own little home automations, as a skill: *turn the
+  kitchen on/off*, *set the brightness / the heat / the blind*, *turn it up
+  by*, colours by name, *start the scene*, and *is on*, *the temperature of*,
+  *the lights that are on* to ask. Starters: *when in the home a door opens,
+  someone moves, a button is double-pressed, there's water …* and *when the
+  humidity of the bathroom goes above 70*. Any brand –
+  IKEA, Hue, Shelly or Home Assistant – through
+  [ovos-PHAL-plugin-home](https://github.com/emkay-voice/ovos-PHAL-plugin-home)
+  on the bus (`ovos.home.*`). A name is what the house calls a device, a room
+  or a scene; an empty one is the room the Emkay stands in.
 - **The house and the web** – *Home Assistant: turn on the light in the
   kitchen* says a sentence to Home Assistant's Assist through Emkay's own
   connection to it (or ovos-phal-plugin-ha-link on any OpenVoiceOS), the
