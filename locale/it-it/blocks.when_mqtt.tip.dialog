@@ -1,0 +1,1 @@
+Parte quando arriva un messaggio su un argomento MQTT. + e # sono jolly: casa/+/temperatura, zigbee2mqtt/#. «Il messaggio MQTT» dà ciò che è arrivato.

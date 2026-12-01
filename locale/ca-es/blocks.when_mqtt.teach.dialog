@@ -1,0 +1,1 @@
+Aquest bloc escolta un tema MQTT: quan arriba un missatge, passen els blocs de dins.

@@ -1,0 +1,1 @@
+Starts when a message comes on an MQTT topic. + and # are wildcards: home/+/temperature, zigbee2mqtt/#. “The MQTT message” gives what came.

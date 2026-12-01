@@ -51,6 +51,10 @@ and the issues here for the blocks to come.
   device is (Open-Meteo, no key), *… answers* for a site that is up – and
   *send … to* puts a text on the web (a notification on your phone with
   ntfy.sh), *send to … name = value* for a webhook that wants JSON.
+  And MQTT, the smart home's post office: *when MQTT topic … gets a
+  message*, *the last MQTT message on …*, *MQTT: send … to topic …*, with
+  *MQTT broker* (Home Assistant's Mosquitto, say) – on an OpenVoiceOS like
+  Emkay Home, as a browser can't open a connection of its own.
   Home Assistant's own blocks (*Home Assistant: turn on the light in the
   kitchen*, *when Home Assistant says*) sit with the home now.
 - **The device** – its own sensors (*the device's battery*, *when the

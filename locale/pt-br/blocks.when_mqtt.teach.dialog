@@ -1,0 +1,1 @@
+Este bloco escuta um tópico MQTT: quando chega uma mensagem, os blocos dentro dele acontecem.

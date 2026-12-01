@@ -1,0 +1,1 @@
+Sends a message on an MQTT topic – a number, a word or JSON – for Home Assistant, Node-RED or a device that listens there.

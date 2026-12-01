@@ -1,0 +1,1 @@
+Envia uma mensagem num tópico MQTT – um número, uma palavra ou JSON – para o Home Assistant, o Node-RED ou um aparelho que esteja à escuta.

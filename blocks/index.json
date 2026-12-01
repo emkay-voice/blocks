@@ -161,7 +161,12 @@
         "weather",
         "web_ok",
         "web_send",
-        "web_send_json"
+        "web_send_json",
+        "mqtt_broker",
+        "when_mqtt",
+        "mqtt_message",
+        "mqtt_last",
+        "mqtt_publish"
       ]
     },
     {

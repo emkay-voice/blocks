@@ -1,0 +1,1 @@
+Start als er een bericht komt op een MQTT-onderwerp. + en # zijn jokers: huis/+/temperatuur, zigbee2mqtt/#. “Het MQTT-bericht” geeft wat er kwam.
