@@ -115,9 +115,73 @@ function toolbox() {
       .map((id) => ({ kind: "block", type: `emkay_${id}`, ...(EB.blocks.get(`emkay_${id}`)?.toolbox || {}) }));
     // Show and Play: + Picture… / + Sound…, and a block for each of yours (#2, #3)
     if (c.media) cat.contents = [...cat.contents, ...mediaToolbox(c.media)];
+    // The home: blocks ready for the rooms, devices and scenes of your Emkay Home
+    if (c.house) cat.contents = [...cat.contents, ...houseToolbox()];
     return cat;
   });
   return { kind: "categoryToolbox", contents };
+}
+
+/**
+ * What the Emkay Home that Emkay is connected to has: {rooms, devices, scenes}
+ * (its /api/home, through Emkay – emkay-voice/blocks#51), null when Emkay
+ * isn't connected to one. Asked when Emkay is ready and from the button.
+ */
+let house = null;
+async function fetchHouse() {
+  let got = null;
+  try { got = EmkayBridge.ready ? await EmkayBridge.home() : null; } catch { got = null; }
+  const changed = JSON.stringify(got) !== JSON.stringify(house);
+  house = got;
+  if (changed && ws) ws.updateToolbox(toolbox());
+}
+
+/** Blocks for what a device can do: the home blocks, its name filled in. */
+function deviceBlocks(d) {
+  const caps = new Set(d.capabilities || []), name = { NAME: d.name };
+  const out = [];
+  const block = (id, fields = {}, extra = {}) => out.push({ kind: "block", type: `emkay_${id}`,
+    ...(EB.blocks.get(`emkay_${id}`)?.toolbox || {}), ...extra, fields: { ...name, ...fields } });
+  if (caps.has("on_off")) block("home_turn", { HOW: "on" });
+  if (caps.has("brightness")) block("home_set", { WHAT: "brightness" });
+  if (caps.has("color") || caps.has("color_temp")) block("home_color", { COLOR: caps.has("color") ? "blue" : "warm" });
+  if (caps.has("target_temperature")) block("home_set", { WHAT: "target_temperature" }, { inputs: { VALUE: { shadow: { type: "math_number", fields: { NUM: 21 } } } } });
+  if (caps.has("position")) block("home_set", { WHAT: "position" });
+  const events = [["contact", "contact.opened"], ["motion", "motion.detected"], ["button", "button.pressed:press"],
+    ["leak", "leak.detected"], ["smoke", "smoke.detected"]];
+  for (const [cap, event] of events) if (caps.has(cap)) block("when_home", { EVENT: event });
+  for (const r of ["temperature", "humidity", "co2", "power", "illuminance"]) {
+    if (!caps.has(r)) continue;
+    block("home_reading", { WHAT: r });
+    block("when_home_reading", { WHAT: r });
+  }
+  if (caps.has("on_off")) block("home_is_on");
+  return out;
+}
+
+/** In The home: your house's rooms, devices and scenes, each with blocks ready for it. */
+function houseToolbox() {
+  const out = [{ kind: "sep", gap: 24 }];
+  if (!house) return [...out, { kind: "label", text: t("ui.house.none") }, { kind: "button", text: t("ui.house.fetch"), callbackKey: "house-fetch" }];
+  out.push({ kind: "label", text: t("ui.house.yours") }, { kind: "button", text: t("ui.house.fetch"), callbackKey: "house-fetch" });
+  if (!house.devices?.length && !house.scenes?.length) return [...out, { kind: "label", text: t("ui.house.empty") }];
+  for (const room of [...(house.rooms || []), ""]) {
+    const devices = (house.devices || []).filter((d) => (d.room || "") === room);
+    if (!devices.length) continue;
+    out.push({ kind: "label", text: `— ${room || t("ui.house.no_room")} —` });
+    // a room: its lights on and off, its temperature if something there knows it
+    if (room) {
+      out.push({ kind: "block", type: "emkay_home_turn", fields: { HOW: "on", NAME: room } });
+      if (devices.some((d) => (d.capabilities || []).includes("temperature")))
+        out.push({ kind: "block", type: "emkay_home_reading", fields: { WHAT: "temperature", NAME: room } });
+    }
+    for (const d of devices) out.push(...deviceBlocks(d));
+  }
+  if (house.scenes?.length) {
+    out.push({ kind: "label", text: `— ${t("ui.house.scenes")} —` });
+    for (const s of house.scenes) out.push({ kind: "block", type: "emkay_home_scene", fields: { NAME: s } });
+  }
+  return out;
 }
 
 function inject() {
@@ -130,6 +194,7 @@ function inject() {
     move: { scrollbars: true, drag: true, wheel: true },
   });
   ws.addChangeListener(onChange);
+  ws.registerButtonCallback("house-fetch", () => fetchHouse());
 }
 
 // a block's TEXT is in the language being edited: keep its data in step
@@ -432,6 +497,7 @@ EmkayBridge.on("ready", (m) => {
   status("");
   checkLang();
   tryIt();
+  fetchHouse();
 });
 
 /**

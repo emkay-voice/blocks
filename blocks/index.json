@@ -1,5 +1,5 @@
 {
-  "_": "The toolbox, in order. An Emkay category lists its blocks (blocks/<category>/<block>.js, type emkay_<block>) and its colour; a Blockly category lists Blockly's own blocks as toolbox JSON; mine: true is My blocks, the blocks you make yourself. A category's name is the text ui.category.<id>.",
+  "_": "The toolbox, in order. An Emkay category lists its blocks (blocks/<category>/<block>.js, type emkay_<block>) and its colour; a Blockly category lists Blockly's own blocks as toolbox JSON; mine: true is My blocks, the blocks you make yourself; house: true adds, under the category's blocks, ready-made ones for the rooms, devices and scenes of the Emkay Home that Emkay is connected to. A category's name is the text ui.category.<id>.",
   "categories": [
     {
       "id": "listen",
@@ -134,6 +134,7 @@
     {
       "id": "home",
       "colour": "#3f9e5c",
+      "house": true,
       "blocks": [
         "when_home",
         "when_home_reading",
