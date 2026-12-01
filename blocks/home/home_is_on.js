@@ -3,7 +3,7 @@ EmkayBlocks.block({
   type: "emkay_home_is_on",
   json: (t) => ({
     message0: `%1 ${t("label")}`,
-    args0: [{ type: "field_input", name: "NAME", text: t("default") }],
+    args0: [{ type: "field_home_name", name: "NAME", text: t("default"), names: "places" }],
     output: "Boolean",
   }),
   python: (block, gen, ctx, Order) => {

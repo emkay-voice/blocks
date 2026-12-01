@@ -159,7 +159,95 @@
    * @param {(key: string) => string} t   the page's texts
    * @param {object} manifest  blocks/index.json (the colour of each block's category)
    */
+  // ------------------------------------------------------------ the home's names
+  // A name in a home block (a device, a room, a scene) is typed – or picked
+  // from the names of the house Emkay is connected to (emkay-voice/blocks#51):
+  // field_home_name is a text field that shows them in a list as you type.
+  // Its `names`: "places" (rooms and devices), "devices", "scenes", or
+  // "readings" (rooms, and the devices that know the block's WHAT).
+  let homeNames = { rooms: [], devices: [], scenes: [] };
+  let homeT = (key) => key;
+
+  /** The house's names, from Emkay Home's /api/home – or null: none. */
+  function setHomeNames(h) {
+    homeNames = { rooms: h?.rooms || [], devices: h?.devices || [], scenes: h?.scenes || [] };
+  }
+
+  /** [{name, note}] for a field: what fits the block. */
+  function homeNamesFor(kind, block) {
+    if (kind === "scenes") return homeNames.scenes.map((n) => ({ name: n, note: homeT("ui.house.scene") }));
+    const cap = kind === "readings" ? block?.getFieldValue?.("WHAT") : null;
+    const devices = homeNames.devices.filter((d) => !cap || (d.capabilities || []).includes(cap))
+      .map((d) => {
+        const kind = homeT(`ui.house.kind.${d.kind}`);
+        const k = kind.startsWith("ui.") ? d.kind : kind;
+        return { name: d.name, note: d.room ? `${k} · ${d.room}` : k };
+      });
+    return kind === "devices" ? devices : [...homeNames.rooms.map((n) => ({ name: n, note: homeT("ui.house.room") })), ...devices];
+  }
+
+  function registerHomeName(Blockly) {
+    if (Blockly.registry.hasItem(Blockly.registry.Type.FIELD, "field_home_name")) return;
+    class HomeName extends Blockly.FieldTextInput {
+      constructor(value, validator, config) {
+        super(value, validator, config);
+        this.names = config?.names || "places";
+      }
+      static fromJson(o) { return new this(o.text, undefined, o); }
+      /** a ▾ when there are names to pick from */
+      getDisplayText_() {
+        const text = super.getDisplayText_();
+        return homeNamesFor(this.names, this.getSourceBlock()).length && !this.isBeingEdited_ ? `${text} ▾` : text;
+      }
+      showEditor_(e, quiet) {
+        super.showEditor_(e, quiet);
+        const list = homeNamesFor(this.names, this.getSourceBlock());
+        const DD = Blockly.DropDownDiv;
+        if (!list.length || !DD || typeof document === "undefined") return;
+        const box = document.createElement("div");
+        box.className = "home-names";
+        const render = (typed) => {
+          const q = String(typed || "").trim().toLowerCase();
+          const shown = list.filter((n) => !q || n.name.toLowerCase().includes(q));
+          box.replaceChildren(...shown.map((n) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            const name = document.createElement("span");
+            name.textContent = n.name;
+            const note = document.createElement("small");
+            note.textContent = n.note;
+            b.append(name, note);
+            // mousedown: before the text field loses its focus
+            b.onmousedown = (ev) => {
+              ev.preventDefault();
+              this.setValue(n.name);
+              Blockly.WidgetDiv.hide();
+              DD.hideIfOwner(this, true);
+            };
+            return b;
+          }));
+          return shown.length;
+        };
+        render("");
+        const content = DD.getContentDiv();
+        content.replaceChildren(box);
+        DD.setColour("#141b24", "#232c38");
+        DD.showPositionedByField(this, () => {}, undefined, false);   // the text field has the focus
+        this.htmlInput_?.addEventListener("input", () => {
+          if (!render(this.htmlInput_.value)) DD.hideIfOwner(this, true);
+        });
+      }
+      widgetDispose_() {
+        super.widgetDispose_();
+        Blockly.DropDownDiv?.hideIfOwner(this, true);
+      }
+    }
+    Blockly.fieldRegistry.register("field_home_name", HomeName);
+  }
+
   function define(Blockly, python, t, manifest) {
+    registerHomeName(Blockly);
+    homeT = t;
     const colour = {};
     for (const c of manifest.categories) for (const id of c.blocks || []) colour[`emkay_${id}`] = c.colour;
     const gen = python.pythonGenerator;
@@ -262,6 +350,6 @@
     return shown || "pass";
   }
 
-  return { block, blocks, state, define, texts, setText, chain, placeholders, textBlocks, isText,
+  return { block, blocks, state, define, setHomeNames, homeNamesFor, texts, setText, chain, placeholders, textBlocks, isText,
            defineMyBlocks, myBlockPython, pyName, localName, pythonOf, MY_COLOUR };
 });

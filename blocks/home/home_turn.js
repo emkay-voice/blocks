@@ -65,7 +65,7 @@ EmkayBlocks.block({
     message0: `${t("label")} %1 %2`,
     args0: [
       { type: "field_dropdown", name: "HOW", options: [[t("on"), "on"], [t("off"), "off"]] },
-      { type: "field_input", name: "NAME", text: t("default") },
+      { type: "field_home_name", name: "NAME", text: t("default"), names: "places" },
     ],
     previousStatement: null,
     nextStatement: null,

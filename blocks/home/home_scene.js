@@ -4,7 +4,7 @@ EmkayBlocks.block({
   type: "emkay_home_scene",
   json: (t) => ({
     message0: `${t("label")} %1`,
-    args0: [{ type: "field_input", name: "NAME", text: t("default") }],
+    args0: [{ type: "field_home_name", name: "NAME", text: t("default"), names: "scenes" }],
     previousStatement: null,
     nextStatement: null,
   }),

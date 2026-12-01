@@ -27,7 +27,7 @@ EmkayBlocks.block({
     message0: `${t("label")} %1 ${t("of")} %2 %3 %4`,
     args0: [
       { type: "field_dropdown", name: "WHAT", options: EmkayBlocks.homeReadings(t) },
-      { type: "field_input", name: "NAME", text: t("default") },
+      { type: "field_home_name", name: "NAME", text: t("default"), names: "readings" },
       { type: "field_dropdown", name: "HOW", options: [[t("above"), "above"], [t("below"), "below"]] },
       { type: "field_number", name: "LIMIT", value: 25 },
     ],

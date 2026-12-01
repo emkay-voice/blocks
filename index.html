@@ -10,6 +10,13 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
+/* the house's names in a home block's name field (blocks/core.js field_home_name) */
+.home-names { display: flex; flex-direction: column; min-width: 240px; max-height: 280px; overflow: auto; padding: 4px; }
+.home-names button { display: flex; justify-content: space-between; align-items: baseline; gap: 18px; background: none; border: 0;
+                     color: #e6edf5; padding: 7px 10px; border-radius: 8px; font: 14px system-ui, sans-serif; text-align: left; cursor: pointer; }
+.home-names button:hover { background: #22a7f0; color: #fff; }
+.home-names small { color: #8a96a8; font-size: 12px; }
+.home-names button:hover small { color: #e6f4fd; }
   :root { --bg: #05070a; --card: #141b24; --card2: #0d1116; --ink: #fff; --muted: #8a96a8; --line: #232c38;
           --accent: #22a7f0; --accent-strong: #1478c8; --soft: #c7d0dc; --good: #4cd38a; --bad: #ff6b6b; --warn: #e8c27a; }
   * { box-sizing: border-box; }

@@ -27,7 +27,7 @@ EmkayBlocks.block({
     message0: `${t("label")} %1 %2`,
     args0: [
       { type: "field_dropdown", name: "EVENT", options: EmkayBlocks.homeEvents(t) },
-      { type: "field_input", name: "NAME", text: t("default") },
+      { type: "field_home_name", name: "NAME", text: t("default"), names: "devices" },
     ],
     message1: `${t("do")} %1`,
     args1: [{ type: "input_statement", name: "DO" }],
