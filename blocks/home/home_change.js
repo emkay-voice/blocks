@@ -7,7 +7,7 @@ EmkayBlocks.block({
     message0: `${t("label")} %1 ${t("of")} %2 ${t("by")} %3`,
     args0: [
       { type: "field_dropdown", name: "WHAT", options: EmkayBlocks.homeSettable(t) },
-      { type: "field_input", name: "NAME", text: t("default") },
+      { type: "field_home_name", name: "NAME", text: t("default"), names: "places" },
       { type: "input_value", name: "VALUE", check: "Number" },
     ],
     inputsInline: true,

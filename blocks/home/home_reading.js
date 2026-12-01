@@ -11,7 +11,7 @@ EmkayBlocks.block({
     message0: `%1 ${t("of")} %2`,
     args0: [
       { type: "field_dropdown", name: "WHAT", options: EmkayBlocks.homeReadings(t) },
-      { type: "field_input", name: "NAME", text: t("default") },
+      { type: "field_home_name", name: "NAME", text: t("default"), names: "readings" },
     ],
     output: null,
   }),

@@ -12,7 +12,7 @@ EmkayBlocks.block({
   json: (t) => ({
     message0: `${t("label")} %1 %2`,
     args0: [
-      { type: "field_input", name: "NAME", text: t("default") },
+      { type: "field_home_name", name: "NAME", text: t("default"), names: "places" },
       { type: "field_dropdown", name: "COLOR", options: Object.keys(EmkayBlocks.homeColors).map((c) => [t(c), c]) },
     ],
     previousStatement: null,

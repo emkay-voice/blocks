@@ -46,11 +46,10 @@ and the issues here for the blocks to come.
   on the bus (`ovos.home.*`). A name is what the house calls a device, a room
   or a scene; an empty one is the room the Emkay stands in. Opened from your
   Emkay Home (`https://<your house>/blocks/` – the house serves Blocks next
-  to its Emkay, so they share its pairing), the category also lists that house's rooms,
-  devices and scenes, each with the blocks it can use, its name already
-  filled in – a light gets *turn on*, brightness and colour, a door sensor
-  *when it opens*, a thermostat the heat and its temperature (↻ fetches them
-  again). Tried in Blocks they don't switch anything – the Emkay next to the
+  to its Emkay, so they share its pairing), a home block's name field also offers that
+  house's names as you type: its rooms and devices (with their kind and
+  room), its scenes for *start the scene*, and for a reading only what knows
+  it (↻ in the category fetches them again). Tried in Blocks they don't switch anything – the Emkay next to the
   blocks runs in your browser, not in the house, so the home there is not
   your home. Put the skill on your Emkay Home, and they do.
 - **To the house** – Blocks served from an Emkay Home has a 🏠 button: the

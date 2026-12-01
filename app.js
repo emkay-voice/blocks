@@ -133,56 +133,25 @@ async function fetchHouse() {
   try { got = EmkayBridge.ready ? await EmkayBridge.home() : null; } catch { got = null; }
   const changed = JSON.stringify(got) !== JSON.stringify(house);
   house = got;
-  if (changed && ws) ws.updateToolbox(toolbox());
-}
-
-/** Blocks for what a device can do: the home blocks, its name filled in. */
-function deviceBlocks(d) {
-  const caps = new Set(d.capabilities || []), name = { NAME: d.name };
-  const out = [];
-  const block = (id, fields = {}, extra = {}) => out.push({ kind: "block", type: `emkay_${id}`,
-    ...(EB.blocks.get(`emkay_${id}`)?.toolbox || {}), ...extra, fields: { ...name, ...fields } });
-  if (caps.has("on_off")) block("home_turn", { HOW: "on" });
-  if (caps.has("brightness")) block("home_set", { WHAT: "brightness" });
-  if (caps.has("color") || caps.has("color_temp")) block("home_color", { COLOR: caps.has("color") ? "blue" : "warm" });
-  if (caps.has("target_temperature")) block("home_set", { WHAT: "target_temperature" }, { inputs: { VALUE: { shadow: { type: "math_number", fields: { NUM: 21 } } } } });
-  if (caps.has("position")) block("home_set", { WHAT: "position" });
-  const events = [["contact", "contact.opened"], ["motion", "motion.detected"], ["button", "button.pressed:press"],
-    ["leak", "leak.detected"], ["smoke", "smoke.detected"]];
-  for (const [cap, event] of events) if (caps.has(cap)) block("when_home", { EVENT: event });
-  for (const r of ["temperature", "humidity", "co2", "power", "illuminance"]) {
-    if (!caps.has(r)) continue;
-    block("home_reading", { WHAT: r });
-    block("when_home_reading", { WHAT: r });
+  // the names to pick from in the home blocks' name fields
+  EB.setHomeNames(got);
+  if (changed && ws) {
+    ws.updateToolbox(toolbox());
+    for (const b of ws.getAllBlocks(false)) b.getField("NAME")?.forceRerender?.();
   }
-  if (caps.has("on_off")) block("home_is_on");
-  return out;
 }
 
-/** In The home: your house's rooms, devices and scenes, each with blocks ready for it. */
+/** Under The home's blocks: whether the house's names are there to pick from, in the blocks' name fields. */
 function houseToolbox() {
   const out = [{ kind: "sep", gap: 24 }];
   if (!house) return [...out, { kind: "label", text: t(EmkayBridge.fromHouse ? "ui.house.unpaired" : "ui.house.none") },
     { kind: "button", text: t("ui.house.fetch"), callbackKey: "house-fetch" }];
-  out.push({ kind: "label", text: t("ui.house.yours") }, { kind: "label", text: t("ui.house.try") },
-    { kind: "button", text: t("ui.house.fetch"), callbackKey: "house-fetch" });
-  if (!house.devices?.length && !house.scenes?.length) return [...out, { kind: "label", text: t("ui.house.empty") }];
-  for (const room of [...(house.rooms || []), ""]) {
-    const devices = (house.devices || []).filter((d) => (d.room || "") === room);
-    if (!devices.length) continue;
-    out.push({ kind: "label", text: `— ${room || t("ui.house.no_room")} —` });
-    // a room: its lights on and off, its temperature if something there knows it
-    if (room) {
-      out.push({ kind: "block", type: "emkay_home_turn", fields: { HOW: "on", NAME: room } });
-      if (devices.some((d) => (d.capabilities || []).includes("temperature")))
-        out.push({ kind: "block", type: "emkay_home_reading", fields: { WHAT: "temperature", NAME: room } });
-    }
-    for (const d of devices) out.push(...deviceBlocks(d));
-  }
-  if (house.scenes?.length) {
-    out.push({ kind: "label", text: `— ${t("ui.house.scenes")} —` });
-    for (const s of house.scenes) out.push({ kind: "block", type: "emkay_home_scene", fields: { NAME: s } });
-  }
+  const n = (house.devices || []).length;
+  out.push({ kind: "label", text: n || house.scenes?.length
+    ? fmt("ui.house.names", { devices: n, rooms: (house.rooms || []).length, scenes: (house.scenes || []).length })
+    : t("ui.house.empty") },
+  { kind: "label", text: t("ui.house.try") },
+  { kind: "button", text: t("ui.house.fetch"), callbackKey: "house-fetch" });
   return out;
 }
 
