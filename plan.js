@@ -12,10 +12,17 @@
 //               { ask: "What's your name?", into: "name" },    ask, into a variable –
 //                                                             {name} in a later say says it
 //               { house: "turn off the lights" },             Home Assistant: …
+//               { turn: "on", name: "Living room" },         turn … on / off (the home)
+//               { scene: "Evening" },                         start the scene …
 //               { show: "Good night" },                       show on the screen
 //               { wait: 2 } ] },                              wait (seconds)
-//       { asked: ["what is the best pizza"], answer: "Margherita." } ] }
+//       { asked: ["what is the best pizza"], answer: "Margherita." },
 //                                                             When someone asks … the answer is
+//       { home: "contact.opened", name: "Front door",         When … in the home
+//         do: [ … ] } ] }
+//
+// Names in the home (a device, a room, a scene) are the house's own names and
+// are never translated.
 //
 // A text can also be {"en-US": "…", "da-DK": "…"} – the same text in more
 // languages (what describing it to a model gives, translated on the device).
@@ -68,6 +75,11 @@
         return { type: "emkay_show_text", id: id("b"),
                  inputs: { VALUE: { block: { type: "text", id: id("b"), fields: { TEXT: shown(a.show) } } } } };
       }
+      if (a.turn != null) {
+        return { type: "emkay_home_turn", id: id("b"),
+                 fields: { HOW: a.turn === "off" ? "off" : "on", NAME: String(a.name ?? "") } };
+      }
+      if (a.scene != null) return { type: "emkay_home_scene", id: id("b"), fields: { NAME: String(a.scene) } };
       if (a.wait != null) {
         return { type: "emkay_wait", id: id("b"),
                  inputs: { SECS: { block: { type: "math_number", id: id("b"), fields: { NUM: Number(a.wait) || 1 } } } } };
@@ -82,6 +94,9 @@
           ...(w.said.length ? { SENTENCES: statement(w.said.map(sentence)) } : {}),
           ...((w.do || []).length ? { DO: statement(w.do.map(action)) } : {}),
         } });
+      } else if (typeof w.home === "string") {
+        top.push({ type: "emkay_when_home", id: id("b"), fields: { EVENT: w.home, NAME: String(w.name ?? "") },
+                   inputs: (w.do || []).length ? { DO: statement(w.do.map(action)) } : {} });
       } else if (Array.isArray(w.asked)) {
         top.push(texty("emkay_when_asked", w.answer ?? "", {
           inputs: w.asked.length ? { SENTENCES: statement(w.asked.map(sentence)) } : {},

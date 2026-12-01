@@ -125,6 +125,17 @@ for (const lang of Object.keys(TEXTS)) {
   console.log(`${pp.length ? "✗" : "✓"} ${lang}: a plan → ${ps.skillId}, ${pw.getAllBlocks(false).length} blocks` + (pp.length ? ` – ${pp.join(", ")}` : ""));
   if (pp.length) bad++;
   pw.dispose();
+  // a plan with the home (#12): when the front door opens, say hello and turn on the living room
+  const hp = EmkayPlan.toWorkspace({ title: "Welcome home", lang: "en-US", when: [
+    { home: "contact.opened", name: "Front door", do: [{ say: "Welcome home!" }, { turn: "on", name: "Living room" }, { scene: "Evening" }] }] });
+  const hw = new Blockly.Workspace();
+  Blockly.serialization.workspaces.load(hp.workspace, hw);
+  const hs = G.skill(python, hw, { ...hp, author: "emkay-voice", lang: "en-US" });
+  const hpp = hs.problems.map((p) => p.key);
+  const hasAll = ["emkay_when_home", "emkay_home_turn", "emkay_home_scene"].every((t) => hw.getAllBlocks(false).some((b) => b.type === t));
+  console.log(`${hpp.length || !hasAll ? "✗" : "✓"} ${lang}: a plan with the home → ${hw.getAllBlocks(false).length} blocks` + (hpp.length ? ` – ${hpp.join(", ")}` : ""));
+  if (hpp.length || !hasAll) bad++;
+  hw.dispose();
   // what OpenVoiceOS runs (#23): when Emkay starts, when someone says stop (with an "if"), when the skill closes
   const say = (text) => ({ block: { type: "emkay_say", data: JSON.stringify({ "en-US": text }), fields: { TEXT: text } } });
   const lw = new Blockly.Workspace();

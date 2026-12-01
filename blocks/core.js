@@ -350,6 +350,6 @@
     return shown || "pass";
   }
 
-  return { block, blocks, state, define, setHomeNames, homeNamesFor, texts, setText, chain, placeholders, textBlocks, isText,
+  return { block, blocks, state, define, setHomeNames, homeNamesFor, homeNames: () => homeNames, texts, setText, chain, placeholders, textBlocks, isText,
            defineMyBlocks, myBlockPython, pyName, localName, pythonOf, MY_COLOUR };
 });
