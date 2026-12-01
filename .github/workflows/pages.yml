@@ -103,9 +103,24 @@ jobs:
           sed -i -e "s|<meta name=\"emkay-v\" content=\"dev\">|<meta name=\"emkay-v\" content=\"$v\">|" \
                  -e "s|<script src=\"\([^\":]*\)\"></script>|<script src=\"\1?v=$v\"></script>|" _site/index.html
           grep -c "?v=$v" _site/index.html
+          # which build this is – for Emkay Home, which serves Blocks from the house too
+          printf '{"commit": "%s", "build": "%s", "built": "%s"}\n' "$GITHUB_SHA" "$GITHUB_RUN_NUMBER" "$(date -u +%FT%TZ)" > _site/build.json
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
+      # the same page as one download, for serving Blocks from the house (Emkay Home)
+      - name: Pack the page for Emkay Home
+        run: |
+          mkdir -p bundle
+          tar -czf bundle/blocks-site.tar.gz -C _site .
+          cp _site/build.json bundle/blocks-site.json
+          (cd bundle && sha256sum blocks-site.tar.gz > blocks-site.tar.gz.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blocks-site
+          path: bundle/
+          retention-days: 3
+          compression-level: 0
 
   publish:
     needs: page
@@ -116,3 +131,31 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # What blocks.emkay.ai runs, as the release "site" (a moving tag on the
+  # deployed commit): blocks-site.tar.gz, its .sha256 and blocks-site.json.
+  # Emkay Home downloads it to serve Blocks from the house, at /blocks/.
+  bundle:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: blocks-site
+          path: bundle
+      - name: Publish the release "site"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git tag -f site "$GITHUB_SHA"
+          git push -f origin refs/tags/site
+          notes="The newest build of main – the same as https://blocks.emkay.ai – as one download, for serving Blocks from [Emkay Home](https://github.com/emkay-voice/emkay-home) at https://<house>/blocks/. Built from ${GITHUB_SHA::7}; replaced by every deploy."
+          if gh release view site >/dev/null 2>&1; then
+            gh release edit site --prerelease --latest=false --title "Emkay Blocks site (newest build)" --notes "$notes"
+          else
+            gh release create site --verify-tag --prerelease --latest=false --title "Emkay Blocks site (newest build)" --notes "$notes"
+          fi
+          gh release upload site bundle/blocks-site.tar.gz bundle/blocks-site.tar.gz.sha256 bundle/blocks-site.json --clobber

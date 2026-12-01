@@ -9,8 +9,17 @@
 // Emkay can't write first – it learns who we are from our first message –
 // so we say hello until it answers. A dev Emkay in a frame has its own
 // storage, apart from the Emkay you use day to day.
+/**
+ * Blocks served from an Emkay Home (https://<house>/blocks/, beside the
+ * house's Emkay at /emkay/): then it runs that Emkay, on the same address as
+ * the one you paired – so they share the pairing, and Blocks can ask the
+ * house for its rooms, devices and scenes. From blocks.emkay.ai a browser
+ * keeps a frame's storage apart from the Emkay you use.
+ */
+const FROM_HOUSE = /\/blocks\/$/.test(location.pathname.replace(/index\.html$/, "")) && !/(^|\.)emkay\.ai$/.test(location.hostname);
+
 const EmkayBridge = (() => {
-  const base = new URLSearchParams(location.search).get("emkay") || "https://app.emkay.ai/";
+  const base = new URLSearchParams(location.search).get("emkay") || (FROM_HOUSE ? new URL("../emkay/", location.href).href : "https://app.emkay.ai/");
   const ORIGIN = new URL(base).origin;
 
   let frame = null, ready = false, lang = null, asked = null, nextId = 1, hello = null;
@@ -90,6 +99,8 @@ const EmkayBridge = (() => {
     start,
     restart,
     get started() { return !!frame; },
+    /** Whether this Blocks is served from an Emkay Home (and runs its Emkay). */
+    fromHouse: FROM_HOUSE,
     /** The language Emkay was asked to speak (start / restart). */
     get asked() { return asked; },
     get ready() { return ready; },
