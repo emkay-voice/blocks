@@ -103,6 +103,8 @@ const EmkayBridge = (() => {
     /** Stop the dev copy of a skill (an installed copy answers again). */
     unload: (skillId) => op("unload", { skillId }),
     say: (text) => op("say", { text }),
+    /** The rooms, devices and scenes of the Emkay Home that Emkay is connected to, or null. */
+    home: () => op("home"),
     /** Emkay says this itself, in its voice (the teacher, emkay-voice/blocks#12); done: recognizer_loop:audio_output_end. */
     speak: (text, listen = false, tag = "") => op("speak", { text, listen, tag }),
     /** While on, what is said (or typed) in Emkay comes here as the bus message emkay.dev.heard – not to its skills (talk.js). */
