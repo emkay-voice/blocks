@@ -162,7 +162,8 @@ function deviceBlocks(d) {
 /** In The home: your house's rooms, devices and scenes, each with blocks ready for it. */
 function houseToolbox() {
   const out = [{ kind: "sep", gap: 24 }];
-  if (!house) return [...out, { kind: "label", text: t("ui.house.none") }, { kind: "button", text: t("ui.house.fetch"), callbackKey: "house-fetch" }];
+  if (!house) return [...out, { kind: "label", text: t(EmkayBridge.fromHouse ? "ui.house.unpaired" : "ui.house.none") },
+    { kind: "button", text: t("ui.house.fetch"), callbackKey: "house-fetch" }];
   out.push({ kind: "label", text: t("ui.house.yours") }, { kind: "label", text: t("ui.house.try") },
     { kind: "button", text: t("ui.house.fetch"), callbackKey: "house-fetch" });
   if (!house.devices?.length && !house.scenes?.length) return [...out, { kind: "label", text: t("ui.house.empty") }];

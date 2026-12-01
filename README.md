@@ -44,8 +44,9 @@ and the issues here for the blocks to come.
   IKEA, Hue, Shelly or Home Assistant – through
   [ovos-PHAL-plugin-home](https://github.com/emkay-voice/ovos-PHAL-plugin-home)
   on the bus (`ovos.home.*`). A name is what the house calls a device, a room
-  or a scene; an empty one is the room the Emkay stands in. When Emkay is
-  connected to an Emkay Home, the category also lists that house's rooms,
+  or a scene; an empty one is the room the Emkay stands in. Opened from your
+  Emkay Home (`https://<your house>/blocks/` – the house serves Blocks next
+  to its Emkay, so they share its pairing), the category also lists that house's rooms,
   devices and scenes, each with the blocks it can use, its name already
   filled in – a light gets *turn on*, brightness and colour, a door sensor
   *when it opens*, a thermostat the heat and its temperature (↻ fetches them
