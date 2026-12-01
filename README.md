@@ -49,7 +49,9 @@ and the issues here for the blocks to come.
   devices and scenes, each with the blocks it can use, its name already
   filled in – a light gets *turn on*, brightness and colour, a door sensor
   *when it opens*, a thermostat the heat and its temperature (↻ fetches them
-  again).
+  again). Tried in Blocks they don't switch anything – the Emkay next to the
+  blocks runs in your browser, not in the house, so the home there is not
+  your home. Put the skill on your Emkay Home, and they do.
 - **The web** – fetch and send: *from the web* takes one value from a JSON
   address, *the text at* a page or a plain-words service, *the newest
   headlines* from a news feed (RSS or Atom), *the weather now* where the
