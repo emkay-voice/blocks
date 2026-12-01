@@ -838,9 +838,12 @@ async function fromHouse(name) {
   try {
     const r = await fetch(`/api/skills/${encodeURIComponent(name)}`, { cache: "no-store" });
     if (!r.ok) throw new Error(String(r.status));
-    const { files } = await r.json();
+    const { files, media, github } = await r.json();
     $("opendlg").open || $("opendlg").showModal();
-    await openFiles(files, name);
+    // added on the house as a link to GitHub: opened from there
+    if (github) { $("od-repo").value = github; $("opendlg-form").requestSubmit(); return; }
+    // uploaded as a zip: its pictures and sounds come along, as from a zip
+    await openFiles(files, name, null, { media: media || {} });
   } catch { alert(t("ui.house.open_failed")); }
 }
 document.querySelector("#pane-code .todev").onclick = toDev;
