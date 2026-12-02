@@ -286,5 +286,23 @@
    "gl": "A miña casa",
    "eu": "Nire etxea"
   }
+ },
+ {
+  "id": "water_break",
+  "icon": "💧",
+  "name": {
+   "en": "Water break",
+   "da": "Vandpause",
+   "de": "Wasserpause",
+   "nl": "Waterpauze",
+   "fr": "Pause eau",
+   "es": "Pausa para agua",
+   "it": "Pausa acqua",
+   "pt-br": "Pausa para a água",
+   "pt": "Pausa para a água",
+   "ca": "Pausa per a l'aigua",
+   "gl": "Pausa para a auga",
+   "eu": "Ur-atsedena"
+  }
  }
 ]

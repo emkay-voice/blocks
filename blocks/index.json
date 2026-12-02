@@ -71,6 +71,9 @@
         "show_busy",
         "show_countdown",
         "show_clock",
+        "attention",
+        "when_attention_tapped",
+        "attention_clear",
         "clear_screen",
         "face",
         "own_face"
