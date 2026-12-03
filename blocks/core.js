@@ -350,6 +350,18 @@
     return shown || "pass";
   }
 
+  /**
+   * Lines a skill says that come with Blocks, not with a block's text (the
+   * home that can't be reached, emkay-voice/blocks#66): a helper that says
+   * skill.speak_dialog("<name>") gets locale/<lang>/<name>.dialog in every
+   * language of the skill, from Blocks' own text <key> (generator.js).
+   */
+  const skillDialogs = new Map();
+  const skillDialog = (name, key) => skillDialogs.set(name, key);
+  /** All of Blocks' texts, {lang: {key: text}} – set by the page and tools/check.js, for skillDialogs. */
+  let allTexts = {};
+
   return { block, blocks, state, define, setHomeNames, homeNamesFor, homeNames: () => homeNames, texts, setText, chain, placeholders, textBlocks, isText,
-           defineMyBlocks, myBlockPython, pyName, localName, pythonOf, MY_COLOUR };
+           defineMyBlocks, myBlockPython, pyName, localName, pythonOf, MY_COLOUR, skillDialog, skillDialogs,
+           get allTexts() { return allTexts; }, set allTexts(v) { allTexts = v || {}; } };
 });

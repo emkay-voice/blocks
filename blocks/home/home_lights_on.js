@@ -8,7 +8,7 @@ EmkayBlocks.block({
     inputs: [],
     code: `"""The names of the lights that are on, with commas ("" for none)."""
 from ovos_bus_client.message import Message
-answer = skill.bus.wait_for_response(Message("ovos.home.get"), "ovos.home.get.response", timeout=5)
+answer = skill.bus.wait_for_response(Message("ovos.home.get"), "ovos.home.get.response", timeout=10)
 devices = (answer.data.get("devices") or []) if answer else []
 return ", ".join(d["name"] for d in devices if d.get("kind") == "light" and (d.get("state") or {}).get("on"))`,
   },

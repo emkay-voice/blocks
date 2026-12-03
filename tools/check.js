@@ -33,6 +33,11 @@ for (const c of fs.readdirSync(path.join(root, "blocks"))) {
 // every text a block or the page uses is in English, the fallback
 const TEXTS = texts();
 const en = TEXTS["en-us"];
+EB.allTexts = TEXTS;   // as on the page: the lines a skill gets from Blocks (generator.js)
+// a skill says them in its own language, so every language must have them
+for (const [name, key] of EB.skillDialogs) {
+  for (const lang of Object.keys(TEXTS)) if (!TEXTS[lang][key]) { console.log(`✗ ${name}: no ${key} in ${lang}`); bad++; }
+}
 for (const b of EB.blocks.values()) {
   const short = b.type.replace(/^emkay_/, "");
   b.json((part) => {
@@ -135,6 +140,13 @@ for (const lang of Object.keys(TEXTS)) {
   const hasAll = ["emkay_when_home", "emkay_home_turn", "emkay_home_scene"].every((t) => hw.getAllBlocks(false).some((b) => b.type === t));
   console.log(`${hpp.length || !hasAll ? "✗" : "✓"} ${lang}: a plan with the home → ${hw.getAllBlocks(false).length} blocks` + (hpp.length ? ` – ${hpp.join(", ")}` : ""));
   if (hpp.length || !hasAll) bad++;
+  // where it should run (#66): starts by itself → the house; it says something → quiet there; the room needs a name
+  const hplace = G.advice(hs.place, "emkay").join() === "ui.place.auto_on_emkay" &&
+    G.advice(hs.place, "house").join() === "ui.place.quiet_in_house" && /home_unreachable/.test(Object.keys(hs.package).join());
+  hw.getAllBlocks(false).find((b) => b.type === "emkay_home_turn").setFieldValue("", "NAME");
+  const here = G.skill(python, hw, { ...hp, author: "emkay-voice", lang: "en-US" }).problems.some((p) => p.key === "ui.problem.home_here");
+  console.log(`${hplace && here ? "✓" : "✗"} ${lang}: where the home plan fits, and "this room" in a skill that starts by itself`);
+  if (!hplace || !here) bad++;
   hw.dispose();
   // what OpenVoiceOS runs (#23): when Emkay starts, when someone says stop (with an "if"), when the skill closes
   const say = (text) => ({ block: { type: "emkay_say", data: JSON.stringify({ "en-US": text }), fields: { TEXT: text } } });
