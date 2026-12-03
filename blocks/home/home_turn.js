@@ -4,14 +4,31 @@
 // what the house calls a device, a room or a scene, as you would say it;
 // an empty one is the room the Emkay stands in. These helpers are shared by
 // all the home blocks (this file is loaded first).
-EmkayBlocks.homePython = `def _home(skill, what, data, timeout=5):
-    """Ask the home (ovos-PHAL-plugin-home): its answer, or {} when nobody answers."""
+//
+// The home may be on another device – the house, or the Pi by the router –
+// lent through ovos-PHAL-plugin-peers (emkay-voice/blocks#66). Then it can
+// be asleep or away, or this device may only ask: whoever asked out loud
+// hears why (the lines come with the skill, in its languages), and a skill
+// that runs by itself writes it in the log.
+EmkayBlocks.skillDialog("home_unreachable", "skill.home.unreachable");
+EmkayBlocks.skillDialog("home_not_allowed", "skill.home.not_allowed");
+EmkayBlocks.homePython = `def _home(skill, what, data, timeout=10):
+    """Ask the home (ovos-PHAL-plugin-home, here or lent by another device): its answer, or {} when nobody answers."""
     from ovos_bus_client.message import Message, dig_for_message
     heard = dig_for_message()
     asked = Message(f"ovos.home.{what}", data, dict(heard.context) if heard else {})
     answer = skill.bus.wait_for_response(asked, f"ovos.home.{what}.response", timeout=timeout)
-    if answer is None:
-        skill.log.warning("The home didn't answer – is ovos-PHAL-plugin-home running?")
+    # peers answers for a lender it can't reach: {"ok": false, "error": {"code", "message", "peer"}}
+    error = (answer.data.get("error") or "") if answer else {"code": "no_answer", "message":
+             "nobody answered – is ovos-PHAL-plugin-home here, or on a device this one borrows it from?"}
+    error = error if isinstance(error, dict) else {"code": str(error)}
+    code = error.get("code")
+    if code in ("no_answer", "peer_unavailable", "peer_timeout", "not_allowed"):
+        skill.log.warning(f"The home: {code} {error.get('peer') or ''} – {error.get('message') or ''}")
+        # once per question, and only to someone who asked out loud
+        if heard and (heard.data or {}).get("utterance") and getattr(skill, "_home_told", None) is not heard:
+            skill._home_told = heard
+            skill.speak_dialog("home_not_allowed" if code == "not_allowed" else "home_unreachable")
     return answer.data if answer else {}
 
 

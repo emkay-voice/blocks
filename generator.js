@@ -68,6 +68,44 @@
       .map((v) => ({ name: v.name, attr: varAttr(gen.getVariableName(v.getId())) }));
   }
 
+  // Where a skill should run (emkay-voice/blocks#66), from its blocks. With
+  // the home lent between devices, what is said never leaves the Emkay it was
+  // said to, so a skill that answers what you say runs on the Emkays; one
+  // that starts by itself is best in the house – always on, and only one of
+  // it; and one that shows something or uses the device needs an Emkay.
+  const AUTO = new Set(["on_start", "every_day", "every_minutes", "on_date", "on_message", "when_home", "when_home_reading",
+    "when_ha", "when_mqtt", "when_setting_changed"].map((s) => `emkay_${s}`));
+  const VOICE = new Set(["when_said", "when_asked", "when_asked_any", "when_not_understood", "when_not_understood_any",
+    "when_talking", "when_play", "read", "station", "featured"].map((s) => `emkay_${s}`));
+  const SCREEN = new Set(["show_text", "show_picture", "show_emoji", "own_picture", "show_list", "show_titled", "show_table",
+    "show_done", "show_busy", "show_countdown", "show_clock", "attention", "when_attention_tapped", "attention_clear",
+    "clear_screen", "face", "own_face", "camera_show", "when_sensor", "sensor", "volume_set", "volume_change", "volume",
+    "ask", "ask_choice", "when_emkay"].map((s) => `emkay_${s}`));
+  const SPEAKS = new Set(["say", "say_one_of", "spelled", "pause", "sing", "note", "drum", "sound", "own_sound", "jam"]
+    .map((s) => `emkay_${s}`));
+  // home blocks where an empty name is "the room this Emkay stands in"
+  const HERE = new Set(["home_turn", "home_set", "home_change", "home_color", "home_is_on", "home_reading"].map((s) => `emkay_${s}`));
+
+  /**
+   * What kind of skill the blocks make, for where it should go:
+   * {voice: answers what is said, auto: starts by itself, device: shows something or uses the
+   *  Emkay's screen, microphone or sensors, speaks: says or plays something, home: uses the home}.
+   */
+  function place(workspace) {
+    const all = workspace.getAllBlocks(false).filter((b) => b.isEnabled());
+    const has = (set) => all.some((b) => set.has(b.type));
+    return { voice: has(VOICE), auto: has(AUTO), device: has(SCREEN), speaks: has(SPEAKS),
+             home: all.some((b) => b.type.startsWith("emkay_home_") || b.type.startsWith("emkay_when_home") || b.type === "emkay_when_ha") };
+  }
+  /** Advice for sending a skill to "house" or to an "emkay": text keys (ui.place.*), [] when it fits. */
+  function advice(p, to) {
+    if (to === "house") {
+      return [...(p.voice ? ["ui.place.voice_in_house"] : []), ...(p.device ? ["ui.place.device_in_house"] : []),
+              ...(p.auto && p.speaks ? ["ui.place.quiet_in_house"] : [])];
+    }
+    return p.auto && !p.voice && !p.device ? ["ui.place.auto_on_emkay"] : [];
+  }
+
   /** A starter's comment (right-click → Add comment) as the docstring of its method. */
   function docstring(block, gen) {
     const text = String((block.getCommentText && block.getCommentText()) || "").trim();
@@ -136,6 +174,9 @@
       sections[s.id] = ["    def initialize(self):", ...init.map((l) => `        ${l}`), "",
                         `    def ${name}(self, message=None):`, m.code.replace(/\n$/, "")].join("\n");
     }
+    // an empty home name is the room the Emkay stands in – a skill that starts by itself stands in no room (#66)
+    if (starters.some((s) => AUTO.has(s.type) && s.getDescendants(false).some((b) => HERE.has(b.type) && b.isEnabled() &&
+        !String(b.getFieldValue("NAME") || "").trim()))) problems.push({ key: "ui.problem.home_here" });
     for (const hat of hats) {
       const sentences = EB.chain(hat, "SENTENCES");
       const lines = {};
@@ -332,6 +373,12 @@
       ].join("\n");
     }
     const requirements = [...new Set([...blockPkgs, ...mine.flatMap((b) => b.packages || [])].map((x) => String(x).trim()).filter(Boolean))];
+    // lines that come with Blocks (the home can't be reached …), in every language of the skill
+    const ALL = EB.allTexts, en = ALL["en-us"] || {};
+    for (const [name, key] of EB.skillDialogs) {
+      if (!py.includes(`"${name}"`)) continue;
+      dialogs[name] = Object.fromEntries(langs.map((l) => [l, [String(ALL[l.toLowerCase()]?.[key] ?? en[key] ?? "").trim()].filter(Boolean)]));
+    }
     for (const lang of langs) {
       for (const i of intents) if (i.lines[lang].length) pkg[`locale/${lang}/${i.name}.intent`] = i.lines[lang].join("\n") + "\n";
       for (const [name, d] of Object.entries(dialogs)) if (d[lang].length) pkg[`locale/${lang}/${name}.dialog`] = d[lang].join("\n") + "\n";
@@ -360,7 +407,8 @@
         JSON.stringify({ skill_id: n.skillId, utterance: u, lang, intent_label: `${i.name}.intent` })));
       if (rows.length) files[`test/end2end/golden_utterances_${lang}.jsonl`] = rows.join("\n") + "\n";
     }
-    return { ...n, files, package: pkg, requirements, problems, readme: madeReadme, sections, intents: intents.map((i) => ({ name: i.name, lines: i.lines })) };
+    return { ...n, files, package: pkg, requirements, problems, readme: madeReadme, sections, place: place(workspace),
+             intents: intents.map((i) => ({ name: i.name, lines: i.lines })) };
   }
 
   /** About the skill in one language: {name, description, examples: [lines]} (project.about). */
@@ -460,5 +508,5 @@ Install: \`pip install git+https://github.com/<you>/${n.name}\`
              ...(ex.skillId ? { skillId: ex.skillId } : {}) };
   }
 
-  return { skill, names, slug, example, variables, withSkillVars, varAttr, aboutIn, reserved: () => [...SKILL_HAS] };
+  return { skill, names, slug, example, variables, withSkillVars, varAttr, aboutIn, place, advice, reserved: () => [...SKILL_HAS] };
 });

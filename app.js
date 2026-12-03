@@ -798,6 +798,9 @@ $("todev").onclick = toDev;
 $("tohouse").hidden = !EmkayBridge.fromHouse;
 $("tohouse").onclick = async () => {
   if (!current?.name) return;
+  // where it fits (#66): one that answers what is said, or shows something, is better on the Emkays
+  const said = G.advice(current.place || {}, "house").map(t);
+  if (said.length && !confirm([...said, t("ui.place.anyway")].join("\n\n"))) return;
   const btn = $("tohouse");
   btn.disabled = true;
   try {
@@ -948,6 +951,7 @@ function splash(text, part) {
   splash(null, .1);
   [TEXTS, MANIFEST] = await Promise.all([fetch(vurl("texts.json")).then((r) => r.json()), fetch(vurl("blocks/index.json")).then((r) => r.json())]);
   PAGE_LANGS = Object.keys(TEXTS);
+  EB.allTexts = TEXTS;   // the lines a skill gets from Blocks, in all its languages (generator.js)
   pageLang = pickLang();
   splash(t("ui.loading.blocks"), .3);
   // every block file at once – they still run in the manifest's order

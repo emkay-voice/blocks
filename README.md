@@ -54,10 +54,21 @@ and the issues here for the blocks to come.
   home too: the Emkay next to the blocks runs your skill in the browser, but
   asks the house for the home – the lights really go on. (Its events, *when
   a door opens*, only on the house itself so far.)
+  The home can also be on another device – the house, or a Pi by the
+  router – lent to an Emkay with
+  [ovos-PHAL-plugin-peers](https://github.com/emkay-voice/ovos-PHAL-plugin-peers):
+  the blocks work the same, wait a little longer for it, and when it can't be
+  reached or the Emkay may only ask, whoever asked hears why (the lines come
+  with the skill, in its languages). In a skill that starts by itself an
+  empty name means nothing – it stands in no room – so Blocks asks for the room.
 - **To the house** – Blocks served from an Emkay Home has a 🏠 button: the
   skill goes to the house (signed in on the house page), which installs it in
   its OVOS and lists it on its page with *Edit* (back here, from its
-  blocks) and *Remove*.
+  blocks) and *Remove*. Blocks tells you first when a skill fits better on the
+  Emkays: what you say to an Emkay stays on it (only Emkays that think with
+  the house are heard there), and the house has no screen or microphone. The
+  other way round, a skill that starts by itself – a door opens, every evening
+  – belongs in the house: always on, and only one of it.
 - **The web** – fetch and send: *from the web* takes one value from a JSON
   address, *the text at* a page or a plain-words service, *the newest
   headlines* from a news feed (RSS or Atom), *the weather now* where the
