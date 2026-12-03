@@ -795,13 +795,9 @@ $("todev").onclick = toDev;
 // Download gives them, to the house – which keeps them, installs the skill in
 // its OVOS, and lists it on its page with Edit and Remove. The house page's
 // login (its cookie, on the same address) says it's you.
-$("tohouse").hidden = !EmkayBridge.fromHouse;
-$("tohouse").onclick = async () => {
+async function toHouse() {
   if (!current?.name) return;
-  // where it fits (#66): one that answers what is said, or shows something, is better on the Emkays
-  const said = G.advice(current.place || {}, "house").map(t);
-  if (said.length && !confirm([...said, t("ui.place.anyway")].join("\n\n"))) return;
-  const btn = $("tohouse");
+  const btn = $("in-house-go");
   btn.disabled = true;
   try {
     const r = await fetch("/api/skills", { method: "POST", headers: { "Content-Type": "application/json" },
@@ -815,7 +811,48 @@ $("tohouse").onclick = async () => {
   } catch (e) {
     alert(fmt("ui.house.send_failed", { error: e.message }));
   } finally { btn.disabled = false; }
-};
+}
+
+// Install on… (#67): the house (Blocks from the house, above), or one of my
+// Emkays. My Emkay knows them, so the choosing happens there: my.emkay.ai in
+// the sheet – the same site as blocks.emkay.ai, so it is logged in already –
+// gets the skill as a wheel (wheel.js), and each Emkay ticked there installs
+// it the next time it syncs. Next to each, where the skill fits (#66).
+const MY = new URLSearchParams(location.search).get("my") || "https://my.emkay.ai/";
+let myReady = false, myWheel = null;
+function openInstall() {
+  if (!current?.name) return;
+  update(false);
+  const advice = (to) => G.advice(current.place || {}, to).map(t).join(" ");
+  $("in-title").textContent = fmt("ui.install.title", { title: project.title || current.name });
+  $("in-house-advice").textContent = advice("house");
+  $("in-house-advice").hidden = !EmkayBridge.fromHouse || !advice("house");
+  $("in-house-help").textContent = t(EmkayBridge.fromHouse ? "ui.house.send_title" : "ui.install.house_elsewhere");
+  $("in-house-go").hidden = !EmkayBridge.fromHouse;
+  $("in-my-advice").textContent = advice("emkay");
+  $("in-my-advice").hidden = !advice("emkay");
+  // a fresh page each time: it asks for the skill when it is ready
+  myReady = false;
+  myWheel = null;
+  const frame = $("in-my");
+  frame.src = new URL("#install&embed", MY).href;
+  $("installdlg").showModal();
+}
+window.addEventListener("message", async (e) => {
+  const d = e.data;
+  if (!d || d.myEmkay !== 1 || e.origin !== new URL(MY).origin || e.source !== $("in-my").contentWindow) return;
+  if (d.op === "ready" && !myReady) {
+    myReady = true;
+    myWheel ??= await makeWheel(current, project);
+    const msg = { myEmkay: 1, op: "install", skill: current.name, title: project.title || current.name, wheel: myWheel };
+    e.source.postMessage(msg, e.origin);
+  } else if (d.op === "cancel") {
+    $("installdlg").close();
+  }
+});
+$("install").onclick = openInstall;
+$("in-house-go").onclick = toHouse;
+$("installdlg").addEventListener("close", () => { $("in-my").src = "about:blank"; });
 /** One of the house's own skills, for Edit on the house page (?house=<package>). */
 async function fromHouse(name) {
   try {

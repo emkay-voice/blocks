@@ -61,14 +61,22 @@ and the issues here for the blocks to come.
   reached or the Emkay may only ask, whoever asked hears why (the lines come
   with the skill, in its languages). In a skill that starts by itself an
   empty name means nothing – it stands in no room – so Blocks asks for the room.
-- **To the house** – Blocks served from an Emkay Home has a 🏠 button: the
-  skill goes to the house (signed in on the house page), which installs it in
-  its OVOS and lists it on its page with *Edit* (back here, from its
-  blocks) and *Remove*. Blocks tells you first when a skill fits better on the
-  Emkays: what you say to an Emkay stays on it (only Emkays that think with
-  the house are heard there), and the house has no screen or microphone. The
-  other way round, a skill that starts by itself – a door opens, every evening
-  – belongs in the house: always on, and only one of it.
+- **📲 Install on…** – where the skill should live when you're happy with it:
+  - **the house** – from Blocks served from an Emkay Home: the skill goes to
+    the house (signed in on the house page), which installs it in its OVOS
+    and lists it on its page with *Edit* (back here, from its blocks) and
+    *Remove*;
+  - **my Emkays** – [My Emkay](https://github.com/emkay-voice/my) opens in
+    the sheet (the same site, so already logged in) with the skill as a wheel
+    (`wheel.js`); tick the bedroom Emkay or the work PC, and each installs it
+    the next time it syncs (the wheel travels sealed, with
+    [ovos-PHAL-plugin-sync](https://github.com/emkay-voice/ovos-PHAL-plugin-sync)).
+
+  Next to each, Blocks says when a skill fits better elsewhere: what you say
+  to an Emkay stays on it (only Emkays that think with the house are heard
+  there), and the house has no screen or microphone – while a skill that
+  starts by itself (a door opens, every evening) belongs in the house: always
+  on, and only one of it. `?my=` tries another My Emkay (a local one).
 - **The web** – fetch and send: *from the web* takes one value from a JSON
   address, *the text at* a page or a plain-words service, *the newest
   headlines* from a news feed (RSS or Atom), *the weather now* where the
