@@ -231,6 +231,10 @@
   #mb-pkglist .pkg { display: flex; gap: 10px; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); }
   #mb-pkglist .pkg div { flex: 1; } #mb-pkglist .pkg code { font: 13px ui-monospace, Menlo, monospace; color: #dcdcaa; }
   #mb-pkglist .pkg p { margin: 2px 0 0; font-size: 13px; color: var(--soft); }
+  #installdlg { width: min(560px, 94vw); }
+  #installdlg .in-part { border-top: 1px solid var(--line); padding-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+  #installdlg h3 { margin: 0; font-weight: 400; font-size: 16px; }
+  #installdlg iframe { width: 100%; height: 330px; border: 0; border-radius: 12px; background: #05070a; }
   dialog .x { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 18px; padding: 0 6px; }
 
   footer { color: var(--muted); font-size: 12px; text-align: center; padding: 6px; border-top: 1px solid var(--line); }
@@ -289,7 +293,7 @@
       <button id="save"><span data-t="ui.save"></span><small data-t="ui.save_hint"></small></button>
       <button id="download"><span data-t="ui.download"></span><small data-t="ui.download_hint"></small></button>
     </div></div>
-  <button class="btn" id="tohouse" data-t-title="ui.house.send_title" hidden>🏠 <span data-t="ui.house.send"></span></button>
+  <button class="btn" id="install" data-t-title="ui.install.btn_title">📲 <span data-t="ui.install.btn"></span></button>
   <button class="btn" id="todev" data-t-title="ui.dev.btn">Emkay Code →</button>
   <input type="file" id="file" accept=".json,.zip,application/json,application/zip" hidden>
 </header>
@@ -464,6 +468,23 @@
     </div>
   </form>
 </dialog>
+<!-- Install on… (#67): the house, or one of my Emkays – My Emkay (my.emkay.ai) chooses which -->
+<dialog id="installdlg">
+  <form method="dialog">
+    <div class="row"><h2 id="in-title"></h2><button class="x" value="close" aria-label="✕">✕</button></div>
+    <section class="in-part">
+      <h3>🏠 <span data-t="ui.install.house"></span></h3>
+      <p class="warn" id="in-house-advice" hidden></p>
+      <p class="help" id="in-house-help"></p>
+      <div class="buttons"><button type="button" class="btn go" id="in-house-go" data-t="ui.house.send"></button></div>
+    </section>
+    <section class="in-part">
+      <h3>📲 <span data-t="ui.install.my"></span></h3>
+      <p class="warn" id="in-my-advice" hidden></p>
+      <iframe id="in-my" title="My Emkay"></iframe>
+    </section>
+  </form>
+</dialog>
 <!-- the package guide: a few good packages, what they are for – the list can grow -->
 <dialog id="pkgpicker">
   <form method="dialog">
@@ -514,6 +535,7 @@
 <script src="blocks/core.js"></script>
 <script src="generator.js"></script>
 <script src="zip.js"></script>
+<script src="wheel.js"></script>
 <script src="emkay.js"></script>
 <script src="app.js"></script>
 <script src="pyhelp.js"></script>
