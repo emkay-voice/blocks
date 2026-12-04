@@ -58,24 +58,18 @@ function withoutBlockIds(o) {
   return Object.fromEntries(Object.entries(o).filter(([k]) => !(k === "id" && typeof o.type === "string")).map(([k, v]) => [k, withoutBlockIds(v)]));
 }
 /**
- * An example's icon, as emkay-voice/design says (guide/icons.md, the example family): icon.png and
- * icon.svg from examples/icons/ (drawn by design's tools/make_icons.py), shown in the README's first
- * line, in pyproject and in every skill.json – plus a License section without "Made by", as the
- * example is a template people make their own. Changes `files` in place; returns the icon files to copy.
+ * An example's own icon instead of the stand-in every skill starts with (generator.js standInIcon):
+ * icon.svg (and icon.png) from examples/icons/, drawn by emkay-voice/design's tools/make_icons.py
+ * (the example family), and pyproject's Icon. README and skill.json already point at icon.svg.
+ * Changes `files` in place; returns the icon files to copy.
  */
 function exampleIcon(name, files) {
   const base = path.join(root, "examples/icons", name.replace(/^ovos-skill-/, ""));
-  if (!fs.existsSync(base + ".png")) return [];
-  const url = `https://raw.githubusercontent.com/emkay-voice/${name}/main/icon.png`;
-  files["README.md"] = files["README.md"].replace(/^# (.*)/,
-    "# <img src='icon.png' card_color='#22a7f0' width='50' height='50' style='vertical-align:bottom'/> $1") +
-    "\n## License\n\nApache-2.0\n";
+  if (!fs.existsSync(base + ".svg")) return [];
+  delete files["icon.svg"];
   files["pyproject.toml"] = files["pyproject.toml"].replace(/\n# how OpenVoiceOS finds the skill/,
-    `\n[project.urls]\nIcon = "${url}"\n\n# how OpenVoiceOS finds the skill`);
-  for (const p of Object.keys(files)) {
-    if (p.endsWith("/skill.json")) files[p] = JSON.stringify({ ...JSON.parse(files[p]), icon: url }, null, 2) + "\n";
-  }
-  return [["icon.png", base + ".png"], ["icon.svg", base + ".svg"]];
+    `\n[project.urls]\nIcon = "https://raw.githubusercontent.com/emkay-voice/${name}/main/icon.svg"\n\n# how OpenVoiceOS finds the skill`);
+  return [["icon.svg", base + ".svg"], ["icon.png", base + ".png"]];
 }
 for (const lang of Object.keys(TEXTS)) {
   const t = (k) => TEXTS[lang][k] ?? en[k] ?? k;
@@ -114,10 +108,10 @@ for (const lang of Object.keys(TEXTS)) {
       const blocksJson = { emkayBlocks: 1, title: project.title, author: "emkay-voice", description: project.description,
                            langs: project.langs, myBlocks: project.myBlocks, skillId: ex.skillId,
                            workspace: withoutBlockIds(Blockly.serialization.workspaces.save(w)) };
-      const readme = s.files["README.md"].replace(/<you>/g, "emkay-voice") +
+      const readme = s.files["README.md"].replace(/<you>/g, "emkay-voice").replace(/\n## License\n/,
         `\nOne of Emkay Blocks' examples – [open it as blocks](https://blocks.emkay.ai/?example=${id}), or start your own from it in\n` +
         "Emkay Code (*Emkay: New skill…*). This repository is made from the example by Emkay Blocks' CI\n" +
-        `([emkay-voice/blocks](https://github.com/emkay-voice/blocks/blob/main/examples/${id}.json)): change it there.\n`;
+        `([emkay-voice/blocks](https://github.com/emkay-voice/blocks/blob/main/examples/${id}.json)): change it there.\n\n## License\n`);
       const files = { ...s.files, "README.md": readme, "blocks.json": JSON.stringify(blocksJson, null, 1) + "\n",
                       LICENSE: fs.readFileSync(path.join(root, "LICENSE"), "utf8") };
       const icons = exampleIcon(path.basename(repo), files);

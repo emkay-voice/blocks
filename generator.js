@@ -389,6 +389,7 @@
         : [...intents.map((i) => i.lines[lang][0]), ...parts.flatMap((p) => p.examples?.[lang] || [])].filter(Boolean);
       pkg[`locale/${lang}/skill.json`] = JSON.stringify({
         name: about.name || project.title || n.name, description: about.description || project.description || "", examples,
+        icon: "icon.svg",
       }, null, 2) + "\n";
     }
 
@@ -398,6 +399,8 @@
     // README: your own (About the skill), else one made from the blocks
     const madeReadme = readme(n, project, intents, langs);
     files["README.md"] = String(project.readme || "").trim() ? project.readme.replace(/\s*$/, "\n") : madeReadme;
+    // a stand-in icon – the skill's first letter in a dashed frame – for you to replace (README says so)
+    files["icon.svg"] = standInIcon(project.title || n.name);
     files[".gitignore"] = "__pycache__/\n*.egg-info/\nbuild/\ndist/\n";
     // VS Code (and vscode.dev) offers Emkay Code when the folder is opened
     files[".vscode/extensions.json"] = JSON.stringify({ recommendations: ["emkay-voice.emkay-code"] }, null, 2) + "\n";
@@ -454,11 +457,26 @@ ${n.module} = ["locale/**/*"]
 `;
   }
 
+  /**
+   * The icon a new skill starts with: Emkay Dev's blue tile, a dashed frame ("make it yours") and
+   * the skill's first letter – the example family of emkay-voice/design (guide/icons.md).
+   */
+  function standInIcon(title) {
+    const letter = (String(title).trim().match(/\p{L}|\p{N}/u) || ["?"])[0].toUpperCase()
+      .replace(/[<>&]/g, "?");
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">' +
+      '<rect width="512" height="512" rx="96" fill="#22a7f0"/>' +
+      '<rect x="40" y="40" width="432" height="432" rx="64" fill="none" stroke="#fff" stroke-opacity="0.55" ' +
+      'stroke-width="10" stroke-dasharray="28 22"/>' +
+      '<text x="256" y="340" font-family="DejaVu Sans, Arial, sans-serif" font-weight="bold" font-size="240" ' +
+      `fill="#fff" text-anchor="middle">${letter}</text></svg>\n`;
+  }
+
   function readme(n, project, intents, langs) {
     // in English when the skill speaks it, as the headings are
     const lang = langs.find((l) => l === "en-US") || langs[0];
     const say = intents.map((i) => i.lines[lang][0]).filter(Boolean).map((s) => `- “${s}”`).join("\n");
-    return `# ${project.title || n.name}
+    return `# <img src='icon.svg' card_color='#22a7f0' width='50' height='50' style='vertical-align:bottom'/> ${project.title || n.name}
 
 ${mainDescription(project) || "An OpenVoiceOS skill made with blocks."}
 
@@ -473,7 +491,23 @@ OpenVoiceOS, not only on [Emkay](https://emkay.ai).
 Want to go further? Open it in [Emkay Code](https://dev.emkay.ai/code) and change
 the Python – then the blocks no longer match, and that's fine.
 
+## Make it yours
+
+- **The icon** – \`icon.svg\`, in a blue dashed "make it yours" frame, is a
+  stand-in. Put your own drawing there (512 × 512, SVG or PNG; a PNG is then
+  \`icon.png\`, so change the name here and in \`skill.json\`). The store shows it.
+- **This text** – change \`README.md\`, or write it in Emkay Blocks under
+  *About the skill*. Tell people what the skill does and what to say.
+- **Name, description and examples in the store** – \`${n.module}/locale/<language>/skill.json\`,
+  or *About the skill* in Emkay Blocks, in every language the skill speaks.
+
+Want it to look like emkay-voice's own skills? [emkay-voice/design](https://github.com/emkay-voice/design) shows how.
+
 Install: \`pip install git+https://github.com/<you>/${n.name}\`
+
+## License
+
+Apache-2.0 (in \`pyproject.toml\`) – yours to change.
 `;
   }
 
