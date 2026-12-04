@@ -57,6 +57,26 @@ function withoutBlockIds(o) {
   if (!o || typeof o !== "object") return o;
   return Object.fromEntries(Object.entries(o).filter(([k]) => !(k === "id" && typeof o.type === "string")).map(([k, v]) => [k, withoutBlockIds(v)]));
 }
+/**
+ * An example's icon, as emkay-voice/design says (guide/icons.md, the example family): icon.png and
+ * icon.svg from examples/icons/ (drawn by design's tools/make_icons.py), shown in the README's first
+ * line, in pyproject and in every skill.json – plus a License section without "Made by", as the
+ * example is a template people make their own. Changes `files` in place; returns the icon files to copy.
+ */
+function exampleIcon(name, files) {
+  const base = path.join(root, "examples/icons", name.replace(/^ovos-skill-/, ""));
+  if (!fs.existsSync(base + ".png")) return [];
+  const url = `https://raw.githubusercontent.com/emkay-voice/${name}/main/icon.png`;
+  files["README.md"] = files["README.md"].replace(/^# (.*)/,
+    "# <img src='icon.png' card_color='#22a7f0' width='50' height='50' style='vertical-align:bottom'/> $1") +
+    "\n## License\n\nApache-2.0\n";
+  files["pyproject.toml"] = files["pyproject.toml"].replace(/\n# how OpenVoiceOS finds the skill/,
+    `\n[project.urls]\nIcon = "${url}"\n\n# how OpenVoiceOS finds the skill`);
+  for (const p of Object.keys(files)) {
+    if (p.endsWith("/skill.json")) files[p] = JSON.stringify({ ...JSON.parse(files[p]), icon: url }, null, 2) + "\n";
+  }
+  return [["icon.png", base + ".png"], ["icon.svg", base + ".svg"]];
+}
 for (const lang of Object.keys(TEXTS)) {
   const t = (k) => TEXTS[lang][k] ?? en[k] ?? k;
   EB.define(Blockly, python, t, manifest);
@@ -100,10 +120,12 @@ for (const lang of Object.keys(TEXTS)) {
         `([emkay-voice/blocks](https://github.com/emkay-voice/blocks/blob/main/examples/${id}.json)): change it there.\n`;
       const files = { ...s.files, "README.md": readme, "blocks.json": JSON.stringify(blocksJson, null, 1) + "\n",
                       LICENSE: fs.readFileSync(path.join(root, "LICENSE"), "utf8") };
+      const icons = exampleIcon(path.basename(repo), files);
       for (const [p, text] of Object.entries(files)) {
         fs.mkdirSync(path.dirname(path.join(repo, p)), { recursive: true });
         fs.writeFileSync(path.join(repo, p), text);
       }
+      for (const [p, from] of icons) fs.copyFileSync(from, path.join(repo, p));
     }
     w.dispose();
   }
