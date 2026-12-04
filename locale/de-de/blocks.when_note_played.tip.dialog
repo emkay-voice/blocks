@@ -1,0 +1,1 @@
+Startet, wenn auf einem MIDI-Keyboard am Gerät eine Taste gespielt wird (ovos-phal-plugin-midi). Leer: jede Taste; oder ein Ton wie C4. „Die gespielte Taste“ gibt ihren Namen.

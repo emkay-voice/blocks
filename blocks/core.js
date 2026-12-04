@@ -27,7 +27,7 @@
    * @param {boolean} [b.text]     its TEXT field is a text in the skill's language
    * @param {(t: (part: string) => string) => object} b.json   Blockly's JSON definition, without colour
    * @param {(block, gen, ctx) => string | [string, number]} b.python   the Python it becomes
-   * @param {object} [b.toolbox]   extra for its toolbox entry (inputs, extraState)
+   * @param {object|function} [b.toolbox]   extra for its toolbox entry (inputs, extraState) – or toolbox(t), in the page's language
    * @param {object} [b.hat]       a block that starts something other than a sentence (emkay-voice/blocks#1):
    *   its DO becomes a method of the skill, and hat.init(block, method, need) the lines that set it
    *   up in initialize(); hat.guard(block, need) optional lines first in the method.

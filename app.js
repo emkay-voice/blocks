@@ -78,6 +78,7 @@ function projectFile(withMedia = true) {
            ...(media.length ? { media } : {}),
            ...(project.about && Object.keys(project.about).length ? { about: project.about } : {}),
            ...(String(project.readme || "").trim() ? { readme: project.readme } : {}),
+           ...(project.icon?.symbol ? { icon: project.icon } : {}),
            ...(project.extraFiles && Object.keys(project.extraFiles).length ? { extraFiles: project.extraFiles } : {}),
            ...(project.skillId ? { skillId: project.skillId } : {}),
            workspace: Blockly.serialization.workspaces.save(ws) };
@@ -112,7 +113,11 @@ function toolbox() {
     else if (c.custom) cat.custom = c.custom;
     else if (c.blockly) cat.contents = c.blockly;
     else cat.contents = c.blocks.filter((id) => !OWN_MEDIA.has(id))
-      .map((id) => ({ kind: "block", type: `emkay_${id}`, ...(EB.blocks.get(`emkay_${id}`)?.toolbox || {}) }));
+      .map((id) => {
+        // a block's toolbox entry may be made in the page's language: toolbox(t) – its texts blocks.<id>.*
+        const tb = EB.blocks.get(`emkay_${id}`)?.toolbox;
+        return { kind: "block", type: `emkay_${id}`, ...((typeof tb === "function" ? tb((k) => t(`blocks.${id}.${k}`)) : tb) || {}) };
+      });
     // Show and Play: + Picture… / + Sound…, and a block for each of yours (#2, #3)
     if (c.media) cat.contents = [...cat.contents, ...mediaToolbox(c.media)];
     // The home: blocks ready for the rooms, devices and scenes of your Emkay Home
@@ -272,6 +277,8 @@ function load(p) {
     extraFiles: p.extraFiles && typeof p.extraFiles === "object" ? p.extraFiles : {},
     about: p.about && typeof p.about === "object" ? p.about : {},
     readme: typeof p.readme === "string" ? p.readme : "",
+    // the skill's icon (#70): {symbol, colour} chosen under About the skill – none: a stand-in
+    icon: p.icon && typeof p.icon === "object" && p.icon.symbol ? { symbol: String(p.icon.symbol), colour: String(p.icon.colour || "") } : null,
     ...(p.skillId ? { skillId: p.skillId } : {}),
   };
   // your own blocks first: the workspace may hold them
@@ -647,6 +654,7 @@ function renderAbout() {
   keep("ab-readme", own ? project.readme : current.readme);
   $("ab-readme-reset").hidden = !own;
   $("ab-readme-help").textContent = t(own ? "ui.about.readme_own" : "ui.about.readme_made");
+  renderIcon();
 }
 for (const [id, key] of [["ab-name", "name"], ["ab-desc", "description"], ["ab-examples", "examples"]]) {
   $(id).oninput = () => { aboutOf(project.lang)[key] = $(id).value; soon(); };
@@ -659,6 +667,43 @@ $("ab-readme").oninput = () => {
   soon();
 };
 $("ab-readme-reset").onclick = () => { project.readme = ""; update(false); renderAbout(); };
+
+// The skill's icon (#70): a symbol on a colour, or the stand-in (its first
+// letter in a dashed frame). It is icon.svg in the skill, and the store shows it.
+function renderIcon() {
+  const icon = project.icon;
+  const svg = (current?.files?.["icon.svg"]) || "";
+  $("ab-icon-now").src = svg ? "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg) : "";
+  $("ab-icon-help").textContent = t(icon?.symbol ? "ui.about.icon_chosen" : "ui.about.icon_help");
+  const pick = (patch) => {
+    project.icon = patch ? { symbol: patch.symbol ?? icon?.symbol ?? G.ICON_SYMBOLS[0], colour: patch.colour ?? icon?.colour ?? G.ICON_COLOURS[0] } : null;
+    update(false);
+    renderAbout();
+  };
+  const none = document.createElement("button");
+  none.type = "button";
+  none.className = "none" + (icon?.symbol ? "" : " on");
+  none.textContent = t("ui.about.icon_none");
+  none.onclick = () => pick(null);
+  $("ab-symbols").replaceChildren(none, ...G.ICON_SYMBOLS.map((sym) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = sym;
+    b.className = icon?.symbol === sym ? "on" : "";
+    b.onclick = () => pick({ symbol: sym });
+    return b;
+  }));
+  $("ab-colours").replaceChildren(...G.ICON_COLOURS.map((c) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.style.background = c;
+    b.title = c;
+    b.className = icon?.symbol && (icon.colour || G.ICON_COLOURS[0]) === c ? "on" : "";
+    b.onclick = () => pick({ colour: c });
+    return b;
+  }));
+  $("ab-colours").hidden = !icon?.symbol;
+}
 
 
 // --------------------------------------------------------- new, open, save

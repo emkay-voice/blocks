@@ -1,0 +1,1 @@
+Starts when a key is played on a MIDI keyboard on the device (ovos-phal-plugin-midi). Empty: any key; or one note, like C4. “The key that was played” gives its name.

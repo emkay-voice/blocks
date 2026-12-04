@@ -1,0 +1,1 @@
+Empieza cuando se toca una tecla en un teclado MIDI del dispositivo (ovos-phal-plugin-midi). Vacío: cualquier tecla; o una nota, como C4. «La tecla tocada» da su nombre.

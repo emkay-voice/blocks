@@ -16,18 +16,18 @@
   "eu": "Nire etxea"
  },
  "description": {
-  "en": "A little home of your own, with the home blocks (ovos-PHAL-plugin-home – IKEA, Hue, Shelly or Home Assistant). When the front door opens in the evening, the hallway light goes on and Emkay says welcome home. A double press on the remote starts the scene Good night. When the bathroom gets humid, Emkay says so. And “which lights are on” gets an answer. Change the names to what your house calls things.",
-  "da": "Dit eget lille hjem med hjemme-blokkene (ovos-PHAL-plugin-home – IKEA, Hue, Shelly eller Home Assistant). Når hoveddøren åbnes om aftenen, tændes lyset i entréen, og Emkay siger velkommen hjem. Et dobbelttryk på fjernbetjeningen starter scenen Godnat. Når badeværelset bliver fugtigt, siger Emkay det. Og “hvilke lys er tændt” får et svar. Ret navnene til det, dit hus kalder tingene.",
-  "de": "Ein kleines eigenes Zuhause mit den Zuhause-Blöcken (ovos-PHAL-plugin-home – IKEA, Hue, Shelly oder Home Assistant). Geht abends die Haustür auf, geht das Licht im Flur an und Emkay sagt willkommen zu Hause. Ein Doppeldruck auf die Fernbedienung startet die Szene Gute Nacht. Wird das Bad feucht, sagt Emkay es. Und „welche Lichter sind an“ bekommt eine Antwort. Ändere die Namen so, wie dein Haus die Dinge nennt.",
-  "nl": "Een eigen klein huis met de huisblokken (ovos-PHAL-plugin-home – IKEA, Hue, Shelly of Home Assistant). Gaat 's avonds de voordeur open, dan gaat het licht in de gang aan en zegt Emkay welkom thuis. Dubbel drukken op de afstandsbediening start de scène Welterusten. Wordt de badkamer vochtig, dan zegt Emkay het. En “welke lampen zijn aan” krijgt een antwoord. Pas de namen aan aan hoe jouw huis de dingen noemt.",
-  "fr": "Ta petite maison à toi, avec les blocs de la maison (ovos-PHAL-plugin-home – IKEA, Hue, Shelly ou Home Assistant). Quand la porte d'entrée s'ouvre le soir, la lumière de l'entrée s'allume et Emkay dit bienvenue. Un double appui sur la télécommande lance la scène Bonne nuit. Quand la salle de bain devient humide, Emkay le dit. Et « quelles lampes sont allumées » a sa réponse. Change les noms pour ceux de ta maison.",
-  "es": "Tu propia casita, con los bloques de la casa (ovos-PHAL-plugin-home: IKEA, Hue, Shelly o Home Assistant). Cuando se abre la puerta de entrada por la tarde, se enciende la luz del recibidor y Emkay da la bienvenida. Una doble pulsación en el mando pone la escena Buenas noches. Cuando el baño se pone húmedo, Emkay lo dice. Y «qué luces están encendidas» tiene respuesta. Cambia los nombres por los de tu casa.",
-  "it": "Una piccola casa tutta tua, con i blocchi della casa (ovos-PHAL-plugin-home: IKEA, Hue, Shelly o Home Assistant). Quando la sera si apre la porta d'ingresso, si accende la luce dell'ingresso ed Emkay dà il bentornato. Una doppia pressione sul telecomando avvia la scena Buonanotte. Quando il bagno diventa umido, Emkay lo dice. E «quali luci sono accese» ha una risposta. Cambia i nomi con quelli della tua casa.",
-  "pt-br": "Sua própria casinha, com os blocos da casa (ovos-PHAL-plugin-home – IKEA, Hue, Shelly ou Home Assistant). Quando a porta da frente abre à noite, a luz do hall acende e o Emkay dá boas-vindas. Um toque duplo no controle inicia a cena Boa noite. Quando o banheiro fica úmido, o Emkay avisa. E “quais luzes estão acesas” tem resposta. Troque os nomes pelos da sua casa.",
-  "pt": "A tua própria casinha, com os blocos da casa (ovos-PHAL-plugin-home – IKEA, Hue, Shelly ou Home Assistant). Quando a porta da entrada abre à noite, a luz do hall acende e o Emkay dá as boas-vindas. Um duplo toque no comando inicia a cena Boa noite. Quando a casa de banho fica húmida, o Emkay avisa. E «que luzes estão acesas» tem resposta. Muda os nomes para os da tua casa.",
-  "ca": "La teva pròpia caseta, amb els blocs de la casa (ovos-PHAL-plugin-home: IKEA, Hue, Shelly o Home Assistant). Quan s'obre la porta d'entrada al vespre, s'encén el llum del rebedor i l'Emkay et dona la benvinguda. Un doble toc al comandament posa l'escena Bona nit. Quan el bany es torna humit, l'Emkay ho diu. I «quins llums estan encesos» té resposta. Canvia els noms pels de casa teva.",
-  "gl": "A túa propia casiña, cos bloques da casa (ovos-PHAL-plugin-home: IKEA, Hue, Shelly ou Home Assistant). Cando se abre a porta de entrada pola tarde, acéndese a luz do vestíbulo e o Emkay dá a benvida. Unha dobre pulsación no mando pon a escena Boas noites. Cando o baño se pon húmido, o Emkay dio. E «que luces están acesas» ten resposta. Cambia os nomes polos da túa casa.",
-  "eu": "Zure etxetxo propioa, etxeko blokeekin (ovos-PHAL-plugin-home: IKEA, Hue, Shelly edo Home Assistant). Arratsaldean sarrerako atea irekitzen denean, atariko argia pizten da eta Emkayk ongietorria ematen du. Agintean bi aldiz sakatzeak Gabon eszena abiarazten du. Komuna hezetzen denean, Emkayk esaten du. Eta «zein argi daude piztuta» galderak erantzuna du. Aldatu izenak zure etxekoetara."
+  "en": "A little home of your own, with the home blocks (ovos-PHAL-plugin-home – IKEA, Hue, Shelly or Home Assistant). When the front door opens in the evening, the hallway light goes on and Emkay says welcome home. A double press on the remote starts the scene Good night. When the bathroom gets humid, Emkay says so. And “which lights are on” gets an answer. At sunset the living room lights up by itself. Change the names to what your house calls things.",
+  "da": "Dit eget lille hjem med hjemme-blokkene (ovos-PHAL-plugin-home – IKEA, Hue, Shelly eller Home Assistant). Når hoveddøren åbnes om aftenen, tændes lyset i entréen, og Emkay siger velkommen hjem. Et dobbelttryk på fjernbetjeningen starter scenen Godnat. Når badeværelset bliver fugtigt, siger Emkay det. Og “hvilke lys er tændt” får et svar. Ved solnedgang tænder lyset i stuen af sig selv. Ret navnene til det, dit hus kalder tingene.",
+  "de": "Ein kleines eigenes Zuhause mit den Zuhause-Blöcken (ovos-PHAL-plugin-home – IKEA, Hue, Shelly oder Home Assistant). Geht abends die Haustür auf, geht das Licht im Flur an und Emkay sagt willkommen zu Hause. Ein Doppeldruck auf die Fernbedienung startet die Szene Gute Nacht. Wird das Bad feucht, sagt Emkay es. Und „welche Lichter sind an“ bekommt eine Antwort. Bei Sonnenuntergang geht im Wohnzimmer von selbst das Licht an. Ändere die Namen so, wie dein Haus die Dinge nennt.",
+  "nl": "Een eigen klein huis met de huisblokken (ovos-PHAL-plugin-home – IKEA, Hue, Shelly of Home Assistant). Gaat 's avonds de voordeur open, dan gaat het licht in de gang aan en zegt Emkay welkom thuis. Dubbel drukken op de afstandsbediening start de scène Welterusten. Wordt de badkamer vochtig, dan zegt Emkay het. En “welke lampen zijn aan” krijgt een antwoord. Bij zonsondergang gaat het licht in de woonkamer vanzelf aan. Pas de namen aan aan hoe jouw huis de dingen noemt.",
+  "fr": "Ta petite maison à toi, avec les blocs de la maison (ovos-PHAL-plugin-home – IKEA, Hue, Shelly ou Home Assistant). Quand la porte d'entrée s'ouvre le soir, la lumière de l'entrée s'allume et Emkay dit bienvenue. Un double appui sur la télécommande lance la scène Bonne nuit. Quand la salle de bain devient humide, Emkay le dit. Et « quelles lampes sont allumées » a sa réponse. Au coucher du soleil, le salon s'allume tout seul. Change les noms pour ceux de ta maison.",
+  "es": "Tu propia casita, con los bloques de la casa (ovos-PHAL-plugin-home: IKEA, Hue, Shelly o Home Assistant). Cuando se abre la puerta de entrada por la tarde, se enciende la luz del recibidor y Emkay da la bienvenida. Una doble pulsación en el mando pone la escena Buenas noches. Cuando el baño se pone húmedo, Emkay lo dice. Y «qué luces están encendidas» tiene respuesta. Al atardecer, la luz del salón se enciende sola. Cambia los nombres por los de tu casa.",
+  "it": "Una piccola casa tutta tua, con i blocchi della casa (ovos-PHAL-plugin-home: IKEA, Hue, Shelly o Home Assistant). Quando la sera si apre la porta d'ingresso, si accende la luce dell'ingresso ed Emkay dà il bentornato. Una doppia pressione sul telecomando avvia la scena Buonanotte. Quando il bagno diventa umido, Emkay lo dice. E «quali luci sono accese» ha una risposta. Al tramonto la luce del soggiorno si accende da sola. Cambia i nomi con quelli della tua casa.",
+  "pt-br": "Sua própria casinha, com os blocos da casa (ovos-PHAL-plugin-home – IKEA, Hue, Shelly ou Home Assistant). Quando a porta da frente abre à noite, a luz do hall acende e o Emkay dá boas-vindas. Um toque duplo no controle inicia a cena Boa noite. Quando o banheiro fica úmido, o Emkay avisa. E “quais luzes estão acesas” tem resposta. No pôr do sol, a luz da sala acende sozinha. Troque os nomes pelos da sua casa.",
+  "pt": "A tua própria casinha, com os blocos da casa (ovos-PHAL-plugin-home – IKEA, Hue, Shelly ou Home Assistant). Quando a porta da entrada abre à noite, a luz do hall acende e o Emkay dá as boas-vindas. Um duplo toque no comando inicia a cena Boa noite. Quando a casa de banho fica húmida, o Emkay avisa. E «que luzes estão acesas» tem resposta. Ao pôr do sol, a luz da sala acende-se sozinha. Muda os nomes para os da tua casa.",
+  "ca": "La teva pròpia caseta, amb els blocs de la casa (ovos-PHAL-plugin-home: IKEA, Hue, Shelly o Home Assistant). Quan s'obre la porta d'entrada al vespre, s'encén el llum del rebedor i l'Emkay et dona la benvinguda. Un doble toc al comandament posa l'escena Bona nit. Quan el bany es torna humit, l'Emkay ho diu. I «quins llums estan encesos» té resposta. A la posta de sol, el llum de la sala s'encén tot sol. Canvia els noms pels de casa teva.",
+  "gl": "A túa propia casiña, cos bloques da casa (ovos-PHAL-plugin-home: IKEA, Hue, Shelly ou Home Assistant). Cando se abre a porta de entrada pola tarde, acéndese a luz do vestíbulo e o Emkay dá a benvida. Unha dobre pulsación no mando pon a escena Boas noites. Cando o baño se pon húmido, o Emkay dio. E «que luces están acesas» ten resposta. Ao solpor, a luz da sala acéndese soa. Cambia os nomes polos da túa casa.",
+  "eu": "Zure etxetxo propioa, etxeko blokeekin (ovos-PHAL-plugin-home: IKEA, Hue, Shelly edo Home Assistant). Arratsaldean sarrerako atea irekitzen denean, atariko argia pizten da eta Emkayk ongietorria ematen du. Agintean bi aldiz sakatzeak Gabon eszena abiarazten du. Komuna hezetzen denean, Emkayk esaten du. Eta «zein argi daude piztuta» galderak erantzuna du. Ilunabarrean, egongelako argia bere kabuz pizten da. Aldatu izenak zure etxekoetara."
  },
  "langs": [
   "en-US",
@@ -211,9 +211,29 @@
      }
     },
     {
-     "type": "emkay_when_said",
+     "type": "emkay_every_sun",
      "x": 30,
      "y": 640,
+     "fields": {
+      "SUN": "sunset",
+      "OFFSET": 0
+     },
+     "inputs": {
+      "DO": {
+       "block": {
+        "type": "emkay_home_turn",
+        "fields": {
+         "HOW": "on",
+         "NAME": "living room"
+        }
+       }
+      }
+     }
+    },
+    {
+     "type": "emkay_when_said",
+     "x": 30,
+     "y": 810,
      "inputs": {
       "SENTENCES": {
        "block": {

@@ -1,0 +1,1 @@
+True or false. Local only is Guardian's switch: then nothing but the device itself is asked, and the web blocks get no answer. Put an “if” around them, and say something better.

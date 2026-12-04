@@ -122,6 +122,13 @@
   .about input, .about textarea { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; font: inherit; }
   .about textarea#ab-readme { font: 12px/1.5 ui-monospace, Menlo, monospace; }
   .about .l { margin-top: 8px; }
+  .ab-icon { display: flex; gap: 12px; align-items: flex-start; }
+  .ab-icon img { border-radius: 12px; flex: none; }
+  .ab-icons { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+  .ab-icons button { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--line); background: var(--card);
+    font-size: 17px; line-height: 1; padding: 0; cursor: pointer; }
+  .ab-icons button.on { outline: 2px solid var(--ink); outline-offset: 1px; }
+  .ab-icons button.none { font-size: 12px; width: auto; padding: 0 8px; color: var(--ink); }
   .ab-readme { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
 
   #emkay-box { position: relative; height: clamp(330px, 58vh, 640px); flex: none; background: #000; }
@@ -363,6 +370,10 @@
       <form class="about" id="about" onsubmit="return false">
         <p class="help" id="ab-lead"></p>
         <label class="l" for="ab-name" data-t="ui.about.name"></label><input type="text" id="ab-name" maxlength="60">
+        <div class="l" data-t="ui.about.icon"></div>
+        <div class="ab-icon"><img id="ab-icon-now" alt="" width="56" height="56">
+          <div><div class="ab-icons" id="ab-symbols"></div><div class="ab-icons" id="ab-colours"></div></div></div>
+        <p class="help" id="ab-icon-help"></p>
         <label class="l" for="ab-desc" data-t="ui.about.desc"></label><textarea id="ab-desc" rows="3" data-t-ph="ui.about.desc_ph"></textarea>
         <label class="l" for="ab-examples" data-t="ui.about.examples"></label><textarea id="ab-examples" rows="4"></textarea>
         <p class="help" data-t="ui.about.examples_help"></p>

@@ -74,14 +74,15 @@
   // that starts by itself is best in the house – always on, and only one of
   // it; and one that shows something or uses the device needs an Emkay.
   const AUTO = new Set(["on_start", "every_day", "every_minutes", "on_date", "on_message", "when_home", "when_home_reading",
-    "when_ha", "when_mqtt", "when_setting_changed"].map((s) => `emkay_${s}`));
+    "when_ha", "when_mqtt", "when_setting_changed", "every_sun", "when_plans_changed", "when_online", "when_teacher_done"].map((s) => `emkay_${s}`));
   const VOICE = new Set(["when_said", "when_asked", "when_asked_any", "when_not_understood", "when_not_understood_any",
     "when_talking", "when_play", "read", "station", "featured"].map((s) => `emkay_${s}`));
   const SCREEN = new Set(["show_text", "show_picture", "show_emoji", "own_picture", "show_list", "show_titled", "show_table",
     "show_done", "show_busy", "show_countdown", "show_clock", "attention", "when_attention_tapped", "attention_clear",
     "clear_screen", "face", "own_face", "camera_show", "when_sensor", "sensor", "volume_set", "volume_change", "volume",
-    "ask", "ask_choice", "when_emkay"].map((s) => `emkay_${s}`));
-  const SPEAKS = new Set(["say", "say_one_of", "spelled", "pause", "sing", "note", "drum", "sound", "own_sound", "jam"]
+    "ask", "ask_choice", "when_emkay", "face_expression", "keep_awake", "when_note_played"].map((s) => `emkay_${s}`));
+  const SPEAKS = new Set(["say", "say_one_of", "spelled", "pause", "sing", "note", "drum", "sound", "own_sound", "jam",
+    "say_speed", "background_music", "teacher_start"]
     .map((s) => `emkay_${s}`));
   // home blocks where an empty name is "the room this Emkay stands in"
   const HERE = new Set(["home_turn", "home_set", "home_change", "home_color", "home_is_on", "home_reading"].map((s) => `emkay_${s}`));
@@ -399,8 +400,8 @@
     // README: your own (About the skill), else one made from the blocks
     const madeReadme = readme(n, project, intents, langs);
     files["README.md"] = String(project.readme || "").trim() ? project.readme.replace(/\s*$/, "\n") : madeReadme;
-    // a stand-in icon – the skill's first letter in a dashed frame – for you to replace (README says so)
-    files["icon.svg"] = standInIcon(project.title || n.name);
+    // the icon chosen under About the skill (#70) – else a stand-in: the skill's first letter in a dashed frame
+    files["icon.svg"] = chosenIcon(project.icon) || standInIcon(project.title || n.name);
     files[".gitignore"] = "__pycache__/\n*.egg-info/\nbuild/\ndist/\n";
     // VS Code (and vscode.dev) offers Emkay Code when the folder is opened
     files[".vscode/extensions.json"] = JSON.stringify({ recommendations: ["emkay-voice.emkay-code"] }, null, 2) + "\n";
@@ -461,6 +462,21 @@ ${n.module} = ["locale/**/*"]
    * The icon a new skill starts with: Emkay Dev's blue tile, a dashed frame ("make it yours") and
    * the skill's first letter – the example family of emkay-voice/design (guide/icons.md).
    */
+  /** The icons to choose from under About the skill (#70): a symbol on a colour of its own. */
+  const ICON_SYMBOLS = ["⭐", "💬", "❓", "🎲", "🎵", "🎸", "📖", "🌙", "☀️", "⏰", "📅", "🛒", "💧", "🏃", "💃", "🍳",
+    "🏠", "💡", "🌡️", "🌍", "🧮", "🐱", "🎄", "🎁", "🚀", "🤖", "❤️", "😀"];
+  const ICON_COLOURS = ["#22a7f0", "#5b7fe8", "#8f6fd8", "#d4537e", "#e0663f", "#e8a33d", "#3fb47a", "#2f8fa3", "#40454f"];
+  /** icon: {symbol, colour} – the SVG, or null when none is chosen. */
+  function chosenIcon(icon) {
+    if (!icon || !icon.symbol) return null;
+    const colour = /^#[0-9a-fA-F]{6}$/.test(icon.colour || "") ? icon.colour : ICON_COLOURS[0];
+    const symbol = String(icon.symbol).replace(/[<>&"]/g, "");
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">' +
+      `<rect width="512" height="512" rx="96" fill="${colour}"/>` +
+      '<text x="256" y="345" font-family="Noto Color Emoji, Apple Color Emoji, Segoe UI Emoji, sans-serif" font-size="270" ' +
+      `text-anchor="middle">${symbol}</text></svg>\n`;
+  }
+
   function standInIcon(title) {
     const letter = (String(title).trim().match(/\p{L}|\p{N}/u) || ["?"])[0].toUpperCase()
       .replace(/[<>&]/g, "?");
@@ -476,7 +492,8 @@ ${n.module} = ["locale/**/*"]
     // in English when the skill speaks it, as the headings are
     const lang = langs.find((l) => l === "en-US") || langs[0];
     const say = intents.map((i) => i.lines[lang][0]).filter(Boolean).map((s) => `- “${s}”`).join("\n");
-    return `# <img src='icon.svg' card_color='#22a7f0' width='50' height='50' style='vertical-align:bottom'/> ${project.title || n.name}
+    const card = (project.icon && /^#[0-9a-fA-F]{6}$/.test(project.icon.colour || "")) ? project.icon.colour : "#22a7f0";
+    return `# <img src='icon.svg' card_color='${card}' width='50' height='50' style='vertical-align:bottom'/> ${project.title || n.name}
 
 ${mainDescription(project) || "An OpenVoiceOS skill made with blocks."}
 
@@ -493,8 +510,7 @@ the Python – then the blocks no longer match, and that's fine.
 
 ## Make it yours
 
-- **The icon** – \`icon.svg\`, in a blue dashed "make it yours" frame, is a
-  stand-in. Put your own drawing there (512 × 512, SVG or PNG; a PNG is then
+- **The icon** – \`icon.svg\`${project.icon?.symbol ? ", chosen under *About the skill* in Emkay Blocks. Or" : ', in a blue dashed "make it yours" frame, is a\n  stand-in – choose one under *About the skill* in Emkay Blocks, or'} put your own drawing there (512 × 512, SVG or PNG; a PNG is then
   \`icon.png\`, so change the name here and in \`skill.json\`). The store shows it.
 - **This text** – change \`README.md\`, or write it in Emkay Blocks under
   *About the skill*. Tell people what the skill does and what to say.
@@ -542,5 +558,6 @@ Apache-2.0 (in \`pyproject.toml\`) – yours to change.
              ...(ex.skillId ? { skillId: ex.skillId } : {}) };
   }
 
-  return { skill, names, slug, example, variables, withSkillVars, varAttr, aboutIn, place, advice, reserved: () => [...SKILL_HAS] };
+  return { skill, names, slug, example, variables, withSkillVars, varAttr, aboutIn, place, advice, reserved: () => [...SKILL_HAS],
+           ICON_SYMBOLS, ICON_COLOURS, chosenIcon };
 });

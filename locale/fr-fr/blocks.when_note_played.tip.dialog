@@ -1,0 +1,1 @@
+Démarre quand une touche est jouée sur un clavier MIDI branché à l'appareil (ovos-phal-plugin-midi). Vide : n'importe quelle touche ; ou une note, comme C4. « La touche jouée » donne son nom.

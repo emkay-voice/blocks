@@ -23,7 +23,8 @@
         "when_not_understood_any",
         "when_talking",
         "keep_talking",
-        "end_talking"
+        "end_talking",
+        "assistant_says"
       ]
     },
     {
@@ -35,6 +36,7 @@
         "on_close",
         "every_day",
         "every_minutes",
+        "every_sun",
         "on_date",
         "when_emkay",
         "on_message",
@@ -49,6 +51,7 @@
         "say_one_of",
         "pause",
         "spelled",
+        "say_speed",
         "ask",
         "ask_choice",
         "yes",
@@ -76,7 +79,9 @@
         "attention_clear",
         "clear_screen",
         "face",
-        "own_face"
+        "own_face",
+        "face_expression",
+        "keep_awake"
       ],
       "media": "picture"
     },
@@ -99,7 +104,22 @@
       "colour": "#8f6fd8",
       "blocks": [
         "remember",
-        "recall"
+        "recall",
+        "happened",
+        "times_happened"
+      ]
+    },
+    {
+      "id": "plans",
+      "colour": "#a3743f",
+      "blocks": [
+        "list_add",
+        "list_remove",
+        "list_items",
+        "calendar_add",
+        "calendar_events",
+        "calendar_next",
+        "when_plans_changed"
       ]
     },
     {
@@ -122,6 +142,9 @@
         "sing",
         "jam",
         "stop_music",
+        "background_music",
+        "background_change",
+        "background_stop",
         "station",
         "when_play",
         "media_item",
@@ -130,7 +153,11 @@
         "featured",
         "read",
         "read_text",
-        "paragraph"
+        "paragraph",
+        "teacher_start",
+        "when_teacher_done",
+        "when_note_played",
+        "note_played"
       ],
       "media": "sound"
     },
@@ -183,7 +210,9 @@
         "camera_show",
         "volume_set",
         "volume_change",
-        "volume"
+        "volume",
+        "is_online",
+        "when_online"
       ]
     },
     {

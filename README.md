@@ -14,8 +14,9 @@ and the issues here for the blocks to come.
   quizzes and guessing games … plus if, repeat, numbers, text, lists and variables.
   More ways to start: *every day at*, *every few minutes*, *when Emkay starts*,
   *on a date* (a birthday, Christmas Eve), *when a message comes on the bus*,
-  *when Home Assistant says* (an automation's `ovos.send_message`), and a timer
-  (*in 5 minutes do*).
+  *when Home Assistant says* (an automation's `ovos.send_message`), *every day
+  at sunset / sunrise* (worked out in the skill from where the device is –
+  nothing fetched), and a timer (*in 5 minutes do*).
 - **More than sentences** – *When someone asks … the answer is …* makes the
   skill answer questions (common query: a question almost like yours finds it
   too), *When nobody understood* makes it a fallback, and *Something to play*
@@ -91,7 +92,33 @@ and the issues here for the blocks to come.
   kitchen*, *when Home Assistant says*) sit with the home now.
 - **The device** – its own sensors (*the device's battery*, *when the
   device's … changes*, from ovos-phal-plugin-browser), where it is and what
-  it is set to, the camera and the volume.
+  it is set to, the camera and the volume. *Emkay is local only / has the
+  internet* and *when Emkay goes local only / online again* (Guardian,
+  `ovos.local_only.*`), so a skill with web blocks can say something better
+  than nothing.
+- **Calendar and lists** – *put milk on the list shopping*, *take … off the
+  list*, *what's on the list*, *put Dentist in the calendar in 2 days at
+  16:00*, *the appointments today*, *the next appointment's name / time /
+  days until* and *when a list / the calendar changes* – through
+  [ovos-PHAL-plugin-calendar](https://github.com/emkay-voice/ovos-PHAL-plugin-calendar)
+  (`ovos.lists.*`, `ovos.calendar.*`): yours, on all your Emkays with My
+  Emkay, and the house's alongside when it lends them. [#71](https://github.com/emkay-voice/blocks/issues/71)
+- **Remember on all my Emkays** – *remember* and *what I remember* choose
+  *on all my Emkays* (the skill's settings, which My Emkay carries – the
+  newest wins) or *only here*. *Write in the logbook: workout happened* and
+  *how many times workout today / this week / in all* count what all your
+  Emkays saw together (`ovos.sync.event`, a sum that never loses one); with
+  no My Emkay the skill keeps its logbook on the device. [#71](https://github.com/emkay-voice/blocks/issues/71)
+- **Emkay's teachers and music under the voice** – *the jam band plays a
+  waltz in the background, softly* (`ovos.jamband.background.*`, as the
+  exercise coach has it), *faster / slower / softer / louder*, *stop the
+  background music*; *start the workout / the dance / the dance lesson / the
+  music lesson …* and *when the workout / the dance is done*; *when the key …
+  is played* on a MIDI keyboard. *What the house's assistant says to …*
+  asks the house's language model (a persona lent with peers). *Say …
+  slowly / fast* (SSML `<prosody>`, plain for a voice that can't),
+  *Emkay blinks / looks surprised / sleepy* (Visage) and *keep the screen
+  on*. [#72](https://github.com/emkay-voice/blocks/issues/72)
 - **Built on [Blockly](https://blockly.com)** (Apache-2.0, Raspberry Pi
   Foundation), vendored in `vendor/blockly/` – nothing is loaded from
   anyone else.
@@ -151,8 +178,9 @@ and the issues here for the blocks to come.
   `emkay-block` (like [`shared/`](shared/) here). A block from someone else
   shows all of its Python before you use it (`?block=owner/repo/x.emkay-block.json`).
 - **About the skill** – a name, what it does and example sentences per
-  language (`locale/<lang>/skill.json`), and the README – made from the
-  blocks until you change them.
+  language (`locale/<lang>/skill.json`), the icon – a symbol on a colour, or
+  the stand-in (its first letter in a dashed frame) – and the README, made
+  from the blocks until you change them.
 - **Python the real way** – the Python of your own blocks is written in VS
   Code's editor (Monaco), which knows the skill (`skill.speak`, `skill.settings`
   …) and a short list of good packages: suggestions after a dot, what a name
