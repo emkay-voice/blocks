@@ -322,5 +322,23 @@
    "gl": "O obradoiro dos elfos",
    "eu": "Iratxoen tailerra"
   }
+ },
+ {
+  "id": "cloak-of-darkness",
+  "icon": "🎭",
+  "name": {
+   "en": "Cloak of Darkness",
+   "da": "Mørkets kappe",
+   "de": "Der Mantel der Dunkelheit",
+   "nl": "De mantel van duisternis",
+   "fr": "La cape des ténèbres",
+   "es": "La capa de oscuridad",
+   "it": "Il mantello dell'oscurità",
+   "pt-br": "A capa da escuridão",
+   "pt": "A capa da escuridão",
+   "ca": "La capa de foscor",
+   "gl": "A capa da escuridade",
+   "eu": "Iluntasunaren kapa"
+  }
  }
 ]

@@ -43,7 +43,9 @@ and the issues here for the blocks to come.
   picture of your own, and the adventure music from the jam band. The skill
   hands it to [ovos-skill-adventure](https://github.com/emkay-voice/ovos-skill-adventure)
   (`ovos.adventure.register`), which plays it: "let's play" and the title.
-  The example *The elves' workshop* is a small one to start from.
+  The examples *The elves' workshop* and *Cloak of Darkness* are small ones
+  to start from. The adventure's words go into the skill as
+  `locale/<lang>/adventure.json`, flat keys OVOS Localize can translate.
 - **The home** – your own little home automations, as a skill: *turn the
   kitchen on/off*, *set the brightness / the heat / the blind*, *turn it up
   by*, colours by name, *start the scene*, and *is on*, *the temperature of*,

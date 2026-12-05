@@ -3,7 +3,7 @@
 // the jam band. The skill made of these blocks hands its adventure to the
 // adventure skill on the bus (ovos.adventure.register), which plays it:
 // "let's play <title>". The adventure is data – adventure.json and
-// adventure_texts.json in the skill – never Python.
+// locale/<lang>/adventure.json in the skill (flat keys, for OVOS Localize) – never Python.
 //
 // Its parts are the other blocks of the category: Room (with its ways out
 // and things), When you … (a rule), Hint, and a line of text. A room and a
@@ -66,7 +66,8 @@ EmkayBlocks.block({
         """Hand the adventure to the adventure skill (ovos-skill-adventure), which plays it."""
         folder = Path(__file__).parent
         adventure = json.loads((folder / "adventure.json").read_text(encoding="utf-8"))
-        texts = json.loads((folder / "adventure_texts.json").read_text(encoding="utf-8"))
+        texts = {d.name: json.loads((d / "adventure.json").read_text(encoding="utf-8"))
+                 for d in (folder / "locale").iterdir() if (d / "adventure.json").exists()}
         pictures = {}
         for room in adventure["rooms"].values():
             if room.get("picture"):
@@ -81,8 +82,9 @@ EmkayBlocks.block({
         """Its adventure goes when the skill does."""
         self.bus.emit(Message("ovos.adventure.unregister", {"id": self.skill_id}))
         super().shutdown()`],
+        // the texts as every skill keeps its words: locale/<lang>/, where OVOS Localize finds them
         files: { "adventure.json": JSON.stringify(data.adventure, null, 1) + "\n",
-                 "adventure_texts.json": JSON.stringify(data.texts, null, 1) + "\n" },
+                 ...Object.fromEntries(k.langs.map((l) => [`locale/${l}/adventure.json`, JSON.stringify(data.texts[l], null, 1) + "\n"])) },
         examples,
       };
     },
@@ -90,7 +92,7 @@ EmkayBlocks.block({
 });
 
 /**
- * The adventure's data from its blocks: {adventure: adventure.json, texts: {lang: texts}}
+ * The adventure's data from its blocks: {adventure: adventure.json, texts: {lang: flat texts}}
  * – the format in ovos-skill-adventure's ADVENTURES.md.
  */
 EmkayBlocks.adventureData = function (top, k) {
@@ -148,7 +150,7 @@ EmkayBlocks.adventureData = function (top, k) {
     adventure.start ||= id;
     const room = { exits: {} };
     if (field(r, "PICTURE")) room.picture = field(r, "PICTURE");
-    if (r.getFieldValue("DARK") === "TRUE") room.dark = true;
+    if (r.getFieldValue("DARK") === "TRUE") room.dark = cond(field(r, "DARK_WHILE")) || true;
     if (r.getFieldValue("WIN") === "TRUE") adventure.win = id;
     for (const l of langs) {
       const names = named(r, l);
@@ -179,6 +181,7 @@ EmkayBlocks.adventureData = function (top, k) {
       if (b.getFieldValue("TAKE") === "TRUE") item.take = true;
       if (b.getFieldValue("LIGHT") === "TRUE") item.light = true;
       if (b.getFieldValue("HIDDEN") === "TRUE") item.hidden = true;
+      if (b.getFieldValue("CARRIED") === "TRUE") (adventure.inventory ||= []).push(thing);
       if (field(b, "PICTURE")) item.picture = field(b, "PICTURE");
       adventure.items[thing] = item;
       for (const l of langs) {
@@ -230,5 +233,19 @@ EmkayBlocks.adventureData = function (top, k) {
   });
   for (const lang of missing) k.problems.push({ key: "ui.problem.missing_lang", lang });
   for (const key of ["music", "win_music"]) if (!adventure[key]) delete adventure[key];
-  return { adventure, texts };
+  return { adventure, texts: Object.fromEntries(langs.map((l) => [l, flat(texts[l])])) };
 };
+
+/** Texts as flat keys – room.hall.description, exit.hall.way1.names, say.rule_4 – as the adventure skill
+ *  keeps them, and OVOS Localize can translate them. */
+function flat(texts) {
+  const out = {}, one = { rooms: "room", items: "item", exits: "exit", flags: "flag", say: "say" };
+  for (const [key, value] of Object.entries(texts)) {
+    if (!one[key]) { out[key] = value; continue; }
+    for (const [id, v] of Object.entries(value)) {
+      if (key === "flags" || key === "say") out[`${one[key]}.${id}`] = v;
+      else for (const [field, x] of Object.entries(v)) out[`${one[key]}.${id}.${field}`] = x;
+    }
+  }
+  return out;
+}

@@ -1,0 +1,763 @@
+{
+ "emkayBlocks": 1,
+ "skillId": "ovos-skill-cloak-of-darkness-example.emkay-voice",
+ "title": {
+  "en": "Cloak of Darkness",
+  "da": "Mørkets kappe",
+  "de": "Der Mantel der Dunkelheit",
+  "nl": "De mantel van duisternis",
+  "fr": "La cape des ténèbres",
+  "es": "La capa de oscuridad",
+  "it": "Il mantello dell'oscurità",
+  "pt-br": "A capa da escuridão",
+  "pt": "A capa da escuridão",
+  "ca": "La capa de foscor",
+  "gl": "A capa da escuridade",
+  "eu": "Iluntasunaren kapa"
+ },
+ "description": {
+  "en": "A tiny adventure in an opera house – the classic first example of interactive fiction, after Roger Firth's Cloak of Darkness.",
+  "da": "Et lillebitte eventyr i et operahus – det klassiske første eksempel på interaktiv fiktion, efter Roger Firths Cloak of Darkness.",
+  "de": "Ein winziges Abenteuer in einem Opernhaus – das klassische erste Beispiel für interaktive Fiktion, nach Roger Firths Cloak of Darkness.",
+  "nl": "Een piepklein avontuur in een operagebouw – het klassieke eerste voorbeeld van interactieve fictie, naar Cloak of Darkness van Roger Firth.",
+  "fr": "Une toute petite aventure dans un opéra – le premier exemple classique de fiction interactive, d'après Cloak of Darkness de Roger Firth.",
+  "es": "Una aventura diminuta en un teatro de la ópera: el primer ejemplo clásico de ficción interactiva, según Cloak of Darkness de Roger Firth.",
+  "it": "Una minuscola avventura in un teatro dell'opera: il primo esempio classico di narrativa interattiva, da Cloak of Darkness di Roger Firth.",
+  "pt-br": "Uma aventura minúscula em um teatro de ópera – o primeiro exemplo clássico de ficção interativa, segundo Cloak of Darkness de Roger Firth.",
+  "pt": "Uma aventura minúscula num teatro de ópera – o primeiro exemplo clássico de ficção interativa, segundo Cloak of Darkness de Roger Firth.",
+  "ca": "Una aventura petitona en un teatre de l'òpera: el primer exemple clàssic de ficció interactiva, segons Cloak of Darkness de Roger Firth.",
+  "gl": "Unha aventura pequeniña nun teatro da ópera: o primeiro exemplo clásico de ficción interactiva, segundo Cloak of Darkness de Roger Firth.",
+  "eu": "Opera antzoki bateko abentura txiki-txiki bat: fikzio interaktiboaren lehen adibide klasikoa, Roger Firthen Cloak of Darkness-en arabera."
+ },
+ "langs": [
+  "en-US",
+  "da-DK",
+  "de-DE",
+  "nl-NL",
+  "fr-FR",
+  "es-ES",
+  "it-IT",
+  "pt-BR",
+  "pt-PT",
+  "ca-ES",
+  "gl-ES",
+  "eu-ES"
+ ],
+ "workspace": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "emkay_adventure",
+     "data": "{\"en-US\": \"Cloak of Darkness\", \"da-DK\": \"Mørkets kappe\", \"de-DE\": \"Der Mantel der Dunkelheit\", \"nl-NL\": \"De mantel van duisternis\", \"fr-FR\": \"La cape des ténèbres\", \"es-ES\": \"La capa de oscuridad\", \"it-IT\": \"Il mantello dell'oscurità\", \"pt-BR\": \"A capa da escuridão\", \"pt-PT\": \"A capa da escuridão\", \"ca-ES\": \"La capa de foscor\", \"gl-ES\": \"A capa da escuridade\", \"eu-ES\": \"Iluntasunaren kapa\"}",
+     "fields": {
+      "TEXT": "Cloak of Darkness",
+      "MUSIC": "waltz",
+      "WIN_MUSIC": "swing"
+     },
+     "inputs": {
+      "NAMES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "{\"en-US\": \"the cloak of darkness\", \"da-DK\": \"kappen\", \"de-DE\": \"der mantel der dunkelheit\", \"nl-NL\": \"de mantel van duisternis\", \"fr-FR\": \"la cape des ténèbres\", \"es-ES\": \"la capa de oscuridad\", \"it-IT\": \"il mantello dell'oscurità\", \"pt-BR\": \"a capa da escuridão\", \"pt-PT\": \"a capa da escuridão\", \"ca-ES\": \"la capa de foscor\", \"gl-ES\": \"a capa da escuridade\", \"eu-ES\": \"kapa\"}",
+        "fields": {
+         "TEXT": "the cloak of darkness"
+        },
+        "next": {
+         "block": {
+          "type": "emkay_sentence",
+          "data": "{\"en-US\": \"the opera house\", \"da-DK\": \"operahuset\", \"de-DE\": \"das opernhaus\", \"nl-NL\": \"het operagebouw\", \"fr-FR\": \"l'opéra\", \"es-ES\": \"el teatro de la ópera\", \"it-IT\": \"il teatro dell'opera\", \"pt-BR\": \"o teatro da ópera\", \"pt-PT\": \"o teatro da ópera\", \"ca-ES\": \"el teatre de l'òpera\", \"gl-ES\": \"o teatro da ópera\", \"eu-ES\": \"opera antzokia\"}",
+          "fields": {
+           "TEXT": "the opera house"
+          }
+         }
+        }
+       }
+      },
+      "INTRO": {
+       "block": {
+        "type": "emkay_adventure_line",
+        "data": "{\"en-US\": \"Hurrying through the rainy November night, you are glad to see the bright lights of the opera house.\", \"da-DK\": \"Du skynder dig gennem den regnfulde novembernat og bliver glad for at se operahusets klare lys.\", \"de-DE\": \"Du eilst durch die verregnete Novembernacht und freust dich über die hellen Lichter des Opernhauses.\", \"nl-NL\": \"Je haast je door de regenachtige novembernacht en bent blij de heldere lichten van het operagebouw te zien.\", \"fr-FR\": \"Tu te hâtes dans la nuit pluvieuse de novembre et tu es content de voir les lumières de l'opéra.\", \"es-ES\": \"Corres por la lluviosa noche de noviembre y te alegra ver las luces brillantes del teatro de la ópera.\", \"it-IT\": \"Corri nella piovosa notte di novembre e sei felice di vedere le luci del teatro dell'opera.\", \"pt-BR\": \"Você corre pela noite chuvosa de novembro e fica feliz ao ver as luzes do teatro da ópera.\", \"pt-PT\": \"Corres pela noite chuvosa de novembro e ficas contente por ver as luzes do teatro da ópera.\", \"ca-ES\": \"Corres per la nit plujosa de novembre i t'alegres de veure els llums brillants del teatre de l'òpera.\", \"gl-ES\": \"Corres pola chuviosa noite de novembro e alégraste de ver as luces brillantes do teatro da ópera.\", \"eu-ES\": \"Azaroko gau euritsuan zehar presaka zoaz, eta pozten zara opera antzokiaren argi distiratsuak ikusteaz.\"}",
+        "fields": {
+         "TEXT": "Hurrying through the rainy November night, you are glad to see the bright lights of the opera house."
+        },
+        "next": {
+         "block": {
+          "type": "emkay_adventure_line",
+          "data": "{\"en-US\": \"Odd that nobody else is about – but you haven't come all this way to admire the weather.\", \"da-DK\": \"Underligt, at der ikke er andre – men du er ikke kommet hele vejen for at beundre vejret.\", \"de-DE\": \"Seltsam, dass sonst niemand da ist – aber du bist nicht den ganzen Weg gekommen, um das Wetter zu bewundern.\", \"nl-NL\": \"Vreemd dat er verder niemand is – maar je bent niet helemaal hierheen gekomen om het weer te bewonderen.\", \"fr-FR\": \"Étrange qu'il n'y ait personne d'autre – mais tu n'es pas venu jusqu'ici pour admirer le temps qu'il fait.\", \"es-ES\": \"Qué raro que no haya nadie más, pero no has venido hasta aquí para admirar el tiempo.\", \"it-IT\": \"Strano che non ci sia nessun altro, ma non sei venuto fin qui per ammirare il tempo.\", \"pt-BR\": \"Estranho não haver mais ninguém – mas você não veio até aqui para admirar o tempo.\", \"pt-PT\": \"Estranho não haver mais ninguém – mas não vieste até aqui para admirar o tempo.\", \"ca-ES\": \"Quina cosa més estranya que no hi hagi ningú més, però no has vingut fins aquí per admirar el temps.\", \"gl-ES\": \"Que raro que non haxa ninguén máis, pero non viñeches ata aquí para admirar o tempo.\", \"eu-ES\": \"Arraroa da beste inor ez egotea – baina ez zara hona etorri eguraldia miresteko.\"}",
+          "fields": {
+           "TEXT": "Odd that nobody else is about – but you haven't come all this way to admire the weather."
+          }
+         }
+        }
+       }
+      },
+      "WIN": {
+       "block": {
+        "type": "emkay_adventure_line",
+        "data": "{\"en-US\": \"You have won!\", \"da-DK\": \"Du har vundet!\", \"de-DE\": \"Du hast gewonnen!\", \"nl-NL\": \"Je hebt gewonnen!\", \"fr-FR\": \"Tu as gagné !\", \"es-ES\": \"¡Has ganado!\", \"it-IT\": \"Hai vinto!\", \"pt-BR\": \"Você venceu!\", \"pt-PT\": \"Ganhaste!\", \"ca-ES\": \"Has guanyat!\", \"gl-ES\": \"Gañaches!\", \"eu-ES\": \"Irabazi duzu!\"}",
+        "fields": {
+         "TEXT": "You have won!"
+        },
+        "next": {
+         "block": {
+          "type": "emkay_adventure_line",
+          "data": "{\"en-US\": \"The opera house is quiet, the sawdust lies smooth – and somewhere a velvet cloak hangs patiently on its hook.\", \"da-DK\": \"Operahuset er stille, savsmuldet ligger glat – og et sted hænger en fløjlskappe tålmodigt på sin knage.\", \"de-DE\": \"Das Opernhaus ist still, das Sägemehl liegt glatt – und irgendwo hängt ein Samtmantel geduldig an seinem Haken.\", \"nl-NL\": \"Het operagebouw is stil, het zaagsel ligt glad – en ergens hangt een fluwelen mantel geduldig aan zijn haak.\", \"fr-FR\": \"L'opéra est calme, la sciure est lisse – et quelque part une cape de velours attend patiemment sur sa patère.\", \"es-ES\": \"El teatro está en silencio, el serrín está liso y, en algún lugar, una capa de terciopelo espera paciente en su gancho.\", \"it-IT\": \"Il teatro è silenzioso, la segatura è liscia e, da qualche parte, un mantello di velluto aspetta paziente sul suo gancio.\", \"pt-BR\": \"O teatro está em silêncio, a serragem está lisa – e, em algum lugar, uma capa de veludo espera paciente no seu gancho.\", \"pt-PT\": \"O teatro está em silêncio, a serradura está lisa – e, algures, uma capa de veludo espera paciente no seu cabide.\", \"ca-ES\": \"El teatre està en silenci, el serradís és llis i, en algun lloc, una capa de vellut espera pacient al seu penjador.\", \"gl-ES\": \"O teatro está en silencio, o serrín está liso e, nalgún lugar, unha capa de veludo agarda paciente no seu colgadoiro.\", \"eu-ES\": \"Antzokia isilik dago, zerrautsa leun dago – eta nonbait belusezko kapa bat pazientziaz zain dago bere esekigailuan.\"}",
+          "fields": {
+           "TEXT": "The opera house is quiet, the sawdust lies smooth – and somewhere a velvet cloak hangs patiently on its hook."
+          }
+         }
+        }
+       }
+      },
+      "PARTS": {
+       "block": {
+        "type": "emkay_adventure_room",
+        "data": "{\"en-US\": \"A spacious hall, splendidly decorated in red and gold, with glittering chandeliers overhead.\", \"da-DK\": \"En rummelig hal, pragtfuldt udsmykket i rødt og guld, med glitrende lysekroner over dig.\", \"de-DE\": \"Eine weitläufige Halle, prächtig in Rot und Gold geschmückt, mit glitzernden Kronleuchtern über dir.\", \"nl-NL\": \"Een ruime hal, prachtig versierd in rood en goud, met schitterende kroonluchters boven je.\", \"fr-FR\": \"Un vaste hall, somptueusement décoré de rouge et d'or, avec des lustres scintillants au-dessus de toi.\", \"es-ES\": \"Un amplio salón, espléndidamente decorado en rojo y oro, con relucientes lámparas de araña sobre ti.\", \"it-IT\": \"Un ampio atrio, splendidamente decorato in rosso e oro, con lampadari scintillanti sopra di te.\", \"pt-BR\": \"Um amplo salão, esplendidamente decorado em vermelho e dourado, com lustres cintilantes sobre você.\", \"pt-PT\": \"Um amplo salão, esplendidamente decorado a vermelho e dourado, com lustres cintilantes por cima de ti.\", \"ca-ES\": \"Un saló ampli, esplèndidament decorat de vermell i or, amb llums d'aranya brillants sobre teu.\", \"gl-ES\": \"Un salón amplo, espléndidamente decorado en vermello e ouro, con lámpadas de araña relucentes enriba de ti.\", \"eu-ES\": \"Areto zabal bat, gorriz eta urrez ederki apaindua, lanpara distiratsuak zure gainean dituela.\"}",
+        "fields": {
+         "TEXT": "A spacious hall, splendidly decorated in red and gold, with glittering chandeliers overhead.",
+         "ID": "foyer",
+         "PICTURE": "",
+         "DARK": false,
+         "DARK_WHILE": "",
+         "WIN": false
+        },
+        "inputs": {
+         "NAMES": {
+          "block": {
+           "type": "emkay_sentence",
+           "data": "{\"en-US\": \"foyer\", \"da-DK\": \"foyer\", \"de-DE\": \"foyer\", \"nl-NL\": \"foyer\", \"fr-FR\": \"foyer\", \"es-ES\": \"vestíbulo\", \"it-IT\": \"foyer\", \"pt-BR\": \"saguão\", \"pt-PT\": \"átrio\", \"ca-ES\": \"vestíbul\", \"gl-ES\": \"vestíbulo\", \"eu-ES\": \"atondoa\"}",
+           "fields": {
+            "TEXT": "foyer"
+           },
+           "next": {
+            "block": {
+             "type": "emkay_sentence",
+             "data": "{\"en-US\": \"the foyer of the opera house\", \"da-DK\": \"foyeren\", \"de-DE\": \"das foyer\", \"nl-NL\": \"de foyer\", \"fr-FR\": \"le foyer\", \"es-ES\": \"el vestíbulo\", \"it-IT\": \"il foyer\", \"pt-BR\": \"o saguão\", \"pt-PT\": \"o átrio\", \"ca-ES\": \"el vestíbul\", \"gl-ES\": \"o vestíbulo\", \"eu-ES\": \"atondora\"}",
+             "fields": {
+              "TEXT": "the foyer of the opera house"
+             },
+             "next": {
+              "block": {
+               "type": "emkay_sentence",
+               "data": "{\"en-US\": \"the hall\", \"da-DK\": \"operahusets foyer\", \"de-DE\": \"das foyer des opernhauses\", \"nl-NL\": \"de foyer van het operagebouw\", \"fr-FR\": \"le foyer de l'opéra\", \"es-ES\": \"el vestíbulo de la ópera\", \"it-IT\": \"il foyer del teatro\", \"pt-BR\": \"o hall\", \"pt-PT\": \"o hall\", \"ca-ES\": \"el vestíbul de l'òpera\", \"gl-ES\": \"o vestíbulo da ópera\", \"eu-ES\": \"operako atondoa\"}",
+               "fields": {
+                "TEXT": "the hall"
+               }
+              }
+             }
+            }
+           }
+          }
+         },
+         "CONTENTS": {
+          "block": {
+           "type": "emkay_adventure_exit",
+           "data": "{\"en-US\": \"A doorway leads west to the cloakroom.\", \"da-DK\": \"En døråbning fører mod vest til garderoben.\", \"de-DE\": \"Ein Durchgang führt nach Westen zur Garderobe.\", \"nl-NL\": \"Een deuropening leidt naar het westen, naar de garderobe.\", \"fr-FR\": \"Une porte mène à l'ouest, au vestiaire.\", \"es-ES\": \"Una puerta lleva al oeste, al guardarropa.\", \"it-IT\": \"Una porta conduce a ovest, al guardaroba.\", \"pt-BR\": \"Uma porta leva a oeste, ao guarda-volumes.\", \"pt-PT\": \"Uma porta leva a oeste, ao bengaleiro.\", \"ca-ES\": \"Una porta porta cap a l'oest, al guarda-roba.\", \"gl-ES\": \"Unha porta leva ao oeste, ao gardarroupa.\", \"eu-ES\": \"Ate batek mendebaldera darama, jantzitegira.\"}",
+           "fields": {
+            "TEXT": "A doorway leads west to the cloakroom.",
+            "TO": "cloakroom",
+            "LOCKED": ""
+           },
+           "inputs": {
+            "NAMES": {
+             "block": {
+              "type": "emkay_sentence",
+              "data": "{\"en-US\": \"west\", \"da-DK\": \"vest\", \"de-DE\": \"westen\", \"nl-NL\": \"west\", \"fr-FR\": \"ouest\", \"es-ES\": \"oeste\", \"it-IT\": \"ovest\", \"pt-BR\": \"oeste\", \"pt-PT\": \"oeste\", \"ca-ES\": \"oest\", \"gl-ES\": \"oeste\", \"eu-ES\": \"mendebaldera\"}",
+              "fields": {
+               "TEXT": "west"
+              },
+              "next": {
+               "block": {
+                "type": "emkay_sentence",
+                "data": "{\"en-US\": \"the doorway west\", \"da-DK\": \"døråbningen mod vest\", \"de-DE\": \"nach westen\", \"nl-NL\": \"naar het westen\", \"fr-FR\": \"vers l'ouest\", \"es-ES\": \"al oeste\", \"it-IT\": \"a ovest\", \"pt-BR\": \"para oeste\", \"pt-PT\": \"para oeste\", \"ca-ES\": \"cap a l'oest\", \"gl-ES\": \"cara ao oeste\", \"eu-ES\": \"mendebaldea\"}",
+                "fields": {
+                 "TEXT": "the doorway west"
+                }
+               }
+              }
+             }
+            }
+           },
+           "next": {
+            "block": {
+             "type": "emkay_adventure_exit",
+             "data": "{\"en-US\": \"A doorway leads south to the bar.\", \"da-DK\": \"En døråbning fører mod syd til baren.\", \"de-DE\": \"Ein Durchgang führt nach Süden zur Bar.\", \"nl-NL\": \"Een deuropening leidt naar het zuiden, naar de bar.\", \"fr-FR\": \"Une porte mène au sud, au bar.\", \"es-ES\": \"Una puerta lleva al sur, al bar.\", \"it-IT\": \"Una porta conduce a sud, al bar.\", \"pt-BR\": \"Uma porta leva a sul, ao bar.\", \"pt-PT\": \"Uma porta leva a sul, ao bar.\", \"ca-ES\": \"Una porta porta cap al sud, al bar.\", \"gl-ES\": \"Unha porta leva ao sur, ao bar.\", \"eu-ES\": \"Ate batek hegoaldera darama, tabernara.\"}",
+             "fields": {
+              "TEXT": "A doorway leads south to the bar.",
+              "TO": "bar",
+              "LOCKED": ""
+             },
+             "inputs": {
+              "NAMES": {
+               "block": {
+                "type": "emkay_sentence",
+                "data": "{\"en-US\": \"south\", \"da-DK\": \"syd\", \"de-DE\": \"süden\", \"nl-NL\": \"zuid\", \"fr-FR\": \"sud\", \"es-ES\": \"sur\", \"it-IT\": \"sud\", \"pt-BR\": \"sul\", \"pt-PT\": \"sul\", \"ca-ES\": \"sud\", \"gl-ES\": \"sur\", \"eu-ES\": \"hegoaldera\"}",
+                "fields": {
+                 "TEXT": "south"
+                },
+                "next": {
+                 "block": {
+                  "type": "emkay_sentence",
+                  "data": "{\"en-US\": \"the doorway south\", \"da-DK\": \"døråbningen mod syd\", \"de-DE\": \"nach süden\", \"nl-NL\": \"naar het zuiden\", \"fr-FR\": \"vers le sud\", \"es-ES\": \"al sur\", \"it-IT\": \"a sud\", \"pt-BR\": \"para sul\", \"pt-PT\": \"para sul\", \"ca-ES\": \"cap al sud\", \"gl-ES\": \"cara ao sur\", \"eu-ES\": \"hegoaldea\"}",
+                  "fields": {
+                   "TEXT": "the doorway south"
+                  }
+                 }
+                }
+               }
+              }
+             },
+             "next": {
+              "block": {
+               "type": "emkay_adventure_exit",
+               "data": "{\"en-US\": \"The entrance from the street is to the north.\", \"da-DK\": \"Indgangen fra gaden er mod nord.\", \"de-DE\": \"Der Eingang von der Straße liegt im Norden.\", \"nl-NL\": \"De ingang vanaf de straat is in het noorden.\", \"fr-FR\": \"L'entrée depuis la rue est au nord.\", \"es-ES\": \"La entrada desde la calle está al norte.\", \"it-IT\": \"L'ingresso dalla strada è a nord.\", \"pt-BR\": \"A entrada da rua fica a norte.\", \"pt-PT\": \"A entrada da rua fica a norte.\", \"ca-ES\": \"L'entrada des del carrer és al nord.\", \"gl-ES\": \"A entrada desde a rúa está ao norte.\", \"eu-ES\": \"Kaleko sarrera iparraldean dago.\"}",
+               "fields": {
+                "TEXT": "The entrance from the street is to the north.",
+                "TO": "street",
+                "LOCKED": "never"
+               },
+               "inputs": {
+                "NAMES": {
+                 "block": {
+                  "type": "emkay_sentence",
+                  "data": "{\"en-US\": \"north\", \"da-DK\": \"nord\", \"de-DE\": \"norden\", \"nl-NL\": \"noord\", \"fr-FR\": \"nord\", \"es-ES\": \"norte\", \"it-IT\": \"nord\", \"pt-BR\": \"norte\", \"pt-PT\": \"norte\", \"ca-ES\": \"nord\", \"gl-ES\": \"norte\", \"eu-ES\": \"iparraldera\"}",
+                  "fields": {
+                   "TEXT": "north"
+                  },
+                  "next": {
+                   "block": {
+                    "type": "emkay_sentence",
+                    "data": "{\"en-US\": \"outside\", \"da-DK\": \"udenfor\", \"de-DE\": \"nach norden\", \"nl-NL\": \"naar het noorden\", \"fr-FR\": \"vers le nord\", \"es-ES\": \"al norte\", \"it-IT\": \"a nord\", \"pt-BR\": \"para norte\", \"pt-PT\": \"para norte\", \"ca-ES\": \"cap al nord\", \"gl-ES\": \"cara ao norte\", \"eu-ES\": \"iparraldea\"}",
+                    "fields": {
+                     "TEXT": "outside"
+                    },
+                    "next": {
+                     "block": {
+                      "type": "emkay_sentence",
+                      "data": "{\"en-US\": \"out\", \"da-DK\": \"ud\", \"de-DE\": \"raus\", \"nl-NL\": \"naar buiten\", \"fr-FR\": \"dehors\", \"es-ES\": \"fuera\", \"it-IT\": \"fuori\", \"pt-BR\": \"para fora\", \"pt-PT\": \"para fora\", \"ca-ES\": \"fora\", \"gl-ES\": \"fóra\", \"eu-ES\": \"kanpora\"}",
+                      "fields": {
+                       "TEXT": "out"
+                      },
+                      "next": {
+                       "block": {
+                        "type": "emkay_sentence",
+                        "data": "{\"en-US\": \"the entrance\", \"da-DK\": \"indgangen\", \"de-DE\": \"nach draußen\", \"nl-NL\": \"de ingang\", \"fr-FR\": \"l'entrée\", \"es-ES\": \"la entrada\", \"it-IT\": \"l'ingresso\", \"pt-BR\": \"a entrada\", \"pt-PT\": \"a entrada\", \"ca-ES\": \"l'entrada\", \"gl-ES\": \"a entrada\", \"eu-ES\": \"sarrera\"}",
+                        "fields": {
+                         "TEXT": "the entrance"
+                        }
+                       }
+                      }
+                     }
+                    }
+                   }
+                  }
+                 }
+                },
+                "LOCKED_SAY": {
+                 "block": {
+                  "type": "emkay_adventure_line",
+                  "data": "{\"en-US\": \"You've only just arrived, and besides, the weather outside seems to be getting worse.\", \"da-DK\": \"Du er lige kommet, og desuden ser vejret udenfor ud til at blive værre.\", \"de-DE\": \"Du bist gerade erst angekommen, und außerdem scheint das Wetter draußen schlimmer zu werden.\", \"nl-NL\": \"Je bent er net, en bovendien lijkt het weer buiten slechter te worden.\", \"fr-FR\": \"Tu viens juste d'arriver, et en plus le temps dehors semble empirer.\", \"es-ES\": \"Acabas de llegar y, además, el tiempo fuera parece empeorar.\", \"it-IT\": \"Sei appena arrivato e, per giunta, il tempo fuori sembra peggiorare.\", \"pt-BR\": \"Você acabou de chegar e, além disso, o tempo lá fora parece piorar.\", \"pt-PT\": \"Acabaste de chegar e, além disso, o tempo lá fora parece piorar.\", \"ca-ES\": \"Acabes d'arribar i, a més, sembla que el temps fora empitjora.\", \"gl-ES\": \"Acabas de chegar e, ademais, o tempo fóra parece empeorar.\", \"eu-ES\": \"Iritsi berria zara, eta gainera kanpoko eguraldia okertzen ari dela dirudi.\"}",
+                  "fields": {
+                   "TEXT": "You've only just arrived, and besides, the weather outside seems to be getting worse."
+                  }
+                 }
+                }
+               },
+               "next": {
+                "block": {
+                 "type": "emkay_adventure_thing",
+                 "data": "{\"en-US\": \"A handsome cloak of velvet trimmed with satin, slightly spattered with raindrops. Its blackness is so deep that it almost seems to suck the light from the room.\", \"da-DK\": \"En flot kappe af fløjl med satinkant, let plettet af regndråber. Den er så dybt sort, at den næsten suger lyset ud af rummet.\", \"de-DE\": \"Ein schöner Samtmantel mit Satinbesatz, ein wenig von Regentropfen gesprenkelt. Er ist so tiefschwarz, dass er das Licht fast aus dem Raum zu saugen scheint.\", \"nl-NL\": \"Een mooie mantel van fluweel met satijnen rand, een beetje bespat met regendruppels. Hij is zo diep zwart dat hij bijna het licht uit de kamer lijkt te zuigen.\", \"fr-FR\": \"Une belle cape de velours bordée de satin, un peu mouchetée de pluie. Elle est d'un noir si profond qu'elle semble presque aspirer la lumière de la pièce.\", \"es-ES\": \"Una bonita capa de terciopelo ribeteada de satén, un poco salpicada de lluvia. Es tan negra que casi parece absorber la luz de la habitación.\", \"it-IT\": \"Un bel mantello di velluto bordato di raso, un po' spruzzato di pioggia. È così nero che sembra quasi risucchiare la luce dalla stanza.\", \"pt-BR\": \"Uma bela capa de veludo debruada de cetim, um pouco salpicada de chuva. É tão negra que quase parece sugar a luz da sala.\", \"pt-PT\": \"Uma bela capa de veludo debruada de cetim, um pouco salpicada de chuva. É tão negra que quase parece sugar a luz da sala.\", \"ca-ES\": \"Una bonica capa de vellut ribetejada de setí, una mica esquitxada de pluja. És tan negra que sembla que xucli la llum de l'habitació.\", \"gl-ES\": \"Unha bonita capa de veludo debruada de cetín, un pouco salpicada de chuvia. É tan negra que case parece absorber a luz do cuarto.\", \"eu-ES\": \"Belusezko kapa eder bat, satinezko ertzarekin, euri tantaz pixka bat zipriztindua. Hain da beltza, ezen gelako argia xurgatzen duela dirudien.\"}",
+                 "fields": {
+                  "TEXT": "A handsome cloak of velvet trimmed with satin, slightly spattered with raindrops. Its blackness is so deep that it almost seems to suck the light from the room.",
+                  "ID": "cloak",
+                  "PICTURE": "",
+                  "TAKE": true,
+                  "LIGHT": false,
+                  "HIDDEN": false,
+                  "CARRIED": true
+                 },
+                 "inputs": {
+                  "NAMES": {
+                   "block": {
+                    "type": "emkay_sentence",
+                    "data": "{\"en-US\": \"cloak\", \"da-DK\": \"kappen\", \"de-DE\": \"mantel\", \"nl-NL\": \"mantel\", \"fr-FR\": \"cape\", \"es-ES\": \"capa\", \"it-IT\": \"mantello\", \"pt-BR\": \"capa\", \"pt-PT\": \"capa\", \"ca-ES\": \"capa\", \"gl-ES\": \"capa\", \"eu-ES\": \"kapa\"}",
+                    "fields": {
+                     "TEXT": "cloak"
+                    },
+                    "next": {
+                     "block": {
+                      "type": "emkay_sentence",
+                      "data": "{\"en-US\": \"velvet cloak\", \"da-DK\": \"fløjlskappen\", \"de-DE\": \"den mantel\", \"nl-NL\": \"de fluwelen mantel\", \"fr-FR\": \"la cape\", \"es-ES\": \"la capa\", \"it-IT\": \"il mantello\", \"pt-BR\": \"a capa\", \"pt-PT\": \"a capa\", \"ca-ES\": \"la capa\", \"gl-ES\": \"a capa\", \"eu-ES\": \"belusezko kapa\"}",
+                      "fields": {
+                       "TEXT": "velvet cloak"
+                      },
+                      "next": {
+                       "block": {
+                        "type": "emkay_sentence",
+                        "data": "{\"en-US\": \"the velvet cloak\", \"da-DK\": \"min kappe\", \"de-DE\": \"samtmantel\", \"nl-NL\": \"mijn mantel\", \"fr-FR\": \"la cape de velours\", \"es-ES\": \"la capa de terciopelo\", \"it-IT\": \"il mantello di velluto\", \"pt-BR\": \"a capa de veludo\", \"pt-PT\": \"a capa de veludo\", \"ca-ES\": \"la capa de vellut\", \"gl-ES\": \"a capa de veludo\", \"eu-ES\": \"nire kapa\"}",
+                        "fields": {
+                         "TEXT": "the velvet cloak"
+                        }
+                       }
+                      }
+                     }
+                    }
+                   }
+                  },
+                  "LOOK": {
+                   "block": {
+                    "type": "emkay_adventure_line",
+                    "data": "{\"en-US\": \"A handsome cloak of velvet trimmed with satin, slightly spattered with raindrops. Its blackness is so deep that it almost seems to suck the light from the room.\", \"da-DK\": \"En flot kappe af fløjl med satinkant, let plettet af regndråber. Den er så dybt sort, at den næsten suger lyset ud af rummet.\", \"de-DE\": \"Ein schöner Samtmantel mit Satinbesatz, ein wenig von Regentropfen gesprenkelt. Er ist so tiefschwarz, dass er das Licht fast aus dem Raum zu saugen scheint.\", \"nl-NL\": \"Een mooie mantel van fluweel met satijnen rand, een beetje bespat met regendruppels. Hij is zo diep zwart dat hij bijna het licht uit de kamer lijkt te zuigen.\", \"fr-FR\": \"Une belle cape de velours bordée de satin, un peu mouchetée de pluie. Elle est d'un noir si profond qu'elle semble presque aspirer la lumière de la pièce.\", \"es-ES\": \"Una bonita capa de terciopelo ribeteada de satén, un poco salpicada de lluvia. Es tan negra que casi parece absorber la luz de la habitación.\", \"it-IT\": \"Un bel mantello di velluto bordato di raso, un po' spruzzato di pioggia. È così nero che sembra quasi risucchiare la luce dalla stanza.\", \"pt-BR\": \"Uma bela capa de veludo debruada de cetim, um pouco salpicada de chuva. É tão negra que quase parece sugar a luz da sala.\", \"pt-PT\": \"Uma bela capa de veludo debruada de cetim, um pouco salpicada de chuva. É tão negra que quase parece sugar a luz da sala.\", \"ca-ES\": \"Una bonica capa de vellut ribetejada de setí, una mica esquitxada de pluja. És tan negra que sembla que xucli la llum de l'habitació.\", \"gl-ES\": \"Unha bonita capa de veludo debruada de cetín, un pouco salpicada de chuvia. É tan negra que case parece absorber a luz do cuarto.\", \"eu-ES\": \"Belusezko kapa eder bat, satinezko ertzarekin, euri tantaz pixka bat zipriztindua. Hain da beltza, ezen gelako argia xurgatzen duela dirudien.\"}",
+                    "fields": {
+                     "TEXT": "A handsome cloak of velvet trimmed with satin, slightly spattered with raindrops. Its blackness is so deep that it almost seems to suck the light from the room."
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "next": {
+         "block": {
+          "type": "emkay_adventure_room",
+          "data": "{\"en-US\": \"The walls of this small room were clearly once lined with hooks, though now only one remains.\", \"da-DK\": \"Væggene i det lille rum har engang været fulde af knager, men nu er der kun én tilbage.\", \"de-DE\": \"An den Wänden dieses kleinen Raums hingen einmal viele Haken, jetzt ist nur noch einer übrig.\", \"nl-NL\": \"De muren van dit kleine kamertje hingen ooit vol haken, maar nu is er nog maar één over.\", \"fr-FR\": \"Les murs de cette petite pièce étaient autrefois couverts de patères, mais il n'en reste qu'une.\", \"es-ES\": \"Las paredes de este cuartito estuvieron llenas de ganchos, pero ahora solo queda uno.\", \"it-IT\": \"Le pareti di questa stanzetta un tempo erano piene di ganci, ma ora ne resta uno solo.\", \"pt-BR\": \"As paredes desta salinha já estiveram cheias de ganchos, mas agora só resta um.\", \"pt-PT\": \"As paredes desta salinha já estiveram cheias de cabides, mas agora só resta um.\", \"ca-ES\": \"Les parets d'aquesta cambreta eren plenes de penjadors, però ara només en queda un.\", \"gl-ES\": \"As paredes deste cuartiño estiveron cheas de colgadoiros, pero agora só queda un.\", \"eu-ES\": \"Gela txiki honetako hormak esekigailuz beteta zeuden garai batean, baina orain bakarra geratzen da.\"}",
+          "fields": {
+           "TEXT": "The walls of this small room were clearly once lined with hooks, though now only one remains.",
+           "ID": "cloakroom",
+           "PICTURE": "",
+           "DARK": false,
+           "DARK_WHILE": "",
+           "WIN": false
+          },
+          "inputs": {
+           "NAMES": {
+            "block": {
+             "type": "emkay_sentence",
+             "data": "{\"en-US\": \"cloakroom\", \"da-DK\": \"garderoben\", \"de-DE\": \"garderobe\", \"nl-NL\": \"garderobe\", \"fr-FR\": \"vestiaire\", \"es-ES\": \"guardarropa\", \"it-IT\": \"guardaroba\", \"pt-BR\": \"guarda-volumes\", \"pt-PT\": \"bengaleiro\", \"ca-ES\": \"guarda-roba\", \"gl-ES\": \"gardarroupa\", \"eu-ES\": \"jantzitegia\"}",
+             "fields": {
+              "TEXT": "cloakroom"
+             }
+            }
+           },
+           "CONTENTS": {
+            "block": {
+             "type": "emkay_adventure_exit",
+             "data": "{\"en-US\": \"The way back to the foyer is east.\", \"da-DK\": \"Vejen tilbage til foyeren er mod øst.\", \"de-DE\": \"Der Weg zurück ins Foyer ist im Osten.\", \"nl-NL\": \"De weg terug naar de foyer is in het oosten.\", \"fr-FR\": \"Le chemin du foyer est à l'est.\", \"es-ES\": \"El camino de vuelta al vestíbulo está al este.\", \"it-IT\": \"La strada per tornare al foyer è a est.\", \"pt-BR\": \"O caminho de volta ao saguão fica a leste.\", \"pt-PT\": \"O caminho de volta ao átrio fica a este.\", \"ca-ES\": \"El camí de tornada al vestíbul és a l'est.\", \"gl-ES\": \"O camiño de volta ao vestíbulo está ao leste.\", \"eu-ES\": \"Atondora itzultzeko bidea ekialdean dago.\"}",
+             "fields": {
+              "TEXT": "The way back to the foyer is east.",
+              "TO": "foyer",
+              "LOCKED": ""
+             },
+             "inputs": {
+              "NAMES": {
+               "block": {
+                "type": "emkay_sentence",
+                "data": "{\"en-US\": \"east\", \"da-DK\": \"øst\", \"de-DE\": \"osten\", \"nl-NL\": \"oost\", \"fr-FR\": \"est\", \"es-ES\": \"este\", \"it-IT\": \"est\", \"pt-BR\": \"leste\", \"pt-PT\": \"este\", \"ca-ES\": \"est\", \"gl-ES\": \"leste\", \"eu-ES\": \"ekialdera\"}",
+                "fields": {
+                 "TEXT": "east"
+                },
+                "next": {
+                 "block": {
+                  "type": "emkay_sentence",
+                  "data": "{\"en-US\": \"back\", \"da-DK\": \"tilbage\", \"de-DE\": \"nach osten\", \"nl-NL\": \"naar het oosten\", \"fr-FR\": \"vers l'est\", \"es-ES\": \"al este\", \"it-IT\": \"a est\", \"pt-BR\": \"para leste\", \"pt-PT\": \"para este\", \"ca-ES\": \"cap a l'est\", \"gl-ES\": \"cara ao leste\", \"eu-ES\": \"ekialdea\"}",
+                  "fields": {
+                   "TEXT": "back"
+                  },
+                  "next": {
+                   "block": {
+                    "type": "emkay_sentence",
+                    "data": "{\"en-US\": \"out\", \"da-DK\": \"ud\", \"de-DE\": \"zurück\", \"nl-NL\": \"terug\", \"fr-FR\": \"retour\", \"es-ES\": \"atrás\", \"it-IT\": \"indietro\", \"pt-BR\": \"voltar\", \"pt-PT\": \"voltar\", \"ca-ES\": \"enrere\", \"gl-ES\": \"atrás\", \"eu-ES\": \"atzera\"}",
+                    "fields": {
+                     "TEXT": "out"
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             },
+             "next": {
+              "block": {
+               "type": "emkay_adventure_thing",
+               "data": "{\"en-US\": \"A small brass hook is screwed to the wall.\", \"da-DK\": \"En lille messingknage er skruet fast i væggen.\", \"de-DE\": \"Ein kleiner Messinghaken ist an die Wand geschraubt.\", \"nl-NL\": \"Er is een kleine koperen haak aan de muur geschroefd.\", \"fr-FR\": \"Une petite patère en laiton est vissée au mur.\", \"es-ES\": \"Hay un pequeño gancho de latón atornillado a la pared.\", \"it-IT\": \"Un piccolo gancio d'ottone è avvitato al muro.\", \"pt-BR\": \"Um pequeno gancho de latão está parafusado na parede.\", \"pt-PT\": \"Um pequeno cabide de latão está aparafusado à parede.\", \"ca-ES\": \"Hi ha un petit penjador de llautó cargolat a la paret.\", \"gl-ES\": \"Hai un pequeno colgadoiro de latón aparafusado á parede.\", \"eu-ES\": \"Letoizko esekigailu txiki bat dago hormari torlojuz lotuta.\"}",
+               "fields": {
+                "TEXT": "A small brass hook is screwed to the wall.",
+                "ID": "hook",
+                "PICTURE": "",
+                "TAKE": false,
+                "LIGHT": false,
+                "HIDDEN": false,
+                "CARRIED": false
+               },
+               "inputs": {
+                "NAMES": {
+                 "block": {
+                  "type": "emkay_sentence",
+                  "data": "{\"en-US\": \"hook\", \"da-DK\": \"knagen\", \"de-DE\": \"haken\", \"nl-NL\": \"haak\", \"fr-FR\": \"patère\", \"es-ES\": \"gancho\", \"it-IT\": \"gancio\", \"pt-BR\": \"gancho\", \"pt-PT\": \"cabide\", \"ca-ES\": \"penjador\", \"gl-ES\": \"colgadoiro\", \"eu-ES\": \"esekigailua\"}",
+                  "fields": {
+                   "TEXT": "hook"
+                  },
+                  "next": {
+                   "block": {
+                    "type": "emkay_sentence",
+                    "data": "{\"en-US\": \"the brass hook\", \"da-DK\": \"messingknagen\", \"de-DE\": \"den haken\", \"nl-NL\": \"de koperen haak\", \"fr-FR\": \"la patère\", \"es-ES\": \"el gancho\", \"it-IT\": \"il gancio\", \"pt-BR\": \"o gancho\", \"pt-PT\": \"o cabide\", \"ca-ES\": \"el penjador\", \"gl-ES\": \"o colgadoiro\", \"eu-ES\": \"esekigailuan\"}",
+                    "fields": {
+                     "TEXT": "the brass hook"
+                    },
+                    "next": {
+                     "block": {
+                      "type": "emkay_sentence",
+                      "data": "{\"en-US\": \"peg\", \"da-DK\": \"krogen\", \"de-DE\": \"messinghaken\", \"nl-NL\": \"kapstok\", \"fr-FR\": \"le crochet\", \"es-ES\": \"el colgador\", \"it-IT\": \"l'appendiabiti\", \"pt-BR\": \"o cabide\", \"pt-PT\": \"o gancho\", \"ca-ES\": \"el ganxo\", \"gl-ES\": \"o gancho\", \"eu-ES\": \"kakoa\"}",
+                      "fields": {
+                       "TEXT": "peg"
+                      }
+                     }
+                    }
+                   }
+                  }
+                 }
+                },
+                "LOOK": {
+                 "block": {
+                  "type": "emkay_adventure_line",
+                  "data": "{\"en-US\": \"Just a small brass hook, screwed to the wall.\", \"da-DK\": \"Bare en lille messingknage, skruet fast i væggen.\", \"de-DE\": \"Nur ein kleiner Messinghaken, an die Wand geschraubt.\", \"nl-NL\": \"Gewoon een kleine koperen haak, aan de muur geschroefd.\", \"fr-FR\": \"Juste une petite patère en laiton, vissée au mur.\", \"es-ES\": \"Solo un pequeño gancho de latón atornillado a la pared.\", \"it-IT\": \"Solo un piccolo gancio d'ottone avvitato al muro.\", \"pt-BR\": \"Só um pequeno gancho de latão parafusado na parede.\", \"pt-PT\": \"Só um pequeno cabide de latão aparafusado à parede.\", \"ca-ES\": \"Només un petit penjador de llautó cargolat a la paret.\", \"gl-ES\": \"Só un pequeno colgadoiro de latón aparafusado á parede.\", \"eu-ES\": \"Letoizko esekigailu txiki bat besterik ez, hormari torlojuz lotua.\"}",
+                  "fields": {
+                   "TEXT": "Just a small brass hook, screwed to the wall."
+                  }
+                 }
+                }
+               },
+               "next": {
+                "block": {
+                 "type": "emkay_adventure_thing",
+                 "data": "{\"en-US\": \"Your velvet cloak hangs on the hook.\", \"da-DK\": \"Din fløjlskappe hænger på knagen.\", \"de-DE\": \"Dein Samtmantel hängt am Haken.\", \"nl-NL\": \"Je fluwelen mantel hangt aan de haak.\", \"fr-FR\": \"Ta cape de velours est accrochée à la patère.\", \"es-ES\": \"Tu capa de terciopelo cuelga del gancho.\", \"it-IT\": \"Il tuo mantello di velluto è appeso al gancio.\", \"pt-BR\": \"Sua capa de veludo está pendurada no gancho.\", \"pt-PT\": \"A tua capa de veludo está pendurada no cabide.\", \"ca-ES\": \"La teva capa de vellut penja del penjador.\", \"gl-ES\": \"A túa capa de veludo colga do colgadoiro.\", \"eu-ES\": \"Zure belusezko kapa esekigailuan dago zintzilik.\"}",
+                 "fields": {
+                  "TEXT": "Your velvet cloak hangs on the hook.",
+                  "ID": "hung",
+                  "PICTURE": "",
+                  "TAKE": false,
+                  "LIGHT": false,
+                  "HIDDEN": true,
+                  "CARRIED": false
+                 },
+                 "inputs": {
+                  "NAMES": {
+                   "block": {
+                    "type": "emkay_sentence",
+                    "data": "{\"en-US\": \"the cloak on the hook\", \"da-DK\": \"kappen på knagen\", \"de-DE\": \"der mantel am haken\", \"nl-NL\": \"de mantel aan de haak\", \"fr-FR\": \"la cape sur la patère\", \"es-ES\": \"la capa en el gancho\", \"it-IT\": \"il mantello sul gancio\", \"pt-BR\": \"a capa no gancho\", \"pt-PT\": \"a capa no cabide\", \"ca-ES\": \"la capa al penjador\", \"gl-ES\": \"a capa no colgadoiro\", \"eu-ES\": \"kapa esekigailuan\"}",
+                    "fields": {
+                     "TEXT": "the cloak on the hook"
+                    }
+                   }
+                  },
+                  "LOOK": {
+                   "block": {
+                    "type": "emkay_adventure_line",
+                    "data": "{\"en-US\": \"Your velvet cloak hangs on the hook, quietly soaking up the light.\", \"da-DK\": \"Din fløjlskappe hænger på knagen og suger stille lyset til sig.\", \"de-DE\": \"Dein Samtmantel hängt am Haken und saugt still das Licht auf.\", \"nl-NL\": \"Je fluwelen mantel hangt aan de haak en zuigt stilletjes het licht op.\", \"fr-FR\": \"Ta cape de velours est accrochée à la patère et absorbe doucement la lumière.\", \"es-ES\": \"Tu capa de terciopelo cuelga del gancho y absorbe la luz en silencio.\", \"it-IT\": \"Il tuo mantello di velluto è appeso al gancio e assorbe la luce in silenzio.\", \"pt-BR\": \"Sua capa de veludo está pendurada no gancho, absorvendo a luz em silêncio.\", \"pt-PT\": \"A tua capa de veludo está pendurada no cabide, a absorver a luz em silêncio.\", \"ca-ES\": \"La teva capa de vellut penja del penjador i xucla la llum en silenci.\", \"gl-ES\": \"A túa capa de veludo colga do colgadoiro e absorbe a luz en silencio.\", \"eu-ES\": \"Zure belusezko kapa esekigailuan dago zintzilik, argia isilean xurgatzen.\"}",
+                    "fields": {
+                     "TEXT": "Your velvet cloak hangs on the hook, quietly soaking up the light."
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          },
+          "next": {
+           "block": {
+            "type": "emkay_adventure_room",
+            "data": "{\"en-US\": \"The bar, much rougher than you'd have guessed after the splendour of the foyer.\", \"da-DK\": \"Baren, langt mere rå, end man skulle tro efter foyerens pragt.\", \"de-DE\": \"Die Bar, viel rauer, als man nach der Pracht des Foyers denken würde.\", \"nl-NL\": \"De bar, veel ruiger dan je na de pracht van de foyer zou denken.\", \"fr-FR\": \"Le bar, bien plus rustique qu'on ne l'aurait cru après la splendeur du foyer.\", \"es-ES\": \"El bar, mucho más tosco de lo que esperarías tras el esplendor del vestíbulo.\", \"it-IT\": \"Il bar, molto più rozzo di quanto penseresti dopo lo splendore del foyer.\", \"pt-BR\": \"O bar, muito mais rústico do que se imaginaria depois do esplendor do saguão.\", \"pt-PT\": \"O bar, muito mais rústico do que se imaginaria depois do esplendor do átrio.\", \"ca-ES\": \"El bar, molt més rústec del que diries després de l'esplendor del vestíbul.\", \"gl-ES\": \"O bar, moito máis tosco do que agardarías tras o esplendor do vestíbulo.\", \"eu-ES\": \"Taberna, atondoaren distiraren ondoren espero zitekeena baino askoz zakarragoa.\"}",
+            "fields": {
+             "TEXT": "The bar, much rougher than you'd have guessed after the splendour of the foyer.",
+             "ID": "bar",
+             "PICTURE": "",
+             "DARK": true,
+             "DARK_WHILE": "cloak",
+             "WIN": false
+            },
+            "inputs": {
+             "NAMES": {
+              "block": {
+               "type": "emkay_sentence",
+               "data": "{\"en-US\": \"bar\", \"da-DK\": \"baren\", \"de-DE\": \"bar\", \"nl-NL\": \"bar\", \"fr-FR\": \"bar\", \"es-ES\": \"bar\", \"it-IT\": \"bar\", \"pt-BR\": \"bar\", \"pt-PT\": \"bar\", \"ca-ES\": \"bar\", \"gl-ES\": \"bar\", \"eu-ES\": \"taberna\"}",
+               "fields": {
+                "TEXT": "bar"
+               }
+              }
+             },
+             "CONTENTS": {
+              "block": {
+               "type": "emkay_adventure_exit",
+               "data": "{\"en-US\": \"The foyer is back to the north.\", \"da-DK\": \"Foyeren ligger tilbage mod nord.\", \"de-DE\": \"Das Foyer liegt zurück im Norden.\", \"nl-NL\": \"De foyer ligt terug in het noorden.\", \"fr-FR\": \"Le foyer est au nord.\", \"es-ES\": \"El vestíbulo queda al norte.\", \"it-IT\": \"Il foyer è di nuovo a nord.\", \"pt-BR\": \"O saguão fica de volta ao norte.\", \"pt-PT\": \"O átrio fica de volta a norte.\", \"ca-ES\": \"El vestíbul queda al nord.\", \"gl-ES\": \"O vestíbulo queda ao norte.\", \"eu-ES\": \"Atondoa iparraldean dago berriro.\"}",
+               "fields": {
+                "TEXT": "The foyer is back to the north.",
+                "TO": "foyer",
+                "LOCKED": ""
+               },
+               "inputs": {
+                "NAMES": {
+                 "block": {
+                  "type": "emkay_sentence",
+                  "data": "{\"en-US\": \"north\", \"da-DK\": \"nord\", \"de-DE\": \"norden\", \"nl-NL\": \"noord\", \"fr-FR\": \"nord\", \"es-ES\": \"norte\", \"it-IT\": \"nord\", \"pt-BR\": \"norte\", \"pt-PT\": \"norte\", \"ca-ES\": \"nord\", \"gl-ES\": \"norte\", \"eu-ES\": \"iparraldera\"}",
+                  "fields": {
+                   "TEXT": "north"
+                  },
+                  "next": {
+                   "block": {
+                    "type": "emkay_sentence",
+                    "data": "{\"en-US\": \"back\", \"da-DK\": \"tilbage\", \"de-DE\": \"nach norden\", \"nl-NL\": \"naar het noorden\", \"fr-FR\": \"vers le nord\", \"es-ES\": \"al norte\", \"it-IT\": \"a nord\", \"pt-BR\": \"para norte\", \"pt-PT\": \"para norte\", \"ca-ES\": \"cap al nord\", \"gl-ES\": \"cara ao norte\", \"eu-ES\": \"iparraldea\"}",
+                    "fields": {
+                     "TEXT": "back"
+                    },
+                    "next": {
+                     "block": {
+                      "type": "emkay_sentence",
+                      "data": "{\"en-US\": \"out\", \"da-DK\": \"ud\", \"de-DE\": \"zurück\", \"nl-NL\": \"terug\", \"fr-FR\": \"retour\", \"es-ES\": \"atrás\", \"it-IT\": \"indietro\", \"pt-BR\": \"voltar\", \"pt-PT\": \"voltar\", \"ca-ES\": \"enrere\", \"gl-ES\": \"atrás\", \"eu-ES\": \"atzera\"}",
+                      "fields": {
+                       "TEXT": "out"
+                      }
+                     }
+                    }
+                   }
+                  }
+                 }
+                }
+               },
+               "next": {
+                "block": {
+                 "type": "emkay_adventure_thing",
+                 "data": "{\"en-US\": \"There seems to be some sort of message scrawled in the sawdust on the floor.\", \"da-DK\": \"Der lader til at være en slags besked skrevet i savsmuldet på gulvet.\", \"de-DE\": \"Im Sägemehl auf dem Boden scheint eine Art Nachricht zu stehen.\", \"nl-NL\": \"Er lijkt een soort boodschap in het zaagsel op de vloer gekrabbeld te staan.\", \"fr-FR\": \"On dirait qu'une sorte de message est griffonné dans la sciure du sol.\", \"es-ES\": \"Parece que hay una especie de mensaje garabateado en el serrín del suelo.\", \"it-IT\": \"Sembra che ci sia una specie di messaggio scarabocchiato nella segatura sul pavimento.\", \"pt-BR\": \"Parece haver uma espécie de mensagem rabiscada na serragem do chão.\", \"pt-PT\": \"Parece haver uma espécie de mensagem rabiscada na serradura do chão.\", \"ca-ES\": \"Sembla que hi ha una mena de missatge gargotejat al serradís del terra.\", \"gl-ES\": \"Semella que hai unha especie de mensaxe garabatada no serrín do chan.\", \"eu-ES\": \"Badirudi lurreko zerrautsean mezu moduko bat idatzita dagoela.\"}",
+                 "fields": {
+                  "TEXT": "There seems to be some sort of message scrawled in the sawdust on the floor.",
+                  "ID": "message",
+                  "PICTURE": "",
+                  "TAKE": false,
+                  "LIGHT": false,
+                  "HIDDEN": false,
+                  "CARRIED": false
+                 },
+                 "inputs": {
+                  "NAMES": {
+                   "block": {
+                    "type": "emkay_sentence",
+                    "data": "{\"en-US\": \"message\", \"da-DK\": \"beskeden\", \"de-DE\": \"nachricht\", \"nl-NL\": \"boodschap\", \"fr-FR\": \"message\", \"es-ES\": \"mensaje\", \"it-IT\": \"messaggio\", \"pt-BR\": \"mensagem\", \"pt-PT\": \"mensagem\", \"ca-ES\": \"missatge\", \"gl-ES\": \"mensaxe\", \"eu-ES\": \"mezua\"}",
+                    "fields": {
+                     "TEXT": "message"
+                    },
+                    "next": {
+                     "block": {
+                      "type": "emkay_sentence",
+                      "data": "{\"en-US\": \"the sawdust\", \"da-DK\": \"savsmuldet\", \"de-DE\": \"die nachricht\", \"nl-NL\": \"de boodschap\", \"fr-FR\": \"le message\", \"es-ES\": \"el mensaje\", \"it-IT\": \"il messaggio\", \"pt-BR\": \"a mensagem\", \"pt-PT\": \"a mensagem\", \"ca-ES\": \"el missatge\", \"gl-ES\": \"a mensaxe\", \"eu-ES\": \"zerrautsa\"}",
+                      "fields": {
+                       "TEXT": "the sawdust"
+                      },
+                      "next": {
+                       "block": {
+                        "type": "emkay_sentence",
+                        "data": "{\"en-US\": \"sawdust\", \"da-DK\": \"gulvet\", \"de-DE\": \"das sägemehl\", \"nl-NL\": \"het zaagsel\", \"fr-FR\": \"la sciure\", \"es-ES\": \"el serrín\", \"it-IT\": \"la segatura\", \"pt-BR\": \"a serragem\", \"pt-PT\": \"a serradura\", \"ca-ES\": \"el serradís\", \"gl-ES\": \"o serrín\", \"eu-ES\": \"lurra\"}",
+                        "fields": {
+                         "TEXT": "sawdust"
+                        }
+                       }
+                      }
+                     }
+                    }
+                   }
+                  },
+                  "LOOK": {
+                   "block": {
+                    "type": "emkay_adventure_line",
+                    "data": "{\"en-US\": \"Words, written in the sawdust.\", \"da-DK\": \"Ord, skrevet i savsmuldet.\", \"de-DE\": \"Worte, ins Sägemehl geschrieben.\", \"nl-NL\": \"Woorden, geschreven in het zaagsel.\", \"fr-FR\": \"Des mots, écrits dans la sciure.\", \"es-ES\": \"Palabras escritas en el serrín.\", \"it-IT\": \"Parole scritte nella segatura.\", \"pt-BR\": \"Palavras escritas na serragem.\", \"pt-PT\": \"Palavras escritas na serradura.\", \"ca-ES\": \"Paraules escrites al serradís.\", \"gl-ES\": \"Palabras escritas no serrín.\", \"eu-ES\": \"Zerrautsean idatzitako hitzak.\"}",
+                    "fields": {
+                     "TEXT": "Words, written in the sawdust."
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            },
+            "next": {
+             "block": {
+              "type": "emkay_adventure_room",
+              "data": "{\"en-US\": \"The rainy street.\", \"da-DK\": \"Den regnvåde gade.\", \"de-DE\": \"Die verregnete Straße.\", \"nl-NL\": \"De regenachtige straat.\", \"fr-FR\": \"La rue sous la pluie.\", \"es-ES\": \"La calle lluviosa.\", \"it-IT\": \"La strada piovosa.\", \"pt-BR\": \"A rua chuvosa.\", \"pt-PT\": \"A rua chuvosa.\", \"ca-ES\": \"El carrer plujós.\", \"gl-ES\": \"A rúa chuviosa.\", \"eu-ES\": \"Kale euritsua.\"}",
+              "fields": {
+               "TEXT": "The rainy street.",
+               "ID": "street",
+               "PICTURE": "",
+               "DARK": false,
+               "DARK_WHILE": "",
+               "WIN": false
+              },
+              "inputs": {
+               "NAMES": {
+                "block": {
+                 "type": "emkay_sentence",
+                 "data": "{\"en-US\": \"street\", \"da-DK\": \"gaden\", \"de-DE\": \"straße\", \"nl-NL\": \"straat\", \"fr-FR\": \"rue\", \"es-ES\": \"calle\", \"it-IT\": \"strada\", \"pt-BR\": \"rua\", \"pt-PT\": \"rua\", \"ca-ES\": \"carrer\", \"gl-ES\": \"rúa\", \"eu-ES\": \"kalea\"}",
+                 "fields": {
+                  "TEXT": "street"
+                 }
+                }
+               }
+              },
+              "next": {
+               "block": {
+                "type": "emkay_adventure_room",
+                "data": "{\"en-US\": \"The end.\", \"da-DK\": \"Slut.\", \"de-DE\": \"Ende.\", \"nl-NL\": \"Einde.\", \"fr-FR\": \"Fin.\", \"es-ES\": \"Fin.\", \"it-IT\": \"Fine.\", \"pt-BR\": \"Fim.\", \"pt-PT\": \"Fim.\", \"ca-ES\": \"Fi.\", \"gl-ES\": \"Fin.\", \"eu-ES\": \"Amaiera.\"}",
+                "fields": {
+                 "TEXT": "The end.",
+                 "ID": "end",
+                 "PICTURE": "",
+                 "DARK": false,
+                 "DARK_WHILE": "",
+                 "WIN": true
+                },
+                "inputs": {
+                 "NAMES": {
+                  "block": {
+                   "type": "emkay_sentence",
+                   "data": "{\"en-US\": \"end\", \"da-DK\": \"slutningen\", \"de-DE\": \"ende\", \"nl-NL\": \"einde\", \"fr-FR\": \"fin\", \"es-ES\": \"final\", \"it-IT\": \"fine\", \"pt-BR\": \"fim\", \"pt-PT\": \"fim\", \"ca-ES\": \"final\", \"gl-ES\": \"final\", \"eu-ES\": \"amaiera\"}",
+                   "fields": {
+                    "TEXT": "end"
+                   }
+                  }
+                 }
+                },
+                "next": {
+                 "block": {
+                  "type": "emkay_adventure_rule",
+                  "data": "{\"en-US\": \"You hang the velvet cloak on the hook. At once the whole opera house seems a little brighter.\", \"da-DK\": \"Du hænger fløjlskappen på knagen. Straks virker hele operahuset lidt lysere.\", \"de-DE\": \"Du hängst den Samtmantel an den Haken. Sofort wirkt das ganze Opernhaus ein bisschen heller.\", \"nl-NL\": \"Je hangt de fluwelen mantel aan de haak. Meteen lijkt het hele operagebouw wat lichter.\", \"fr-FR\": \"Tu accroches la cape de velours à la patère. Aussitôt, tout l'opéra semble un peu plus clair.\", \"es-ES\": \"Cuelgas la capa de terciopelo en el gancho. Enseguida todo el teatro parece un poco más luminoso.\", \"it-IT\": \"Appendi il mantello di velluto al gancio. Subito tutto il teatro sembra un po' più luminoso.\", \"pt-BR\": \"Você pendura a capa de veludo no gancho. Na hora, o teatro inteiro parece um pouco mais claro.\", \"pt-PT\": \"Penduras a capa de veludo no cabide. De imediato, o teatro inteiro parece um pouco mais claro.\", \"ca-ES\": \"Penges la capa de vellut al penjador. De seguida tot el teatre sembla una mica més lluminós.\", \"gl-ES\": \"Colgas a capa de veludo no colgadoiro. Axiña todo o teatro parece un pouco máis luminoso.\", \"eu-ES\": \"Belusezko kapa esekigailuan zintzilikatzen duzu. Berehala antzoki osoa argiago dagoela dirudi.\"}",
+                  "fields": {
+                   "TEXT": "You hang the velvet cloak on the hook. At once the whole opera house seems a little brighter.",
+                   "VERB": "use",
+                   "THING": "cloak",
+                   "ON": "hook",
+                   "NEEDS": ""
+                  },
+                  "inputs": {
+                   "DO": {
+                    "block": {
+                     "type": "emkay_adventure_do",
+                     "fields": {
+                      "ACTION": "take_away",
+                      "WHAT": "cloak"
+                     },
+                     "next": {
+                      "block": {
+                       "type": "emkay_adventure_do",
+                       "fields": {
+                        "ACTION": "show",
+                        "WHAT": "hung"
+                       },
+                       "next": {
+                        "block": {
+                         "type": "emkay_adventure_do",
+                         "fields": {
+                          "ACTION": "remember",
+                          "WHAT": "cloak hung"
+                         }
+                        }
+                       }
+                      }
+                     }
+                    }
+                   }
+                  },
+                  "next": {
+                   "block": {
+                    "type": "emkay_adventure_rule",
+                    "data": "{\"en-US\": \"The message, neatly marked in the sawdust, reads …\", \"da-DK\": \"Beskeden, pænt skrevet i savsmuldet, lyder …\", \"de-DE\": \"Die Nachricht, sauber ins Sägemehl geschrieben, lautet …\", \"nl-NL\": \"De boodschap, netjes in het zaagsel geschreven, luidt …\", \"fr-FR\": \"Le message, soigneusement tracé dans la sciure, dit …\", \"es-ES\": \"El mensaje, escrito con cuidado en el serrín, dice…\", \"it-IT\": \"Il messaggio, scritto con cura nella segatura, dice…\", \"pt-BR\": \"A mensagem, escrita com cuidado na serragem, diz…\", \"pt-PT\": \"A mensagem, escrita com cuidado na serradura, diz…\", \"ca-ES\": \"El missatge, escrit amb cura al serradís, diu…\", \"gl-ES\": \"A mensaxe, escrita con coidado no serrín, di…\", \"eu-ES\": \"Mezuak, zerrautsean txukun idatzita, hau dio…\"}",
+                    "fields": {
+                     "TEXT": "The message, neatly marked in the sawdust, reads …",
+                     "VERB": "look",
+                     "THING": "message",
+                     "ON": "",
+                     "NEEDS": ""
+                    },
+                    "inputs": {
+                     "DO": {
+                      "block": {
+                       "type": "emkay_adventure_do",
+                       "fields": {
+                        "ACTION": "go",
+                        "WHAT": "end"
+                       }
+                      }
+                     }
+                    },
+                    "next": {
+                     "block": {
+                      "type": "emkay_adventure_hint",
+                      "data": "{\"en-US\": \"The darkness seems to cling to your cloak.\", \"da-DK\": \"Mørket ser ud til at klæbe til din kappe.\", \"de-DE\": \"Die Dunkelheit scheint an deinem Mantel zu kleben.\", \"nl-NL\": \"De duisternis lijkt aan je mantel te kleven.\", \"fr-FR\": \"L'obscurité semble coller à ta cape.\", \"es-ES\": \"La oscuridad parece pegarse a tu capa.\", \"it-IT\": \"L'oscurità sembra attaccarsi al tuo mantello.\", \"pt-BR\": \"A escuridão parece grudar na sua capa.\", \"pt-PT\": \"A escuridão parece agarrar-se à tua capa.\", \"ca-ES\": \"La foscor sembla enganxar-se a la teva capa.\", \"gl-ES\": \"A escuridade parece pegarse á túa capa.\", \"eu-ES\": \"Badirudi iluntasuna zure kapari itsatsita dagoela.\"}",
+                      "fields": {
+                       "TEXT": "The darkness seems to cling to your cloak.",
+                       "UNTIL": "cloak hung"
+                      },
+                      "next": {
+                       "block": {
+                        "type": "emkay_adventure_hint",
+                        "data": "{\"en-US\": \"Is there somewhere to leave a cloak?\", \"da-DK\": \"Er der et sted, man kan lægge en kappe?\", \"de-DE\": \"Gibt es einen Ort, an dem man einen Mantel lassen kann?\", \"nl-NL\": \"Is er ergens een plek om een mantel te laten?\", \"fr-FR\": \"Y a-t-il un endroit où laisser une cape ?\", \"es-ES\": \"¿Hay algún sitio donde dejar una capa?\", \"it-IT\": \"C'è un posto dove lasciare un mantello?\", \"pt-BR\": \"Há algum lugar para deixar uma capa?\", \"pt-PT\": \"Há algum lugar para deixar uma capa?\", \"ca-ES\": \"Hi ha algun lloc on deixar una capa?\", \"gl-ES\": \"Hai algún sitio onde deixar unha capa?\", \"eu-ES\": \"Ba al dago kapa bat uzteko lekurik?\"}",
+                        "fields": {
+                         "TEXT": "Is there somewhere to leave a cloak?",
+                         "UNTIL": "cloak hung"
+                        },
+                        "next": {
+                         "block": {
+                          "type": "emkay_adventure_hint",
+                          "data": "{\"en-US\": \"In the cloakroom, say: hang the cloak on the hook.\", \"da-DK\": \"I garderoben, sig: hæng kappen på knagen.\", \"de-DE\": \"Sag in der Garderobe: häng den Mantel an den Haken.\", \"nl-NL\": \"Zeg in de garderobe: hang de mantel aan de haak.\", \"fr-FR\": \"Dans le vestiaire, dis : accroche la cape à la patère.\", \"es-ES\": \"En el guardarropa, di: cuelga la capa en el gancho.\", \"it-IT\": \"Nel guardaroba, di': appendi il mantello al gancio.\", \"pt-BR\": \"No guarda-volumes, diga: pendure a capa no gancho.\", \"pt-PT\": \"No bengaleiro, diz: pendura a capa no cabide.\", \"ca-ES\": \"Al guarda-roba, digues: penja la capa al penjador.\", \"gl-ES\": \"No gardarroupa, di: colga a capa no colgadoiro.\", \"eu-ES\": \"Jantzitegian, esan: zintzilikatu kapa esekigailuan.\"}",
+                          "fields": {
+                           "TEXT": "In the cloakroom, say: hang the cloak on the hook.",
+                           "UNTIL": "cloak hung"
+                          },
+                          "next": {
+                           "block": {
+                            "type": "emkay_adventure_hint",
+                            "data": "{\"en-US\": \"Now go to the bar and read the message in the sawdust.\", \"da-DK\": \"Gå nu ind i baren og læs beskeden i savsmuldet.\", \"de-DE\": \"Geh jetzt in die Bar und lies die Nachricht im Sägemehl.\", \"nl-NL\": \"Ga nu naar de bar en lees de boodschap in het zaagsel.\", \"fr-FR\": \"Va maintenant au bar et lis le message dans la sciure.\", \"es-ES\": \"Ahora ve al bar y lee el mensaje en el serrín.\", \"it-IT\": \"Ora vai al bar e leggi il messaggio nella segatura.\", \"pt-BR\": \"Agora vá ao bar e leia a mensagem na serragem.\", \"pt-PT\": \"Agora vai ao bar e lê a mensagem na serradura.\", \"ca-ES\": \"Ara ves al bar i llegeix el missatge al serradís.\", \"gl-ES\": \"Agora vai ao bar e le a mensaxe no serrín.\", \"eu-ES\": \"Orain joan tabernara eta irakurri zerrautseko mezua.\"}",
+                            "fields": {
+                             "TEXT": "Now go to the bar and read the message in the sawdust.",
+                             "UNTIL": ""
+                            }
+                           }
+                          }
+                         }
+                        }
+                       }
+                      }
+                     }
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "x": 30,
+     "y": 30
+    }
+   ]
+  }
+ }
+}
