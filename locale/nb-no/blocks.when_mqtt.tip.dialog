@@ -1,0 +1,1 @@
+Starter når en melding kommer på et MQTT-emne. + og # er jokertegn: home/+/temperature, zigbee2mqtt/#. «MQTT-meldingen» gir det som kom.

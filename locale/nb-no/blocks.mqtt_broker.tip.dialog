@@ -1,0 +1,1 @@
+Hvilken MQTT-megler skillen snakker med – Home Assistants Mosquitto-app, for eksempel. Legg den i «når skillen starter». Uten den: innstillingene mqtt_host, mqtt_port, mqtt_user, mqtt_password, ellers localhost. MQTT virker på et OpenVoiceOS som Emkay Home, ikke i en nettleser.

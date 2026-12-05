@@ -1,0 +1,1 @@
+Skickar ett meddelande på ett MQTT-ämne – ett tal, ett ord eller JSON – till Home Assistant, Node-RED eller en enhet som lyssnar där.

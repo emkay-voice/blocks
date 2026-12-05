@@ -1,0 +1,1 @@
+Dina variabler hör till skillen: en variabel <code>point</code> är <code>skill.point</code> – läs den, eller sätt den med <code>skill.point = 3</code>. Den finns kvar mellan meningar medan skillen körs; <i>Kom ihåg</i> behåller något för gott.

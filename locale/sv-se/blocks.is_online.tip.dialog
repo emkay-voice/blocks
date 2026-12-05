@@ -1,0 +1,1 @@
+Sant eller falskt. Endast lokalt är Guardians brytare: då frågas inget annat än enheten själv, och webbblocken får inget svar. Lägg ett ”om” runt dem, och säg något bättre.

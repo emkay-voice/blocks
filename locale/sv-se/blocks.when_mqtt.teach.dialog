@@ -1,0 +1,1 @@
+Det här blocket lyssnar på ett MQTT-ämne: när ett meddelande kommer händer blocken inuti.
