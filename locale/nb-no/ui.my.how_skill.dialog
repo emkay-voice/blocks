@@ -1,0 +1,1 @@
+<code>skill</code> er skillen din: <code>skill.speak("Hei!")</code> sier noe, <code>skill.gui.show_text("Hei")</code> viser det, <code>skill.settings["x"]</code> leser en innstilling.

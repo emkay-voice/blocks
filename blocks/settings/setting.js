@@ -38,7 +38,8 @@ EmkayBlocks.block({
       const files = { "settingsmeta.json": JSON.stringify({ skillMetadata: { sections: [{ name: "Settings", fields }] } }, null, 2) + "\n" };
       const section = { "en-US": "Settings", "da-DK": "Indstillinger", "de-DE": "Einstellungen", "nl-NL": "Instellingen",
         "fr-FR": "Réglages", "es-ES": "Ajustes", "it-IT": "Impostazioni", "pt-BR": "Configurações", "pt-PT": "Definições",
-        "ca-ES": "Paràmetres", "gl-ES": "Axustes", "eu-ES": "Ezarpenak" };
+        "ca-ES": "Paràmetres", "gl-ES": "Axustes", "eu-ES": "Ezarpenak",
+        "sv-SE": "Inställningar", "nb-NO": "Innstillinger" };
       for (const l of Object.keys(panel)) if (section[l]) panel[l]["settings.section.Settings"] = section[l];
       for (const [l, texts] of Object.entries(panel)) files[`locale/${l}/controlpanel.json`] = JSON.stringify(texts, null, 2) + "\n";
       return {

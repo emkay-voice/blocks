@@ -1,0 +1,1 @@
+Ett värde från en webbadress som svarar med JSON. Fältet går in i svaret: current.temperature_2m, eller ett tal för en plats i en lista: results.0.name. Tomt: allt.
