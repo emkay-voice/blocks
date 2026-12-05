@@ -162,6 +162,20 @@
       "media": "sound"
     },
     {
+      "id": "adventure",
+      "colour": "#6D4C9F",
+      "blocks": [
+        "adventure",
+        "adventure_line",
+        "adventure_room",
+        "adventure_exit",
+        "adventure_thing",
+        "adventure_rule",
+        "adventure_do",
+        "adventure_hint"
+      ]
+    },
+    {
       "id": "home",
       "colour": "#3f9e5c",
       "house": true,

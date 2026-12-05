@@ -54,6 +54,8 @@ for d in sorted(Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/emkay-blocks-ch
     bus.on("ovos.home.scene.activate", lambda m: bus.emit(m.response({"ok": True})))
     vocab = []   # something to read (#11): what it told the reading pipeline when it loaded
     bus.on("ovos.common_reading.vocabulary", lambda m: vocab.append(m.data))
+    adventures = []   # an adventure (ovos-skill-adventure): what it hands the adventure skill as it loads
+    bus.on("ovos.adventure.register", lambda m: adventures.append(m.data))
     skill = cls(skill_id=skill_id, bus=bus)
     sleep(0.2)
     print(f"{d.name}: {skill_id} – intents {sorted(set(intents))}")
@@ -94,6 +96,24 @@ for d in sorted(Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/emkay-blocks-ch
         ok = bool(said)
         bad += not ok
         print(f"   {'✓' if ok else '✗'} {kind}: {said}")
+    # an adventure: handed over as it loads, and in every language of the skill its first room is there to see
+    if "ovos.adventure.register" in src:
+        ok = len(adventures) == 1
+        try:
+            from ovos_skill_adventure.engine import Adventure, Engine
+            a = adventures[0]
+            for lang_dir in sorted((pkg / "locale").iterdir()):
+                adv = Adventure(a["id"], a["adventure"], a["texts"][lang_dir.name], a.get("pictures"))
+                seen = Engine(adv, adv.new_game(), {"verbs": {}, "say": {}}).describe()
+                ok = ok and bool(seen) and "{" not in seen
+                print(f"   {'✓' if seen else '✗'} {lang_dir.name} adventure: {seen[:60]}…")
+        except ImportError:
+            print("   (ovos-skill-adventure isn't installed: the adventure is only checked as handed over)")
+        except Exception as e:
+            ok = False
+            print(f"   ✗ adventure: {e!r}")
+        bad += not ok
+        print(f"   {'✓' if ok else '✗'} adventure handed over: {[x['id'] for x in adventures]}")
     # a conversation (#42): converse() takes what is said next when the block says it was ours
     if "def converse(self, message=None)" in src:
         said.clear()

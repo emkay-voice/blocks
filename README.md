@@ -36,6 +36,14 @@ and the issues here for the blocks to come.
   picture or a recording (up to 1 MB) into the skill itself, as
   `media/<name>.b64`, with a block for it: *show my picture* (a `data:` URI on
   the screen) and *play my sound*.
+- **An adventure** – *Adventure* holds a voice adventure: *Room*s with
+  their *Way to* another room and their *Thing*s, *When you* look at / take /
+  use / go to … (a rule: say something, remember, show a hidden thing, give,
+  take away, move), and *Hint*s for "help". A room or a thing can have a
+  picture of your own, and the adventure music from the jam band. The skill
+  hands it to [ovos-skill-adventure](https://github.com/emkay-voice/ovos-skill-adventure)
+  (`ovos.adventure.register`), which plays it: "let's play" and the title.
+  The example *The elves' workshop* is a small one to start from.
 - **The home** – your own little home automations, as a skill: *turn the
   kitchen on/off*, *set the brightness / the heat / the blind*, *turn it up
   by*, colours by name, *start the scene*, and *is on*, *the temperature of*,

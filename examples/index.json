@@ -304,5 +304,23 @@
    "gl": "Pausa para a auga",
    "eu": "Ur-atsedena"
   }
+ },
+ {
+  "id": "adventure",
+  "icon": "🧭",
+  "name": {
+   "en": "The elves' workshop",
+   "da": "Nisseværkstedet",
+   "de": "Die Wichtelwerkstatt",
+   "nl": "De elfenwerkplaats",
+   "fr": "L'atelier des lutins",
+   "es": "El taller de los elfos",
+   "it": "Il laboratorio degli elfi",
+   "pt-br": "A oficina dos duendes",
+   "pt": "A oficina dos duendes",
+   "ca": "El taller dels follets",
+   "gl": "O obradoiro dos elfos",
+   "eu": "Iratxoen tailerra"
+  }
  }
 ]
