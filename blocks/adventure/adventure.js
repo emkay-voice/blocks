@@ -56,7 +56,7 @@ EmkayBlocks.block({
     kind = mimetypes.guess_type(name)[0] or "image/png"
     if kind == "image/svg+xml":
         return base64.b64decode(data).decode("utf-8")
-    w, h = (200, 200) if square else (800, 500)
+    w, h = (100, 100) if square else (800, 500)
     fit = "meet" if square else "slice"
     return (f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 {w} {h}">'
             f'<image width="{w}" height="{h}" preserveAspectRatio="xMidYMid {fit}" '
@@ -174,8 +174,8 @@ EmkayBlocks.adventureData = function (top, k) {
     inRoom.forEach((b, i) => {
       const thing = ids(field(b, "ID"));
       if (!thing) return;
-      // the things stand along the floor of the room's picture
-      const item = { in: id, at: [Math.round(800 * (i + 1) / (inRoom.length + 1)), 390, 120] };
+      // the things stand along the floor of the room's picture (at: the top left corner, and the size)
+      const item = { in: id, at: [Math.round(800 * (i + 1) / (inRoom.length + 1)) - 60, 350, 120] };
       if (b.getFieldValue("TAKE") === "TRUE") item.take = true;
       if (b.getFieldValue("LIGHT") === "TRUE") item.light = true;
       if (b.getFieldValue("HIDDEN") === "TRUE") item.hidden = true;
