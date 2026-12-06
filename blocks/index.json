@@ -182,6 +182,9 @@
       "blocks": [
         "when_home",
         "when_home_reading",
+        "when_person",
+        "when_household",
+        "when_house_internet",
         "home_event",
         "home_turn",
         "home_set",
@@ -191,6 +194,9 @@
         "home_is_on",
         "home_reading",
         "home_lights_on",
+        "person_home",
+        "who_home",
+        "house_internet",
         "when_ha",
         "home_assistant",
         "home_assistant_answer"

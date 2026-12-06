@@ -74,6 +74,15 @@ and the issues here for the blocks to come.
   reached or the Emkay may only ask, whoever asked hears why (the lines come
   with the skill, in its languages). In a skill that starts by itself an
   empty name means nothing – it stands in no room – so Blocks asks for the room.
+- **Who is home** – *when Mum comes home / leaves*, *when the first one comes
+  home / the last one leaves*, *when the house's internet goes / comes back*,
+  and *Mum is home*, *who is home*, *the house has the internet* to ask
+  ([#74](https://github.com/emkay-voice/blocks/issues/74)). The people are the
+  phones and watches followed on the house's control panel page *On the
+  network*, by the names given there –
+  [ovos-PHAL-plugin-network-scanner](https://github.com/emkay-voice/ovos-PHAL-plugin-network-scanner)
+  in Emkay Home, lent to an Emkay that shares with the house
+  (`ovos.netscan.*`, `ovos.presence.*`, `ovos.internet.*`).
 - **📲 Install on…** – where the skill should live when you're happy with it:
   - **the house** – from Blocks served from an Emkay Home: the skill goes to
     the house (signed in on the house page), which installs it in its OVOS
