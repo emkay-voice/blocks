@@ -199,6 +199,48 @@ Rules:
   }
 
   /**
+   * What the model would write next after `text`, and how likely each is:
+   * its own k best guesses for the next token ([{token, p}], p from 0 to 1,
+   * most likely first) – for AI Teacher's "a language model guesses the
+   * next word". Free text, no schema, nothing sampled: the model is asked
+   * for one token and the probabilities it gave its best candidates. Works
+   * where it thinks (browser or home, both llama.cpp's server API); null when
+   * it is off or gave no probabilities (a server that can't, like some Ollama).
+   */
+  async function nextWords(text, k = 5, progress) {
+    const s = settings();
+    if (s.where === "off" || !text) return null;
+    const body = { prompt: String(text), max_tokens: 1, temperature: 0, logprobs: k, n_probs: k };
+    let out;
+    if (s.where === "home") {
+      const base = String(s.home || "").replace(/\/+$/, "").replace(/\/v1$/, "");
+      const r = await fetch(`${base}/v1/completions`, { method: "POST",
+        headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model: s.model || "default", ...body }) });
+      if (!r.ok) throw new Error(`${r.status} ${r.statusText}`);
+      out = await r.json();
+    } else {
+      out = await (await browser(progress)).createCompletion(body);
+    }
+    return guesses(out, k);
+  }
+
+  /** The top tokens and their probabilities, from any of llama.cpp's answers (and OpenAI's). */
+  function guesses(out, k) {
+    const c = out?.choices?.[0] || out || {};
+    let top = c.logprobs?.content?.[0]?.top_logprobs                      // OpenAI chat style
+      || (c.logprobs?.top_logprobs?.[0] && Object.entries(c.logprobs.top_logprobs[0])
+        .map(([token, logprob]) => ({ token, logprob })))                  // OpenAI completions style
+      || out?.completion_probabilities?.[0]?.top_logprobs                 // llama.cpp's own
+      || out?.completion_probabilities?.[0]?.probs;                       // llama.cpp, older
+    if (!Array.isArray(top) || !top.length) return null;
+    top = top.map((t) => ({
+      token: t.token ?? t.tok_str ?? "",
+      p: t.prob ?? (t.logprob != null ? Math.exp(t.logprob) : 0),
+    }));
+    return top.sort((a, b) => b.p - a.p).slice(0, k);
+  }
+
+  /**
    * A description -> a plan for plan.js (or null if nothing usable came): in
    * English, and – when Emkay can translate on the device – in `lang` too,
    * each text as {"en-US": …, lang: …}.
@@ -253,6 +295,6 @@ Rules:
     return { ...plan, lang };
   }
 
-  return { settings, save, on, describe, browser, SCHEMA, schema, homeOf, mentioned, EVENTS, MODEL, messages,
+  return { settings, save, on, describe, nextWords, guesses, browser, SCHEMA, schema, homeOf, mentioned, EVENTS, MODEL, messages,
            get ready() { return !!wllama; } };
 })();
