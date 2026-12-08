@@ -1,0 +1,1 @@
+*self.schedule_event* ruft eine Methode später auf, während Emkay in der Zwischenzeit anderes tut.

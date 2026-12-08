@@ -1,0 +1,1 @@
+Números al azar: tira muchas veces en un bucle – *for _ in range(100):* – y comprueba cada tirada.

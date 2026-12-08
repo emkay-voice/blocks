@@ -1,0 +1,1 @@
+El skill tiene dos handlers que todavía no hacen nada (*pass*). Cuando alguien dice *conóceme*, Emkay debe preguntar *¿Cómo te llamas?* y recordar la respuesta. Cuando luego alguien dice *cómo me llamo*, Emkay debe decir el nombre.

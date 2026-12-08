@@ -1,0 +1,1 @@
+Använd en loop – *for tal in range(5, 0, -1):* – i stället för att skriva det fem gånger.

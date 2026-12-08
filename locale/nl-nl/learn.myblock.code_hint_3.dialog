@@ -1,0 +1,1 @@
+Bijna het antwoord: *def begroet(skill):* / *skill.speak("Hoi, wat fijn je te zien!")* – en *my_blocks.begroet(self)* vóór *speak_dialog* in *goedemorgen* en *goedenavond*.

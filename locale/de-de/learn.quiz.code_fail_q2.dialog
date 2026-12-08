@@ -1,0 +1,1 @@
+Ich habe „{said}“ auf die erste Frage geantwortet – aber dann kam keine Frage mehr. Fragst du noch einmal mit *self.get_response(…)*?

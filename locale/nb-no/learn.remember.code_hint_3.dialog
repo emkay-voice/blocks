@@ -1,0 +1,1 @@
+Nesten fasit: *self.navn = self.get_response("spoer")* i den første handleren, og *self.speak_dialog("svar", {"navn": self.navn})* i den andre.

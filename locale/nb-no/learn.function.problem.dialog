@@ -1,0 +1,1 @@
+Når noen sier *kast terningen for meg*, sier skillen alltid *Det ble 4.* Det er funksjonen *roll()* i *die.py* som bestemmer tallet. Rett den, så den gir et tilfeldig tall fra 1 til 6.

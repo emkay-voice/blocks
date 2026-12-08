@@ -1,0 +1,1 @@
+A skill responde a *cal é a túa cor favorita* cun *@intent_handler*. Cando alguén diga algo con *pizza* que ninguén entenda, Emkay debe dicir *A min tamén me encanta a pizza!* – para iso fai falta un fallback.

@@ -1,0 +1,1 @@
+Quand quelqu'un dit *lance le dé pour moi*, le skill dit toujours *C'est un 4.* C'est la fonction *roll()* dans *die.py* qui décide du nombre. Corrige-la pour qu'elle donne un nombre au hasard de 1 à 6.

@@ -1,0 +1,1 @@
+En haut de la méthode : si ce n'est pas le 24 du mois 12, *return* – et il ne se passe plus rien ce jour-là.

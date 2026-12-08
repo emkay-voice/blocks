@@ -1,0 +1,1 @@
+*AGES.get(name.lower())* dona l'edat – o *None* quan el nom no hi és.

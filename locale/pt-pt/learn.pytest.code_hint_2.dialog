@@ -1,0 +1,1 @@
+Números ao acaso: atira muitas vezes num ciclo – *for _ in range(100):* – e verifica cada lançamento.

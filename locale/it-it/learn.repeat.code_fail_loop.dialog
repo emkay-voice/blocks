@@ -1,0 +1,1 @@
+Usa un ciclo – *for numero in range(5, 0, -1):* – invece di scriverlo cinque volte.

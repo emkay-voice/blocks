@@ -1,0 +1,1 @@
+L'Emkay ha de dir alguna cosa més tard – això ho fa *self.schedule_event(metode, 60, name=…)*.

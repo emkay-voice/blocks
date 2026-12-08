@@ -1,0 +1,1 @@
+*noiz* hurrengo aldiz 7:00 direnean da: *now_local().replace(hour=7, minute=0, second=0, microsecond=0)* – eta gaur ordu hori pasa bada, bihar (*+ timedelta(days=1)*).

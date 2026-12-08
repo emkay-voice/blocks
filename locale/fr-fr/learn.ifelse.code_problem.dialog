@@ -1,0 +1,1 @@
+Le skill demande déjà *À quelle couleur je pense ?* et garde la réponse dans *self.reponse*. Continue : si la réponse est *bleu*, Emkay doit dire *Bravo ! C'était bleu.* – sinon *Faux – je pensais à bleu.*

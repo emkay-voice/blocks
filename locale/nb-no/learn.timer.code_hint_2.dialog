@@ -1,0 +1,1 @@
+I handleren: *self.schedule_event(self._in_minutes, 60, name="_in_minutes")* – metoden kalles om 60 sekunder.

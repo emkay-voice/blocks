@@ -1,0 +1,1 @@
+Nesten fasit: *for tall in range(5, 0, -1):* / *self.speak(str(tall))* – og så *self.speak_dialog(…)* med *Avgang!*

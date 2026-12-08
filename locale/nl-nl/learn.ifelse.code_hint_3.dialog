@@ -1,0 +1,1 @@
+Bijna het antwoord: *if self.antwoord == "blauw": self.speak_dialog("goed")* – *else: self.speak_dialog("fout")* (elk op een eigen regel, ingesprongen).

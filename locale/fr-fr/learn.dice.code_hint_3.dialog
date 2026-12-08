@@ -1,0 +1,1 @@
+Presque la réponse : six lignes dans le fichier – de *Tu as fait 1.* à *Tu as fait 6.* Ou en Python : *import random* tout en haut et *self.speak(f"Tu as fait {random.randint(1, 6)}.")*

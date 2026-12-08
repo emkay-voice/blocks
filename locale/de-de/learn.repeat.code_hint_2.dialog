@@ -1,0 +1,1 @@
+In der Schleife (eingerückt): *self.speak(str(zahl))* – und *Abflug!* nach der Schleife, nicht darin.

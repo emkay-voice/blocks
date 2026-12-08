@@ -1,0 +1,1 @@
+Øverst i metoden: hvis det ikke er den 24. i måned 12, *return* – så skjer det ikke mer den dagen.

@@ -1,0 +1,1 @@
+Elke regel is een klein stukje JSON: *{"skill_id": …, "utterance": "ik ga naar bed", "lang": "nl-NL", "intent_label": "sleep.intent"}*

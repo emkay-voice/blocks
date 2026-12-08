@@ -1,0 +1,1 @@
+Quizen stiller ett spørsmål. Gi den ett til – *Hvor mange bein har en edderkopp?* (8) – og tell poeng i *self.poeng*: 0 ved start og 1 til for hvert riktige svar. Til slutt sier Emkay *Du fikk {poeng} poeng.*

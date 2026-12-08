@@ -1,0 +1,1 @@
+Ett test använder *assert*: *assert roll() <= 6* stoppar testet om det inte stämmer.

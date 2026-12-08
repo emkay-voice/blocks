@@ -1,0 +1,1 @@
+Skillen spør allerede *Hvilken farge tenker jeg på?* og tar vare på svaret i *self.svar*. Bygg videre: hvis svaret er *blå*, skal Emkay si *Riktig! Det var blå.* – ellers *Feil – jeg tenkte på blå.*

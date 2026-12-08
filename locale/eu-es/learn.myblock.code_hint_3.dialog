@@ -1,0 +1,1 @@
+Ia erantzuna: *def agurtu(skill):* / *skill.speak("Kaixo, pozten nau zu ikusteak!")* – eta *my_blocks.agurtu(self)* *speak_dialog*-en aurretik *egun on*-en eta *gabon*-en.

@@ -1,0 +1,1 @@
+Le quiz pose une question. Donne-lui en une autre – *Combien de pattes a une araignée ?* (8) – et compte les points dans *self.points* : 0 au début et 1 de plus pour chaque bonne réponse. À la fin, Emkay dit *Tu as {points} points.*

@@ -1,0 +1,1 @@
+O Emkay deve dizer sozinho, todo dia – com *self.schedule_repeating_event(…)* no *initialize*.

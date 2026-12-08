@@ -1,0 +1,1 @@
+Quase a solução: *def cumprimentar(skill):* / *skill.speak("Olá, que bom ver-te!")* – e *my_blocks.cumprimentar(self)* antes do *speak_dialog* em *bom dia* e em *boa noite*.

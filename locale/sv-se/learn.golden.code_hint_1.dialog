@@ -1,0 +1,1 @@
+Varje rad är en liten bit JSON: *{"skill_id": …, "utterance": "jag går och lägger mig", "lang": "sv-SE", "intent_label": "sleep.intent"}*

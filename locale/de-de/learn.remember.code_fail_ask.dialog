@@ -1,0 +1,1 @@
+Die Antwort soll in der Skill gespeichert werden: *self.name_ = self.get_response(…)* – dann ist sie beim nächsten Satz noch da.

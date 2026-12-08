@@ -1,0 +1,1 @@
+Casi la solución: *self.speak_dialog(…)* con *El temporizador de huevos está puesto.* → *self.schedule_event(self._in_minutes, 60, name="_in_minutes")* – y *_in_minutes* dice *¡Los huevos están listos!*

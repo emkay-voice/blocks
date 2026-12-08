@@ -1,0 +1,1 @@
+Fast die Lösung: *@fallback_handler(priority=80)* / *def pizza(self, message):* / *if "pizza" in message.data.get("utterance", ""):* *self.speak("Ich liebe Pizza auch!")* und *return True* – sonst *return False*.

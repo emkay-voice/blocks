@@ -1,0 +1,1 @@
+Comincia con *punti = 0* in cima all'handler. A ogni risposta giusta: *punti += 1*.

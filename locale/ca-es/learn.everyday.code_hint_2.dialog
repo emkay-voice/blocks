@@ -1,0 +1,1 @@
+*moment* és la propera vegada que siguin les 7:00: *now_local().replace(hour=7, minute=0, second=0, microsecond=0)* – i si avui ja han passat, demà (*+ timedelta(days=1)*).

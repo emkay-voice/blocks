@@ -1,0 +1,1 @@
+Orain Ali deitzen nintzela esan dut – baina zuk «{heard}» esan duzu. Izena *.dialog* fitxategian idatzita dago? Idatzi *{izena}*, eta eman *{"izena": self.izena}* *speak_dialog*-i.

@@ -1,0 +1,1 @@
+Die Skill hat zwei Handler, die noch nichts machen (*pass*). Wenn jemand *lern mich kennen* sagt, soll Emkay *Wie heißt du?* fragen und sich die Antwort merken. Wenn dann jemand *wie heiße ich* sagt, soll Emkay den Namen sagen.

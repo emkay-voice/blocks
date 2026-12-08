@@ -1,0 +1,1 @@
+No handler: *self.schedule_event(self._in_minutes, 60, name="_in_minutes")* – o método chámase dentro de 60 segundos.

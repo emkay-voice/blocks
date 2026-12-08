@@ -1,0 +1,1 @@
+Bijna het antwoord: zes regels in het bestand – *Je gooide 1.* tot *Je gooide 6.* Of in Python: *import random* bovenaan en *self.speak(f"Je gooide {random.randint(1, 6)}.")*

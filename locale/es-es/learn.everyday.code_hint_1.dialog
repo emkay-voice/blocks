@@ -1,0 +1,1 @@
+En *initialize(self)* el skill puede poner cosas en marcha: *self.schedule_repeating_event(self._every_day, momento, 24 * 60 * 60)*.

@@ -1,0 +1,1 @@
+Quase a resposta: *if (now_local().day, now_local().month) != (24, 12): return* – antes de *self.speak_dialog(…)*.

@@ -1,0 +1,1 @@
+Zufallszahlen: Wirf viele Male in einer Schleife – *for _ in range(100):* – und prüf jeden Wurf.

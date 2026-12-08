@@ -1,0 +1,1 @@
+A skill responde *Olá!* quando alguém diz *dá cá mais cinco*. Corrige-a para o Emkay responder *Dá cá mais cinco! Pás!* O que o Emkay diz está num ficheiro *.dialog* em *locale/pt-PT/*.

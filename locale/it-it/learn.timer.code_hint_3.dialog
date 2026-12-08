@@ -1,0 +1,1 @@
+Quasi la soluzione: *self.speak_dialog(…)* con *Il timer per le uova è pronto.* → *self.schedule_event(self._in_minutes, 60, name="_in_minutes")* – e *_in_minutes* dice *Le uova sono cotte!*

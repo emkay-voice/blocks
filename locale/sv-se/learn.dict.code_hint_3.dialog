@@ -1,0 +1,1 @@
+Nästan facit: *age = AGES.get(name.lower())* – *if age is None:* säg *unknown*, annars *self.speak_dialog("age", {"name": name.capitalize(), "age": age})*

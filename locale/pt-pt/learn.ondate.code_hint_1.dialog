@@ -1,0 +1,1 @@
+O método continua a correr todos os dias às 8 – mas pode olhar primeiro para a data: *now_local().day* e *now_local().month*.

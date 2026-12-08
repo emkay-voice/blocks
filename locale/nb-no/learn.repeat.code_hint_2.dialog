@@ -1,0 +1,1 @@
+Inni løkka (rykket inn): *self.speak(str(tall))* – og *Avgang!* etter løkka, ikke inni den.

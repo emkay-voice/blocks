@@ -1,0 +1,1 @@
+*roll()* a *die.py* funciona. Escriu un test a *test/test_die.py* que l'enxampi si algú l'espatlla algun dia – i treu 7 o 0. Jo provo el teu test amb un dau espatllat.

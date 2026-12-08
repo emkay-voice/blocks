@@ -3,10 +3,7 @@
  "id": "golden",
  "track": "code",
  "icon": "🧪",
- "langs": [
-  "da-DK",
-  "en-US"
- ],
+ "langs": ["da-DK", "en-US", "de-DE", "sv-SE", "nb-NO", "nl-NL", "fr-FR", "es-ES", "it-IT", "pt-PT", "pt-BR", "ca-ES", "gl-ES", "eu-ES"],
  "toolbox": [],
  "start": {
   "blocks": {

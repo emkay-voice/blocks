@@ -1,0 +1,1 @@
+Haz un método nuevo en el skill, p. ej. *def _in_minutes(self, message=None):*, que diga *¡Los huevos están listos!*

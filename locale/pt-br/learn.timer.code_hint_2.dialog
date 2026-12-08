@@ -1,0 +1,1 @@
+No handler: *self.schedule_event(self.prontos, 60, name="timer_de_ovo")* – o método é chamado daqui a 60 segundos.

@@ -1,0 +1,1 @@
+Dentro do laço (indentado): *self.speak(str(numero))* – e *Decolar!* depois do laço, não dentro dele.

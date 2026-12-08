@@ -1,0 +1,1 @@
+*random.randint(1, 6)* ger ett slumpmässigt heltal från 1 till och med 6.

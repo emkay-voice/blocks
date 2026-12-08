@@ -1,0 +1,1 @@
+La skill risponde *Ciao!* quando qualcuno dice *dammi il cinque*. Sistemala in modo che Emkay risponda *Batti il cinque! Ciaf!* Quello che dice Emkay è in un file *.dialog* in *locale/it-IT/*.

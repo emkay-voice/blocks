@@ -1,0 +1,1 @@
+Presque la réponse : *def saluer(skill):* / *skill.speak("Salut, ça me fait plaisir de te voir !")* – et *my_blocks.saluer(self)* avant *speak_dialog* dans *bonjour* et *bonsoir*.

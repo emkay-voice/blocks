@@ -1,0 +1,1 @@
+Case a solución: *if resposta == "8": puntos += 1* – e ao final *self.speak_dialog("resultado", {"puntos": puntos})*, onde *resultado.dialog* di «Tes {puntos} puntos.»

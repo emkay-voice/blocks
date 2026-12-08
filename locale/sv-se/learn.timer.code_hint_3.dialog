@@ -1,0 +1,1 @@
+Nästan facit: *self.speak_dialog(…)* med *Äggklockan är ställd.* → *self.schedule_event(self._in_minutes, 60, name="_in_minutes")* – och *_in_minutes* säger *Äggen är klara!*

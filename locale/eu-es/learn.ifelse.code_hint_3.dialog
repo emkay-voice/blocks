@@ -1,0 +1,1 @@
+Ia erantzuna: *if self.erantzuna == "urdina": self.speak_dialog("zuzena")* – *else: self.speak_dialog("okerra")* (bakoitza bere lerroan, koskatuta).

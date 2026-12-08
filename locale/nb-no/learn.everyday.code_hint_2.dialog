@@ -1,0 +1,1 @@
+*tidspunkt* er neste gang klokka er 7.00: *now_local().replace(hour=7, minute=0, second=0, microsecond=0)* – og hvis det allerede er passert i dag, i morgen (*+ timedelta(days=1)*).

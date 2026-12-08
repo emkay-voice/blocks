@@ -1,0 +1,1 @@
+Gairebé la solució: *self.speak_dialog(…)* amb *El temporitzador d'ous està posat.* → *self.schedule_event(self._in_minutes, 60, name="_in_minutes")* – i *_in_minutes* diu *Els ous estan a punt!*

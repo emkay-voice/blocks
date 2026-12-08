@@ -1,0 +1,1 @@
+Die Skill fragt schon *An welche Farbe denke ich?* und speichert die Antwort in *self.antwort*. Bau weiter: Ist die Antwort *blau*, soll Emkay *Richtig! Es war blau.* sagen – sonst *Falsch – ich habe an blau gedacht.*

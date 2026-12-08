@@ -1,0 +1,1 @@
+La resposta s'ha de desar a la skill: *self.nom = self.get_response(…)* – així encara hi és a la frase següent.

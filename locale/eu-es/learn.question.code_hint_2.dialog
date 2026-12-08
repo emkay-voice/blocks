@@ -1,0 +1,1 @@
+*@fallback_handler(priority=80)* duen metodo batek inork ulertu ez duena jasotzen du. Itzuli *True* *"pizza"* *message.data["utterance"]*-n dagoenean – eta *False* bestela, beste batzuek saiatu ahal izan dezaten.

@@ -1,0 +1,1 @@
+Quand quelqu'un demande *quel âge a anna*, le skill dit toujours qu'il ne sait pas. Fais un dictionnaire avec Anna (9), Bo (12) et Carl (7), et cherche dedans. Les prénoms inconnus doivent quand même recevoir la réponse *je ne sais pas*.

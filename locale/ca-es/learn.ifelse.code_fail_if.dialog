@@ -1,0 +1,1 @@
+L'Emkay ha de triar segons la resposta – amb *if self.resposta == "blau":* i *else:*.

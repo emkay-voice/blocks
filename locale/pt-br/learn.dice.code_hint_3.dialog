@@ -1,0 +1,1 @@
+Quase a resposta: seis linhas no arquivo – de *Você tirou 1.* até *Você tirou 6.* Ou em Python: *import random* no topo e *self.speak(f"Você tirou {random.randint(1, 6)}.")*

@@ -1,0 +1,1 @@
+La skill ha due intent: *sleep.intent* e *awake.intent*. Scrivi almeno due frasi di prova per ciascuno in *test/end2end/golden_utterances_it-IT.jsonl* – una riga per frase.

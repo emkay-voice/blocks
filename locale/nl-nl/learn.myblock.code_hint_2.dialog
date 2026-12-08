@@ -1,0 +1,1 @@
+In *begroet*: *skill.speak("Hoi, wat fijn je te zien!")*. In beide handlers in *__init__.py*, bovenaan: *my_blocks.begroet(self)*.

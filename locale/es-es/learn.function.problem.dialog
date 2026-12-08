@@ -1,0 +1,1 @@
+Cuando alguien dice *tírame el dado*, el skill siempre dice *Ha salido un 4.* La función *roll()* en *die.py* decide el número. Arréglala para que dé un número al azar del 1 al 6.

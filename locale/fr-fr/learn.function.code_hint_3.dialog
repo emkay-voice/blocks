@@ -1,0 +1,1 @@
+Presque la réponse : *roll()* doit faire *return random.randint(1, 6)*.

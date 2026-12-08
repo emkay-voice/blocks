@@ -1,0 +1,1 @@
+Bijna het antwoord: *for naam in ["Anna", "Bo", "Carl", "Dora"]:* / *self.speak(naam)* – en haal de drie oude regels weg.

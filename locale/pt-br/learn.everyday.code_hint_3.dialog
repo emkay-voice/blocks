@@ -1,0 +1,1 @@
+Quase a resposta: um método *def bom_dia(self): self.speak_dialog("bom_dia")* – e no *initialize*: *self.schedule_repeating_event(self.bom_dia, proximas_7h, 24 * 60 * 60, name="bom_dia")*.

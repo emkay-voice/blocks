@@ -1,0 +1,1 @@
+Till exempel: ange poang till 0 → fråga ”Vad är 2 plus 2?” → om svar = ”4”: ändra poang med 1 → … två frågor till … → säg ”Du fick {poang} poäng.”

@@ -1,0 +1,1 @@
+Presque la réponse : *self.speak_dialog(…)* avec *Le minuteur à œufs est réglé.* → *self.schedule_event(self._in_minutes, 60, name="_in_minutes")* – et *_in_minutes* dit *Les œufs sont prêts !*

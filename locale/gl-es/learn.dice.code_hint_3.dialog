@@ -1,0 +1,1 @@
+Case a solución: seis liñas no ficheiro – de *Saíuche un 1.* a *Saíuche un 6.* Ou en Python: *import random* arriba de todo e *self.speak(f"Saíuche un {random.randint(1, 6)}.")*

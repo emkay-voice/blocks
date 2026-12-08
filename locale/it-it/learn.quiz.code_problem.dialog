@@ -1,0 +1,1 @@
+Il quiz fa una domanda. Dagliene un'altra – *Quante zampe ha un ragno?* (8) – e conta i punti in *self.punti*: 0 all'inizio e 1 in più per ogni risposta giusta. Alla fine Emkay dice *Hai {punti} punti.*

@@ -1,0 +1,1 @@
+La pregunta va en un fitxer *.dialog* (p. ex. *pregunta.dialog*: *Com et dius?*). A l'altre handler: *self.speak_dialog("resposta", {"nom": self.nom})* – i a *resposta.dialog*: *Et dius {nom}.*

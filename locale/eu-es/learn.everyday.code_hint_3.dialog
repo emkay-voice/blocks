@@ -1,0 +1,1 @@
+Ia erantzuna: metodo bat *def egun_on(self): self.speak_dialog("egun_on")* – eta *initialize*-n: *self.schedule_repeating_event(self.egun_on, hurrengo_7ak, 24 * 60 * 60, name="egun_on")*.

@@ -1,0 +1,1 @@
+*roll()* i *die.py* virker. Skriv en test i *test/test_die.py* som fanger det hvis noen ødelegger den en dag – så den slår 7 eller 0. Jeg prøver testen din på en ødelagt terning.

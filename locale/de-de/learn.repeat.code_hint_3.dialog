@@ -1,0 +1,1 @@
+Fast die Lösung: *for zahl in range(5, 0, -1):* / *self.speak(str(zahl))* – und dann *self.speak_dialog(…)* mit *Abflug!*

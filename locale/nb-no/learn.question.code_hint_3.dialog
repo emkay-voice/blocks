@@ -1,0 +1,1 @@
+Nesten fasit: *@fallback_handler(priority=80)* / *def pizza(self, message):* / *if "pizza" in message.data.get("utterance", ""):* *self.speak("Jeg elsker også pizza!")* og *return True* – ellers *return False*.

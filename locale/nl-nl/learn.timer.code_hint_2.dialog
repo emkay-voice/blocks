@@ -1,0 +1,1 @@
+In de handler: *self.schedule_event(self._in_minutes, 60, name="_in_minutes")* – de methode wordt over 60 seconden aangeroepen.

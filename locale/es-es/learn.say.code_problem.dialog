@@ -1,0 +1,1 @@
+El skill responde *¡Hola!* cuando alguien dice *choca esos cinco*. Arréglalo para que Emkay responda *¡Choca esos cinco! ¡Plas!* Lo que dice Emkay está en un archivo *.dialog* en *locale/es-ES/*.

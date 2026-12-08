@@ -1,0 +1,1 @@
+El skill ya pregunta *¿En qué color estoy pensando?* y guarda la respuesta en *self.respuesta*. Sigue construyendo: si la respuesta es *azul*, Emkay debe decir *¡Correcto! Era azul.* – y si no, *Incorrecto – pensaba en azul.*

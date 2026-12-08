@@ -1,0 +1,1 @@
+*roll()* in *die.py* werkt. Schrijf een test in *test/test_die.py* die het merkt als iemand hem op een dag kapotmaakt – zodat hij 7 of 0 gooit. Ik probeer je test uit op een kapotte dobbelsteen.

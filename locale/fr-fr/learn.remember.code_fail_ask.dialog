@@ -1,0 +1,1 @@
+La réponse doit être gardée sur le skill : *self.nom = self.get_response(…)* – comme ça, elle est encore là à la phrase suivante.

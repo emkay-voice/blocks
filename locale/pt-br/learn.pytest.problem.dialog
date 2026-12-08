@@ -1,0 +1,1 @@
+*roll()* no *die.py* funciona. Escreva um teste em *test/test_die.py* que pegue se alguém um dia quebrar ele – para tirar 7 ou 0. Eu testo seu teste com um dado quebrado.

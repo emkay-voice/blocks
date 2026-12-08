@@ -1,0 +1,1 @@
+Fast die Lösung: In *roll()* soll *return random.randint(1, 6)* stehen.

@@ -1,0 +1,1 @@
+*moment* est la prochaine fois qu'il est 7 h : *now_local().replace(hour=7, minute=0, second=0, microsecond=0)* – et si c'est déjà passé aujourd'hui, demain (*+ timedelta(days=1)*).

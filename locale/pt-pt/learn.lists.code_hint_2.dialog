@@ -1,0 +1,1 @@
+*for nome in ["Anna", …]:* percorre a lista – e lá dentro *self.speak(nome)* diz cada nome.

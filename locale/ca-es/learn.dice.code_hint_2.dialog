@@ -1,0 +1,1 @@
+Quan un fitxer *.dialog* té diverses línies, l'OpenVoiceOS en tria una a l'atzar cada vegada que *speak_dialog* el fa servir.

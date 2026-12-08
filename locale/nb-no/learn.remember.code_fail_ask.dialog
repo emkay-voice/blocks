@@ -1,0 +1,1 @@
+Svaret skal lagres på skillen: *self.navn = self.get_response(…)* – da er det der fortsatt ved neste setning.

@@ -1,0 +1,1 @@
+Handler-ean: *self.schedule_event(self.prest, 60, name="arrautza_tenporizadorea")* – metodoari 60 segundo barru deitzen zaio.

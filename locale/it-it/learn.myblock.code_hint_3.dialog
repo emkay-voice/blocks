@@ -1,0 +1,1 @@
+Quasi la soluzione: *def saluta(skill):* / *skill.speak("Ciao, che bello vederti!")* – e *my_blocks.saluta(self)* prima di *speak_dialog* in *buongiorno* e *buonasera*.

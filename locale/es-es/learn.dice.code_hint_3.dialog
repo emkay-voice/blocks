@@ -1,0 +1,1 @@
+Casi la solución: seis líneas en el archivo – de *Has sacado un 1.* a *Has sacado un 6.* O en Python: *import random* arriba del todo y *self.speak(f"Has sacado un {random.randint(1, 6)}.")*

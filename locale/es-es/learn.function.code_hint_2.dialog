@@ -1,0 +1,1 @@
+*random.randint(1, 6)* da un número entero al azar del 1 al 6, ambos incluidos.

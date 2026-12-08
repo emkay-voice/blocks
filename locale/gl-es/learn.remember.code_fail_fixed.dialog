@@ -1,0 +1,1 @@
+Agora dixen que me chamaba Ali – pero dixeches «{heard}». Está o nome escrito no ficheiro *.dialog*? Escribe *{nome}*, e pásalle *{"nome": self.nome}* a *speak_dialog*.

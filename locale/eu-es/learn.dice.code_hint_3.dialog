@@ -1,0 +1,1 @@
+Ia erantzuna: sei lerro fitxategian – *1 atera duzu.*-tik *6 atera duzu.* arte. Edo Python-en: *import random* goian eta *self.speak(f"{random.randint(1, 6)} atera duzu.")*

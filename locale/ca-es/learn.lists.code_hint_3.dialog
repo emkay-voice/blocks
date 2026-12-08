@@ -1,0 +1,1 @@
+Gairebé la solució: *for nom in ["Anna", "Bo", "Carl", "Dora"]:* / *self.speak(nom)* – i treu les tres línies antigues.

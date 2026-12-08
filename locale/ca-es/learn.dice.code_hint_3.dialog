@@ -1,0 +1,1 @@
+Gairebé la solució: sis línies al fitxer – de *Has tret un 1.* a *Has tret un 6.* O en Python: *import random* a dalt de tot i *self.speak(f"Has tret un {random.randint(1, 6)}.")*

@@ -1,0 +1,1 @@
+Utilise une boucle – *for nombre in range(5, 0, -1):* – au lieu de l'écrire cinq fois.

@@ -1,0 +1,1 @@
+De skill vraagt al *Aan welke kleur denk ik?* en bewaart het antwoord in *self.antwoord*. Bouw verder: als het antwoord *blauw* is, moet Emkay *Goed! Het was blauw.* zeggen – anders *Fout – ik dacht aan blauw.*

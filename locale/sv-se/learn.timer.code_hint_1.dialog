@@ -1,0 +1,1 @@
+Gör en ny metod i skillen, t.ex. *def _in_minutes(self, message=None):*, som säger *Äggen är klara!*

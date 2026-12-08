@@ -1,0 +1,1 @@
+Fast die Lösung: *self.speak_dialog(…)* mit *Die Eieruhr ist gestellt.* → *self.schedule_event(self._in_minutes, 60, name="_in_minutes")* – und *_in_minutes* sagt *Die Eier sind fertig!*

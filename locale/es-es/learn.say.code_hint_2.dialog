@@ -1,0 +1,1 @@
+*self.speak_dialog("say_1")* en *__init__.py* dice lo que hay en *say_1.dialog*. Cambia el texto ahí y guarda.

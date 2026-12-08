@@ -1,0 +1,1 @@
+Jede Zeile ist ein kleines Stück JSON: *{"skill_id": …, "utterance": "ich gehe ins bett", "lang": "de-DE", "intent_label": "sleep.intent"}*

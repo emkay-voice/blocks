@@ -1,0 +1,1 @@
+Skillen svarer på *hva er favorittfargen din* med en *@intent_handler*. Når noen sier noe med *pizza* som ingen forstår, skal Emkay si *Jeg elsker også pizza!* – det krever en fallback.

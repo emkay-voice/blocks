@@ -1,0 +1,1 @@
+*for zahl in range(1, 11):* gibt 1, 2, 3 … 10.

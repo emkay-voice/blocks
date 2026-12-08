@@ -1,0 +1,1 @@
+Un test fa servir *assert*: *assert roll() <= 6* atura el test si no és cert.

@@ -1,0 +1,1 @@
+Dentro il ciclo (indentato): *self.speak(str(numero))* – e *Decollo!* dopo il ciclo, non dentro.
