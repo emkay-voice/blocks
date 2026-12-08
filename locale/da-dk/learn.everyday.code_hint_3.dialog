@@ -1,0 +1,1 @@
+Næsten facit: en metode *def godmorgen(self): self.speak_dialog("morning")* – og i *initialize*: *self.schedule_repeating_event(self.godmorgen, næste_kl_7, 24 * 60 * 60, name="godmorgen")*.

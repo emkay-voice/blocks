@@ -194,6 +194,8 @@ window.Learn = (() => {
   const turns = EmkayLearn.listener({
     say: (text) => EmkayBridge.say(text),
     mine: (id) => !!current && skillName(id) === skillName(current.skillId),
+    // the clock at a moment (every day at, on a date): in Emkay's own Python
+    clock: (at) => EmkayBridge.python(EmkayLearn.clockPython({ skillId: current.skillId, at, lang: EmkayBridge.lang })),
   });
   EmkayBridge.on("bus", turns.onBus);
   EmkayBridge.on("happened", turns.onHappened);

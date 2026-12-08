@@ -1,0 +1,186 @@
+{
+ "learnLesson": 1,
+ "id": "ondate",
+ "icon": "🎄",
+ "langs": [
+  "da-DK",
+  "en-US"
+ ],
+ "toolbox": [
+  "say",
+  "every_day",
+  "on_date"
+ ],
+ "start": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "emkay_every_day",
+     "x": 40,
+     "y": 40,
+     "fields": {
+      "HOUR": 8,
+      "MINUTE": 0,
+      "WEEKDAYS": "FALSE"
+     },
+     "inputs": {
+      "DO": {
+       "block": {
+        "type": "emkay_say",
+        "data": "@xmas"
+       }
+      }
+     }
+    }
+   ]
+  }
+ },
+ "tests": [
+  {
+   "id": "code_date",
+   "code": {
+    "file": "{module}/__init__.py",
+    "has": [
+     "\\b24\\b",
+     "\\b12\\b"
+    ]
+   },
+   "fail": "fail_date"
+  },
+  {
+   "id": "on_date",
+   "blocks": {
+    "has": {
+     "block": "say",
+     "in": "on_date"
+    }
+   },
+   "fail": "fail_date"
+  },
+  {
+   "id": "christmas",
+   "conversation": [
+    {
+     "at": {
+      "time": "08:00",
+      "date": "24-12"
+     },
+     "expect": {
+      "contains": "@xmas_word"
+     },
+     "fail": "fail_xmas",
+     "fail_silent": "fail_silent"
+    }
+   ]
+  },
+  {
+   "id": "not_before",
+   "conversation": [
+    {
+     "at": {
+      "time": "08:00",
+      "date": "23-12"
+     },
+     "expect": {
+      "said": false
+     },
+     "fail": "fail_every_day"
+    }
+   ]
+  }
+ ],
+ "mistakes": [],
+ "hints": [
+  "hint_1",
+  "hint_2",
+  "hint_3"
+ ],
+ "model": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "emkay_on_date",
+     "x": 40,
+     "y": 40,
+     "fields": {
+      "DAY": 24,
+      "MONTH": 12,
+      "HOUR": 8,
+      "MINUTE": 0
+     },
+     "inputs": {
+      "DO": {
+       "block": {
+        "type": "emkay_say",
+        "data": "@xmas"
+       }
+      }
+     }
+    }
+   ]
+  }
+ },
+ "wrong": [
+  {
+   "why": "still every day",
+   "feedback": "fail_date",
+   "blocks": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "emkay_every_day",
+       "x": 40,
+       "y": 40,
+       "fields": {
+        "HOUR": 8,
+        "MINUTE": 0,
+        "WEEKDAYS": "FALSE"
+       },
+       "inputs": {
+        "DO": {
+         "block": {
+          "type": "emkay_say",
+          "data": "@xmas"
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "why": "on the day, but at 9",
+   "feedback": "fail_silent",
+   "blocks": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "emkay_on_date",
+       "x": 40,
+       "y": 40,
+       "fields": {
+        "DAY": 24,
+        "MONTH": 12,
+        "HOUR": 9,
+        "MINUTE": 0
+       },
+       "inputs": {
+        "DO": {
+         "block": {
+          "type": "emkay_say",
+          "data": "@xmas"
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

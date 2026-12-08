@@ -13,9 +13,10 @@ permissions:
   pages: write
   id-token: write
 
+# one deploy at a time; each pull request checks on its own (a shared group cancels waiting runs)
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: ${{ github.event_name == 'pull_request' && format('check-{0}', github.ref) || 'pages' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:

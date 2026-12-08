@@ -1,0 +1,1 @@
+Almost the answer: *if answer == "8": points += 1* – and at the end *self.speak_dialog("score", {"points": points})*, where *score.dialog* says “You got {points} points.”

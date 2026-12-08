@@ -23,10 +23,12 @@ import re
 import sys
 import threading
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 
 from ovos_bus_client.message import Message
 from ovos_utils.fakebus import FakeBus
+from ovos_utils.time import now_local, to_local
 
 sleep = time.sleep
 time.sleep = lambda seconds: sleep(min(float(seconds or 0), 0.01))   # a skill's waits, cut short
@@ -77,6 +79,24 @@ def not_understood(skill, said, lang, spoken):
     return False
 
 
+class Asking:
+    """Whether the skill waits for an answer: questions asked (get_response.enable) less those over
+    (.disable) – a question that ends late doesn't end the next one."""
+    def __init__(self):
+        self.n, self.lock = 0, threading.Lock()
+
+    def set(self):
+        with self.lock:
+            self.n += 1
+
+    def clear(self):
+        with self.lock:
+            self.n = max(0, self.n - 1)
+
+    def is_set(self):
+        return self.n > 0
+
+
 def main(folder):
     d = Path(folder)
     skill_id = (d / "skill_id").read_text().strip()
@@ -85,11 +105,13 @@ def main(folder):
     mod = importlib.import_module(pkg.name)
     cls = next(v for k, v in vars(mod).items() if isinstance(v, type) and v.__module__ == mod.__name__ and k.endswith("Skill"))
     bus = FakeBus()
-    spoken, done, asking = [], threading.Event(), threading.Event()
+    spoken, done, asking = [], threading.Event(), Asking()
     bus.on("speak", lambda m: spoken.append(m.data["utterance"]))
     bus.on("mycroft.skill.handler.complete", lambda m: done.set())
     bus.on("skill.converse.get_response.enable", lambda m: (asking.set(), done.set()))
-    bus.on("skill.converse.get_response.disable", lambda m: asking.clear())
+    bus.on("skill.converse.get_response.disable", lambda m: asking.clear())   # one question less
+    listening = threading.Event()
+    bus.on(f"{skill_id}.get_response.waiting", lambda m: listening.set())
     # a timer (schedule_event): kept, and run when the lesson lets time pass ({"wait": seconds})
     scheduled = []
     bus.on("mycroft.scheduler.schedule_event", lambda m: scheduled.append(m.data))
@@ -136,12 +158,42 @@ def main(folder):
             sleep(0.3)
             print(json.dumps({"spoken": list(spoken), "yours": bool(spoken), "who": skill_id if spoken else None}), flush=True)
             continue
+        if "at" in q:
+            last_lang = q.get("lang") or last_lang
+            # the clock at a moment ({"time": "07:00", "date": "24-12"}): what the skill set for then goes
+            # off – each day at that time, or once at that date and time – and the skill's now_local() says so
+            h, mi = (int(x) for x in q["at"].get("time", "00:00").split(":"))
+            date = tuple(int(x) for x in q["at"]["date"].split("-")) if q["at"].get("date") else None
+            hits = []
+            for e in scheduled:
+                when = to_local(datetime.fromtimestamp(float(e.get("time") or 0), timezone.utc))
+                if (when.hour, when.minute) == (h, mi) and (e.get("repeat") or date is None or (when.day, when.month) == date):
+                    hits.append(e)
+            then = now_local().replace(**({"month": date[1], "day": date[0]} if date else {}), hour=h, minute=mi, second=0, microsecond=0)
+            mods = [m for n, m in list(sys.modules.items()) if m and (n == pkg.name or n.startswith(pkg.name + "."))]
+            old = {m: m.__dict__["now_local"] for m in mods if "now_local" in m.__dict__}
+            for m in old:
+                m.now_local = lambda tz=None: then
+            try:
+                for e in hits:
+                    if not e.get("repeat"):
+                        scheduled.remove(e)
+                    bus.emit(Message(e["event"], e.get("data") or {}, e.get("context") or {"lang": last_lang}))
+                sleep(0.3)
+            finally:
+                for m, f in old.items():
+                    m.now_local = f
+            print(json.dumps({"spoken": list(spoken), "yours": bool(spoken), "who": skill_id if spoken else None}), flush=True)
+            continue
         said, lang = q["say"], q.get("lang", "en-US")
         last_lang = lang
         ctx = {"lang": lang}
         if asking.is_set():
             # an answer to the skill's question (get_response)
-            asking.clear()
+            # only once the skill really listens (as Emkay's dev bridge waits for it too)
+            listening.wait(3)
+            listening.clear()
+            sleep(0.05)
             bus.emit(Message(f"{skill_id}.converse.get_response", {"utterances": [said], "lang": lang}, ctx))
             yours = True
         else:

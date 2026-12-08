@@ -1,0 +1,1 @@
+Almost the answer: a method *def good_morning(self): self.speak_dialog("morning")* – and in *initialize*: *self.schedule_repeating_event(self.good_morning, next_seven, 24 * 60 * 60, name="good_morning")*.

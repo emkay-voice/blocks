@@ -1,0 +1,186 @@
+{
+ "learnLesson": 1,
+ "id": "everyday",
+ "icon": "⏰",
+ "langs": [
+  "da-DK",
+  "en-US"
+ ],
+ "toolbox": [
+  "when_said",
+  "sentence",
+  "say",
+  "every_day"
+ ],
+ "start": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "emkay_when_said",
+     "x": 40,
+     "y": 40,
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "@heard"
+       }
+      },
+      "DO": {
+       "block": {
+        "type": "emkay_say",
+        "data": "@morning"
+       }
+      }
+     }
+    }
+   ]
+  }
+ },
+ "tests": [
+  {
+   "id": "code_every_day",
+   "code": {
+    "file": "{module}/__init__.py",
+    "has": [
+     "schedule_repeating_event\\("
+    ]
+   },
+   "fail": "fail_every_day"
+  },
+  {
+   "id": "every_day",
+   "blocks": {
+    "has": {
+     "block": "say",
+     "in": "every_day"
+    }
+   },
+   "fail": "fail_every_day"
+  },
+  {
+   "id": "at_seven",
+   "conversation": [
+    {
+     "at": {
+      "time": "07:00"
+     },
+     "expect": {
+      "contains": "@morning_word"
+     },
+     "fail": "fail_morning",
+     "fail_silent": "fail_silent"
+    }
+   ]
+  },
+  {
+   "id": "next_day",
+   "conversation": [
+    {
+     "at": {
+      "time": "07:00",
+      "date": "2-1"
+     },
+     "expect": {
+      "contains": "@morning_word"
+     },
+     "fail": "fail_morning",
+     "fail_silent": "fail_silent"
+    }
+   ]
+  }
+ ],
+ "mistakes": [],
+ "hints": [
+  "hint_1",
+  "hint_2",
+  "hint_3"
+ ],
+ "model": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "emkay_every_day",
+     "x": 40,
+     "y": 40,
+     "fields": {
+      "HOUR": 7,
+      "MINUTE": 0,
+      "WEEKDAYS": "FALSE"
+     },
+     "inputs": {
+      "DO": {
+       "block": {
+        "type": "emkay_say",
+        "data": "@morning"
+       }
+      }
+     }
+    }
+   ]
+  }
+ },
+ "wrong": [
+  {
+   "why": "still when someone says it",
+   "feedback": "fail_every_day",
+   "blocks": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "emkay_when_said",
+       "x": 40,
+       "y": 40,
+       "inputs": {
+        "SENTENCES": {
+         "block": {
+          "type": "emkay_sentence",
+          "data": "@heard"
+         }
+        },
+        "DO": {
+         "block": {
+          "type": "emkay_say",
+          "data": "@morning"
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "why": "at 8, not 7",
+   "feedback": "fail_silent",
+   "blocks": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "emkay_every_day",
+       "x": 40,
+       "y": 40,
+       "fields": {
+        "HOUR": 8,
+        "MINUTE": 0,
+        "WEEKDAYS": "FALSE"
+       },
+       "inputs": {
+        "DO": {
+         "block": {
+          "type": "emkay_say",
+          "data": "@morning"
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  }
+ ]
+}
