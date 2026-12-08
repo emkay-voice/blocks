@@ -104,6 +104,19 @@ const theme = Blockly.Theme.defineTheme("emkay", {
 // your own picture and sound blocks show under + Picture… / + Sound…, one for each file (mediaToolbox)
 const OWN_MEDIA = new Set(["own_picture", "own_sound"]);
 function toolbox() {
+  // a Code Teacher lesson (learn.js): only the blocks of its step, so it isn't overwhelming
+  const only = window.Learn?.toolbox;
+  if (only) return { kind: "categoryToolbox", contents: MANIFEST.categories.map((c) => {
+    if (c.sep || c.mine || c.custom) return null;
+    const blocks = (c.blocks || []).filter((id) => only.has(id)).map((id) => {
+      const tb = EB.blocks.get(`emkay_${id}`)?.toolbox;
+      return { kind: "block", type: `emkay_${id}`, ...((typeof tb === "function" ? tb((k) => t(`blocks.${id}.${k}`)) : tb) || {}) };
+    });
+    const own = (c.blockly || []).filter((x) => only.has(x.type));
+    const contents = [...blocks, ...own];
+    if (!contents.length) return null;
+    return { kind: "category", name: t(`ui.category.${c.id}`), contents, ...(c.colour ? { colour: c.colour } : {}), ...(c.style ? { categorystyle: c.style } : {}) };
+  }).filter(Boolean) };
   const contents = MANIFEST.categories.map((c) => {
     if (c.sep) return { kind: "sep" };
     const cat = { kind: "category", name: t(`ui.category.${c.id}`) };
@@ -511,13 +524,24 @@ function checkLang() {
   return project.langs.some((l) => sameLang(l, lang));
 }
 
-async function tryIt(quiet = false) {
-  if (window.Teacher?.busy || window.Talk?.busy) return;   // the whole skill goes in when the lesson (or the talk) is over
-  if (!EmkayBridge.started) return startEmkay();
-  if (!EmkayBridge.ready) return;
+/**
+ * Put the skill in Emkay; true when it is there (the Code Teacher checks it then – learn.js).
+ * One at a time: two loads of the same skill at once (Emkay just ready, and a check) left two
+ * copies of it running, each with its own variables.
+ */
+let trying = Promise.resolve();
+function tryIt(quiet = false) {
+  const mine = trying.then(() => tryItNow(quiet));
+  trying = mine.catch(() => {});
+  return mine;
+}
+async function tryItNow(quiet) {
+  if (window.Teacher?.busy || window.Talk?.busy) return false;   // the whole skill goes in when the lesson (or the talk) is over
+  if (!EmkayBridge.started) { startEmkay(); return false; }
+  if (!EmkayBridge.ready) return false;
   update(false);
   const what = JSON.stringify([current.skillId, current.package, current.requirements, EmkayBridge.lang]);
-  if (quiet && what === loaded) return;   // nothing new for Emkay
+  if (quiet && what === loaded) return true;   // nothing new for Emkay
   if (!quiet) status(t("ui.trying"));
   try {
     // the dev Emkay keeps what it was given, also after a reload of this page: a
@@ -531,7 +555,7 @@ async function tryIt(quiet = false) {
       live = true;
       loaded = what;
       // Emkay speaking another language than the tab: checkLang says so (and offers to switch)
-      if (!checkLang() || !sameLang(EmkayBridge.lang, project.lang)) return;
+      if (!checkLang() || !sameLang(EmkayBridge.lang, project.lang)) return true;
       const lang = project.langs.find((l) => sameLang(l, EmkayBridge.lang)) || project.lang;
       const say = current.intents.map((i) => i.lines[lang]?.[0]).filter(Boolean);
       const e = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
@@ -542,12 +566,13 @@ async function tryIt(quiet = false) {
         b.onclick = () => { $("said").value = b.dataset.say; $("said").focus(); };
       }
       if (say[0]) $("said").placeholder = say[0];
-    } else {
-      status(`${t("ui.try_failed")} ${(r.problems || []).join(" · ")}`, "bad");
+      return true;
     }
+    status(`${t("ui.try_failed")} ${(r.problems || []).join(" · ")}`, "bad");
   } catch (err) {
     status(`${t("ui.try_failed")} ${err.message || err}`, "bad");
   }
+  return false;
 }
 $("try").onclick = () => tryIt();
 
@@ -1054,6 +1079,8 @@ function splash(text, part) {
     load(G.example(json, shortCode(pageLang)));
   }
   splash(null, 1);
+  // a Code Teacher lesson that was going on when the page closed: on again (learn.js)
+  window.Learn?.resume();
   // what a link asks for: ?… when it opened this page, #… when it came to this page as it was
   await fromLink(new URLSearchParams(location.search), false);
   await fromLink(linkHash(), false);

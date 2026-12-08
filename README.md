@@ -161,6 +161,14 @@ and the issues here for the blocks to come.
   a function block – and the code tab grows along. Every example, a skill
   opened from GitHub or the store, or your own, becomes a lesson
   (`?example=<id>&teach`). [#12](https://github.com/emkay-voice/blocks/issues/12)
+- **🎓 Learn to code** – lessons you solve yourself: a problem ("when someone
+  says *give me a high five*, answer *High five! Smack!*"), only the blocks
+  of the step in the toolbox, and *Check my solution* – Emkay says the
+  lesson's sentences to your skill itself, listens for what it answers, and
+  says what failed (not the solution). A hint ladder ends in *Show me how* for
+  exactly that lesson, after which you get your own blocks back. The lessons
+  are data and the runner knows nothing of Blockly, so Emkay Code can use
+  them too ([learn/](learn/README.md)). [#76](https://github.com/emkay-voice/blocks/issues/76)
 - **Make it by talking** – *🎙️ Make it by talking*: Emkay asks what someone
   should say, what it should answer, and whether it should ask something or
   do something in the house – you answer aloud (Emkay lends Blocks its ears
@@ -262,6 +270,7 @@ Python → all the code, and back.
 | The Python editor and the package guide | `pyhelp.js`, `blocks/packages.json`, VS Code's editor in `vendor/monaco/` (`tools/build_monaco.sh`) |
 | Emkay next to the blocks | `emkay.js` (Emkay's side: `web/dev.js` in [emkay-voice/emkay](https://github.com/emkay-voice/emkay)) |
 | *Show me how* – the teacher; what each block says is `blocks.<block>.teach` (`teach.blockly.<type>` for Blockly's own) | `teacher.js` |
+| *Learn to code* – the lessons, their tests and the runner (no Blockly); the page's card | `learn/` ([README](learn/README.md)); `learn.js` |
 | *Make it by talking* – the conversation (`talk.*` texts: what Emkay asks, `talk.w.*` the words it listens for) | `talk.js` |
 | A skill as a plan → blocks (from the conversation, or a language model) | `plan.js` |
 | *Describe it freely* – the model, its schema and prompt, where it thinks | `model.js`; wllama in `vendor/wllama/` (`tools/vendor_wllama.sh`) |
@@ -269,7 +278,7 @@ Python → all the code, and back.
 | Examples | `examples/` |
 | Blocks' function blocks for others (Emkay Code's *Insert a block*) | `tools/library.js` → `blocks.emkay.ai/library.json` |
 | Shared blocks (the blocks gallery) | `shared/*.emkay-block.json` |
-| Checks | `tools/check.js` makes a skill from every example with the same files the page uses; `tools/load_check.py` loads it with ovos-workshop and runs it |
+| Checks | `tools/check.js` makes a skill from every example with the same files the page uses; `tools/load_check.py` loads it with ovos-workshop and runs it; `tools/learn_check.js` checks the lessons (the model solution passes, the start and the wrong ones don't) in a small Emkay in Python, `tools/learn_emkay.py` |
 
 ### Adding a block
 

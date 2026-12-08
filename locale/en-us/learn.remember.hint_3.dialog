@@ -1,0 +1,1 @@
+Almost the answer: in *say* you write “Your name is {name}.” – *{name}* is what's kept in the variable name.

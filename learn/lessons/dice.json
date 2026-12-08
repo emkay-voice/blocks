@@ -1,0 +1,62 @@
+{
+ "learnLesson": 1,
+ "id": "dice",
+ "icon": "🎲",
+ "langs": ["da-DK", "en-US"],
+ "toolbox": ["when_said", "sentence", "say", "say_one_of"],
+ "start": {"blocks": {"languageVersion": 0, "blocks": [
+  {"type": "emkay_when_said", "x": 40, "y": 40, "inputs": {
+   "SENTENCES": {"block": {"type": "emkay_sentence", "data": "@heard"}},
+   "DO": {"block": {"type": "emkay_say", "data": "@roll_4"}}}}
+ ]}},
+ "tests": [
+  {"id": "one_of", "blocks": {"inside": {"block": "say_one_of", "in": "when_said"}}, "fail": "fail_one_of"},
+  {"id": "six", "blocks": {"count": {"block": "sentence", "min": 7}}, "fail": "fail_six"},
+  {"id": "rolls", "say": "@heard", "repeat": 6, "expect": {"number": {"min": 1, "max": 6}}, "distinct": 2,
+   "fail": "fail_number", "fail_same": "fail_same", "fail_nobody": "fail_nobody"}
+ ],
+ "mistakes": [
+  {"id": "only_say", "blocks": {"uses": ["say"], "lacks": ["say_one_of"]}, "text": "mistake_only_say"}
+ ],
+ "hints": ["hint_1", "hint_2", "hint_3"],
+ "model": {"blocks": {"languageVersion": 0, "blocks": [
+  {"type": "emkay_when_said", "x": 40, "y": 40, "inputs": {
+   "SENTENCES": {"block": {"type": "emkay_sentence", "data": "@heard"}},
+   "DO": {"block": {"type": "emkay_say_one_of", "inputs": {"VARIANTS": {"block": {"type": "emkay_sentence", "data": "@roll_1",
+    "next": {"block": {"type": "emkay_sentence", "data": "@roll_2",
+    "next": {"block": {"type": "emkay_sentence", "data": "@roll_3",
+    "next": {"block": {"type": "emkay_sentence", "data": "@roll_4",
+    "next": {"block": {"type": "emkay_sentence", "data": "@roll_5",
+    "next": {"block": {"type": "emkay_sentence", "data": "@roll_6"}}}}}}}}}}}}}}}}}
+ ]}},
+ "wrong": [
+  {"why": "one say – always a four", "feedback": "mistake_only_say", "blocks": {"blocks": {"languageVersion": 0, "blocks": [
+   {"type": "emkay_when_said", "x": 40, "y": 40, "inputs": {
+    "SENTENCES": {"block": {"type": "emkay_sentence", "data": "@heard"}},
+    "DO": {"block": {"type": "emkay_say", "data": "@roll_4"}}}}]}}},
+  {"why": "only three sides", "feedback": "fail_six", "blocks": {"blocks": {"languageVersion": 0, "blocks": [
+   {"type": "emkay_when_said", "x": 40, "y": 40, "inputs": {
+    "SENTENCES": {"block": {"type": "emkay_sentence", "data": "@heard"}},
+    "DO": {"block": {"type": "emkay_say_one_of", "inputs": {"VARIANTS": {"block": {"type": "emkay_sentence", "data": "@roll_1",
+     "next": {"block": {"type": "emkay_sentence", "data": "@roll_2",
+     "next": {"block": {"type": "emkay_sentence", "data": "@roll_3"}}}}}}}}}}}]}}},
+  {"why": "six sides, all of them a four", "feedback": "fail_same", "blocks": {"blocks": {"languageVersion": 0, "blocks": [
+   {"type": "emkay_when_said", "x": 40, "y": 40, "inputs": {
+    "SENTENCES": {"block": {"type": "emkay_sentence", "data": "@heard"}},
+    "DO": {"block": {"type": "emkay_say_one_of", "inputs": {"VARIANTS": {"block": {"type": "emkay_sentence", "data": "@roll_4",
+     "next": {"block": {"type": "emkay_sentence", "data": "@roll_4",
+     "next": {"block": {"type": "emkay_sentence", "data": "@roll_4",
+     "next": {"block": {"type": "emkay_sentence", "data": "@roll_4",
+     "next": {"block": {"type": "emkay_sentence", "data": "@roll_4",
+     "next": {"block": {"type": "emkay_sentence", "data": "@roll_4"}}}}}}}}}}}}}}}}}]}}},
+  {"why": "a die with a seven", "feedback": "fail_number", "blocks": {"blocks": {"languageVersion": 0, "blocks": [
+   {"type": "emkay_when_said", "x": 40, "y": 40, "inputs": {
+    "SENTENCES": {"block": {"type": "emkay_sentence", "data": "@heard"}},
+    "DO": {"block": {"type": "emkay_say_one_of", "inputs": {"VARIANTS": {"block": {"type": "emkay_sentence", "data": "@roll_7",
+     "next": {"block": {"type": "emkay_sentence", "data": "@roll_7",
+     "next": {"block": {"type": "emkay_sentence", "data": "@roll_7",
+     "next": {"block": {"type": "emkay_sentence", "data": "@roll_7",
+     "next": {"block": {"type": "emkay_sentence", "data": "@roll_7",
+     "next": {"block": {"type": "emkay_sentence", "data": "@roll_7"}}}}}}}}}}}}}}}}}]}}}
+ ]
+}
