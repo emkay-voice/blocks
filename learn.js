@@ -14,7 +14,7 @@
 window.Learn = (() => {
   "use strict";
 
-  const STATE = "emkay-blocks-learn";          // {active: id, done: {id: true}, hints: {id: n}}
+  const STATE = "emkay-blocks-learn";          // {active: id, done: {id: true}, hints: {id: n}, tries: {id: n}, log: {id: {at, hints, tries}}}
   const BEFORE = "emkay-blocks-before-learn";  // the learner's own skill, while a lesson is on
   let index = null, lessons = {}, active = null, busy = false;
   // active: {lesson, lang, text(key), hints: how many shown, checked: a check has failed}
@@ -60,6 +60,35 @@ window.Learn = (() => {
       b.onclick = () => open(id);
       box.append(b);
     });
+    const p = document.createElement("button");
+    p.className = "ln-progress";
+    p.innerHTML = `📊 ${html(ui("progress"))}`;
+    p.onclick = progress;
+    box.append(p);
+  }
+
+  /** The progress page: what was done here, with tries and hints – to print or save as PDF
+   *  (for the learner, a parent or a teacher). Kept in this browser only. */
+  function progress() {
+    const s = state(), when = new Date().toLocaleDateString(pageLang);
+    const rows = index.map((id, i) => {
+      const l = lessons[id], text = textOf(l, langFor(l)), g = s.log?.[id];
+      const how = s.done?.[id] ? fmt("learn.ui.progress_how", { at: g?.at ? new Date(g.at).toLocaleDateString(pageLang) : "",
+        tries: g?.tries ?? s.tries?.[id] ?? "–", hints: g?.hints ?? s.hints?.[id] ?? 0 }) :
+        s.tries?.[id] ? fmt("learn.ui.progress_trying", { tries: s.tries[id] }) : ui("progress_not_yet");
+      return `<tr class="${s.done?.[id] ? "ok" : ""}"><td>${s.done?.[id] ? "✅" : l.icon || ""}</td><td>${i + 1}. ` +
+        `<b>${html(text("title"))}</b><br><small>${html(text("goal"))}</small></td><td>${html(how)}</td></tr>`;
+    }).join("");
+    const done = index.filter((id) => s.done?.[id]).length;
+    const page = `<!doctype html><html lang="${pageLang}"><meta charset="utf-8"><title>${html(ui("progress"))}</title>
+<style>body{font:15px/1.4 system-ui,sans-serif;margin:2em;color:#111}h1{font-size:1.5em;margin:0}p{color:#444}
+table{border-collapse:collapse;width:100%;margin-top:1em}td{border-bottom:1px solid #ddd;padding:.5em;vertical-align:top}
+td:first-child{font-size:1.3em;width:2em}td:last-child{width:40%;color:#333}small{color:#666}tr.ok td{background:#f3fbf5}
+button{margin-top:1.5em;font:inherit;padding:.5em 1em}@media print{button{display:none}}</style>
+<h1>🎓 ${html(ui("progress"))}</h1><p>${html(fmt("learn.ui.progress_intro", { done, all: index.length, date: when }))}</p>
+<table>${rows}</table><button onclick="print()">${html(ui("progress_print"))}</button></html>`;
+    const w = window.open(URL.createObjectURL(new Blob([page], { type: "text/html" })), "_blank");
+    if (!w) location.href = URL.createObjectURL(new Blob([page], { type: "text/html" }));
   }
 
   // ------------------------------------------------------- in and out
@@ -257,10 +286,12 @@ window.Learn = (() => {
       });
       active.last = result;
       active.checked = !result.ok;
-      if (result.ok) {
-        const s = state();
-        keep({ ...s, done: { ...(s.done || {}), [lesson.id]: true } });
-      }
+      // how it went, for the progress page (teachers and parents): tries, hints, the day it worked
+      const s = state(), tries = (s.tries?.[lesson.id] || 0) + (broken ? 0 : 1);
+      const log = result.ok && !s.log?.[lesson.id] ?
+        { ...(s.log || {}), [lesson.id]: { at: new Date().toISOString().slice(0, 10), hints: active.hints, tries } } : s.log;
+      keep({ ...s, tries: { ...(s.tries || {}), [lesson.id]: tries }, log,
+             done: result.ok ? { ...(s.done || {}), [lesson.id]: true } : s.done });
       render(result);
       speak(result.ok ? text("done") : result.feedback);
     } finally {
