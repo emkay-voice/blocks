@@ -91,6 +91,14 @@
   .ls-modelrow { font-size: 12px; color: var(--muted); }
   .ls-modelrow[hidden] { display: none; }
   .ls-modelrow select { background: var(--card2); color: var(--soft); border: 1px solid var(--line); border-radius: 12px; padding: 2px 8px; font-size: 12px; max-width: 100%; }
+  .ls-modelrow .btn { font-size: 12px; padding: 2px 8px; }
+  .ls-nw[hidden] { display: none; }
+  .ls-nw form { display: flex; gap: 6px; }
+  .ls-nw input { flex: 1; min-width: 0; }
+  .ls-nw ol { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
+  .ls-nw-pick { position: relative; display: flex; justify-content: space-between; gap: 10px; width: 100%; background: var(--card2); color: var(--soft); border: 1px solid var(--line); border-radius: 10px; padding: 4px 10px; font: inherit; cursor: pointer; overflow: hidden; text-align: left; }
+  .ls-nw-pick .bar { position: absolute; inset: 0 auto 0 0; background: #22a7f033; pointer-events: none; }
+  .ls-nw-pick code { white-space: pre; }
   .ls-type[hidden] { display: none; }
   .ls-type input { flex: 1; background: var(--card2); color: var(--ink); border: 1px solid var(--line); border-radius: 20px; padding: 6px 14px; }
   .ls-type input:focus { outline: none; border-color: var(--accent); }
@@ -377,7 +385,12 @@
         <pre id="ls-code" hidden></pre>
         <p class="ls-note" id="ls-quiet" data-t="ui.teach.quiet" hidden></p>
         <p class="ls-heard" id="ls-heard" hidden></p>
-        <div class="ls-modelrow" id="ls-modelrow" hidden><label for="ls-model" data-t="ui.model.label"></label> <select id="ls-model"></select></div>
+        <div class="ls-modelrow" id="ls-modelrow" hidden><label for="ls-model" data-t="ui.model.label"></label> <select id="ls-model"></select> <button class="btn" id="ls-nw-open" type="button" data-t="ui.nextword.open" hidden></button></div>
+        <div class="ls-nw" id="ls-nw" hidden>
+          <form id="ls-nw-form"><input id="ls-nw-text" autocomplete="off" data-t-ph="ui.nextword.ph"><button class="btn go" data-t="ui.nextword.go"></button></form>
+          <p class="ls-note" data-t="ui.nextword.hint"></p>
+          <ol id="ls-nw-list"></ol>
+        </div>
         <form class="ls-type" id="ls-type" hidden><input id="ls-said" autocomplete="off" data-t-ph="ui.talk.type_ph"><button class="btn go" data-t="ui.send"></button></form>
         <div class="ls-bar">
           <span id="ls-step"></span>

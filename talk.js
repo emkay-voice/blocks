@@ -185,6 +185,7 @@ window.Talk = (() => {
     }
     sel.value = m.where;
     $("ls-modelrow").hidden = false;
+    nextWordButton();
   }
   $("ls-model").onchange = () => {
     const m = EmkayModel.settings();
@@ -194,8 +195,58 @@ window.Talk = (() => {
       if (!url) { m.where = "off"; } else m.home = url.trim();
     }
     EmkayModel.save(m);
+    nextWordButton();
     if (s && (s.stage === "first" || s.stage === "describe")) begin();
   };
+
+  // ---------------------------------- what would the model write next?
+  // AI Teacher's "a language model guesses the next word", with the real
+  // model: its five best guesses and how sure it is of each (model.js
+  // nextWords). A guess clicked is added and the model guesses again – the
+  // way a language model writes, one piece at a time.
+  function nextWordButton() {
+    $("ls-nw-open").hidden = !EmkayModel.on();
+    if (!EmkayModel.on()) $("ls-nw").hidden = true;
+  }
+  $("ls-nw-open").onclick = () => {
+    $("ls-nw").hidden = !$("ls-nw").hidden;
+    if (!$("ls-nw").hidden) $("ls-nw-text").focus();
+  };
+  $("ls-nw-form").onsubmit = (e) => { e.preventDefault(); guessNext(); };
+  let guessing = false;
+  async function guessNext() {
+    const text = $("ls-nw-text").value;
+    if (!text.trim() || guessing) return;
+    guessing = true;
+    const list = $("ls-nw-list");
+    const line = (txt) => { const li = document.createElement("li"); li.className = "ls-note"; li.textContent = txt; list.append(li); return li; };
+    list.innerHTML = "";
+    const wait = line(t("ui.nextword.thinking"));
+    let found = null;
+    try {
+      found = await EmkayModel.nextWords(text, 5, (p) => { wait.textContent = fmt("ui.model.loading", { pct: Math.round(p * 100) }); });
+    } catch (e) { console.warn("[model]", e); }
+    finally { guessing = false; }
+    list.innerHTML = "";
+    if (!found) return line(t("ui.nextword.none"));
+    for (const { token, p } of found) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "ls-nw-pick";
+      const bar = document.createElement("span");
+      bar.className = "bar";
+      bar.style.width = `${Math.max(1, Math.round(p * 100))}%`;
+      const word = document.createElement("code");
+      word.textContent = token.replace(/ /g, "␣").replace(/\n/g, "↵") || "∅";
+      const pct = document.createElement("span");
+      pct.textContent = fmt("ui.nextword.pct", { pct: (p * 100).toFixed(1).replace(".", t("ui.model.decimal")) });
+      b.append(bar, word, pct);
+      b.onclick = () => { $("ls-nw-text").value += token; guessNext(); };
+      const li = document.createElement("li");
+      li.append(b);
+      list.append(li);
+    }
+  }
 
   /** A free description -> a plan from the model -> the blocks, shown and explained by the teacher. */
   async function describe(text) {
