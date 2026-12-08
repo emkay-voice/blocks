@@ -36,6 +36,8 @@
    * Whether what was said in one turn matches an expectation:
    *   {contains: "text" | ["one", "of"]}   one of them is in it (whole words, without case and punctuation)
    *   {number: {min, max}}                 a number in it, within min–max (both optional)
+   *   {all: ["a", "b"]}                     every one of them is in it
+   *   {numbers: [5, 4, 3, 2, 1]}           the numbers in it are these, in this order
    *   {said: true}                         something was said at all
    *   {not: {…}}                           the opposite
    * More than one: all must hold. None: something was said.
@@ -48,6 +50,11 @@
     if (expect.contains !== undefined) {
       const want = [].concat(expect.contains).map((c) => norm(resolve(c, text)));
       if (!want.some((w) => w && ` ${norm(all)} `.includes(` ${w} `))) return false;
+    }
+    if (expect.all && !expect.all.every((c) => matches(spoken, { contains: c }, text))) return false;
+    if (expect.numbers) {
+      const got = (all.match(/-?\d+(?:[.,]\d+)?/g) || []).map((n) => Number(n.replace(",", ".")));
+      if (got.join(" ") !== expect.numbers.join(" ")) return false;
     }
     if (expect.number) {
       const n = (all.match(/-?\d+(?:[.,]\d+)?/) || [])[0];
@@ -82,8 +89,10 @@
    * Whether the blocks are as a check says (all that is given must hold):
    *   {uses: ["say_one_of", …]}                   each is there
    *   {lacks: ["say_one_of", …]}                  none of them is there
+   *   {usesAny: ["controls_repeat_ext", …]}       at least one of them is there
    *   {inside: {block: "say", in: "when_said"}}   there is one, and every one is inside one of those
    *   {outside: {block: "say", in: "when_said"}}  at least one is not (a known mistake)
+   *   {has: {block: "say", in: "define"}}         at least one of them is inside one of those
    *   {count: {block: "say", min, max}}           how many there are
    *   {max: n}                                    at most n blocks in all
    *   {variable: true}                            a variable is used
@@ -92,11 +101,13 @@
     const of = (type) => list.filter((b) => b.type === type);
     if (check.uses && !check.uses.every((t) => of(t).length)) return false;
     if (check.lacks && check.lacks.some((t) => of(t).length)) return false;
+    if (check.usesAny && !check.usesAny.some((t) => of(t).length)) return false;
     if (check.inside) {
       const these = of(check.inside.block);
       if (!these.length || !these.every((b) => b.in.includes(check.inside.in))) return false;
     }
     if (check.outside && !of(check.outside.block).some((b) => !b.in.includes(check.outside.in))) return false;
+    if (check.has && !of(check.has.block).some((b) => b.in.includes(check.has.in))) return false;
     if (check.count) {
       const n = of(check.count.block).length;
       if ((check.count.min !== undefined && n < check.count.min) || (check.count.max !== undefined && n > check.count.max)) return false;
@@ -114,7 +125,7 @@
    * broken: the skill couldn't be made or put in Emkay (why, as text) – the tests that need Emkay
    * are skipped, and that is said.
    */
-  async function run(lesson, { ask = null, blocks = null, text = (k) => k, ui = (k) => k, broken = null, onTest = null } = {}) {
+  async function run(lesson, { ask = null, wait = null, blocks = null, text = (k) => k, ui = (k) => k, broken = null, onTest = null } = {}) {
     const list = blocks ? flatten(blocks) : null;
     const results = [];
     const t = (key, vars = {}) => fill(text(key), vars);
@@ -129,7 +140,7 @@
       } else if (broken || !ask) {
         r.skipped = true;
       } else {
-        await talk(test, r, ask, text, t, u);
+        await talk(test, r, ask, wait, text, t, u);
       }
       results.push(r);
       onTest?.(r, "done");
@@ -148,19 +159,26 @@
   const kindOf = (test) => (test.blocks ? "blocks" : test.conversation ? "conversation" : test.repeat ? "repeat" : "say");
 
   /** A test that talks to the skill: a sentence, the same sentence again and again, or a conversation. */
-  async function talk(test, r, ask, text, t, u) {
+  async function talk(test, r, ask, wait, text, t, u) {
     const turns = test.conversation || [{ say: test.say, expect: test.expect }];
     const times = test.repeat || 1;
     const answers = new Set();
     for (let n = 0; n < times; n++) {
       for (const turn of turns) {
-        const said = resolve(turn.say, text);
-        const got = await ask(said);
+        // a turn may be time passing instead: what Emkay says by itself meanwhile (a timer)
+        const said = turn.wait ? r.said : resolve(turn.say, text);
+        const got = turn.wait ? await wait(turn.wait) : await ask(said);
         const spoken = got.spoken || [];
         Object.assign(r, { said, heard: spoken.join(" "), who: got.who || null });
         // expect: false – only said (an answer to a question), whatever comes back
         if (turn.expect === false) continue;
         // nobody answered, or another skill did
+        // nothing said where something should be – e.g. the "else" of an if that isn't there
+        if (!spoken.length && (turn.fail_silent || turn.wait)) {
+          r.key = turn.fail_silent || turn.fail || test.fail;
+          r.feedback = t(r.key, { said, heard: "" });
+          return;
+        }
         if (got.yours === false || (!spoken.length && got.yours !== true)) {
           const more = test.fail_nobody ? " " + t(test.fail_nobody, { said }) : "";
           r.key = got.yours === false && got.who ? "other" : "nobody";
@@ -197,9 +215,9 @@
         const value = resolve(node.data, text);
         node.data = JSON.stringify({ [lang]: value });
         node.fields = { ...(node.fields || {}), TEXT: value };
-      } else if (typeof node.fields?.TEXT === "string" && node.fields.TEXT.startsWith("@")) {
-        node.fields.TEXT = resolve(node.fields.TEXT, text);
       }
+      // any other field written as "@key" (a text, a block's name)
+      for (const [k, v] of Object.entries(node.fields || {})) if (typeof v === "string" && v.startsWith("@")) node.fields[k] = resolve(v, text);
       for (const v of Object.values(node)) if (v && typeof v === "object") walk(v);
     };
     walk(copy.blocks);
@@ -208,5 +226,20 @@
     return copy;
   }
 
-  return { run, matches, flatten, blocksAre, workspace, norm, resolve };
+  /**
+   * Whether a block (its type without "emkay_") is one the lesson's toolbox offers: named in it,
+   * or in a category it offers whole – "category:variables" (set, get, change), "category:my"
+   * (your own blocks, and what they are made of).
+   */
+  function inToolbox(lesson, type) {
+    const tb = new Set(lesson.toolbox || []);
+    return tb.has(type) || (tb.has("category:variables") && /^(variables_|math_change$)/.test(type)) ||
+      (tb.has("category:my") && /^(my_|define$|input$|local|give_back$)/.test(type));
+  }
+
+  /** A lesson's own blocks (lesson.myBlocks), their names in the lesson's language ("@name"). */
+  const myBlocks = (lesson, text) => (lesson.myBlocks || []).map((b) => ({ ...b, name: resolve(b.name, text),
+    description: resolve(b.description || "", text), inputs: (b.inputs || []).map((i) => ({ ...i, name: resolve(i.name, text) })) }));
+
+  return { run, matches, flatten, blocksAre, workspace, norm, resolve, inToolbox, myBlocks };
 });

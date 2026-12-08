@@ -1,0 +1,378 @@
+{
+ "learnLesson": 1,
+ "id": "ifelse",
+ "icon": "🎨",
+ "langs": [
+  "da-DK",
+  "en-US"
+ ],
+ "toolbox": [
+  "when_said",
+  "sentence",
+  "say",
+  "ask",
+  "controls_if",
+  "logic_compare",
+  "text",
+  "category:variables"
+ ],
+ "start": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "emkay_when_said",
+     "x": 40,
+     "y": 40,
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "@heard"
+       }
+      },
+      "DO": {
+       "block": {
+        "type": "emkay_ask",
+        "data": "@question",
+        "fields": {
+         "VAR": {
+          "id": "v_1"
+         }
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  "variables": [
+   {
+    "name": "@var",
+    "id": "v_1"
+   }
+  ]
+ },
+ "tests": [
+  {
+   "id": "uses_if",
+   "blocks": {
+    "inside": {
+     "block": "controls_if",
+     "in": "when_said"
+    }
+   },
+   "fail": "fail_if"
+  },
+  {
+   "id": "right",
+   "conversation": [
+    {
+     "say": "@heard",
+     "expect": {
+      "said": true
+     },
+     "fail": "fail_asks"
+    },
+    {
+     "say": "@colour",
+     "expect": {
+      "contains": "@right_word"
+     },
+     "fail": "fail_right",
+     "fail_silent": "fail_right"
+    }
+   ],
+   "fail_nobody": "fail_nobody"
+  },
+  {
+   "id": "wrong",
+   "conversation": [
+    {
+     "say": "@heard",
+     "expect": {
+      "said": true
+     },
+     "fail": "fail_asks"
+    },
+    {
+     "say": "@other",
+     "expect": {
+      "contains": "@wrong_word"
+     },
+     "fail": "fail_wrong",
+     "fail_silent": "fail_else"
+    }
+   ],
+   "fail_nobody": "fail_nobody"
+  }
+ ],
+ "mistakes": [],
+ "hints": [
+  "hint_1",
+  "hint_2",
+  "hint_3"
+ ],
+ "model": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "emkay_when_said",
+     "x": 40,
+     "y": 40,
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "@heard"
+       }
+      },
+      "DO": {
+       "block": {
+        "type": "emkay_ask",
+        "data": "@question",
+        "fields": {
+         "VAR": {
+          "id": "v_1"
+         }
+        },
+        "next": {
+         "block": {
+          "type": "controls_if",
+          "inputs": {
+           "IF0": {
+            "block": {
+             "type": "logic_compare",
+             "fields": {
+              "OP": "EQ"
+             },
+             "inputs": {
+              "A": {
+               "block": {
+                "type": "variables_get",
+                "fields": {
+                 "VAR": {
+                  "id": "v_1"
+                 }
+                }
+               }
+              },
+              "B": {
+               "block": {
+                "type": "text",
+                "fields": {
+                 "TEXT": "@colour"
+                }
+               }
+              }
+             }
+            }
+           },
+           "DO0": {
+            "block": {
+             "type": "emkay_say",
+             "data": "@right"
+            }
+           },
+           "ELSE": {
+            "block": {
+             "type": "emkay_say",
+             "data": "@wrong"
+            }
+           }
+          },
+          "extraState": {
+           "hasElse": true
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  "variables": [
+   {
+    "name": "@var",
+    "id": "v_1"
+   }
+  ]
+ },
+ "wrong": [
+  {
+   "why": "no else",
+   "feedback": "fail_else",
+   "blocks": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "emkay_when_said",
+       "x": 40,
+       "y": 40,
+       "inputs": {
+        "SENTENCES": {
+         "block": {
+          "type": "emkay_sentence",
+          "data": "@heard"
+         }
+        },
+        "DO": {
+         "block": {
+          "type": "emkay_ask",
+          "data": "@question",
+          "fields": {
+           "VAR": {
+            "id": "v_1"
+           }
+          },
+          "next": {
+           "block": {
+            "type": "controls_if",
+            "inputs": {
+             "IF0": {
+              "block": {
+               "type": "logic_compare",
+               "fields": {
+                "OP": "EQ"
+               },
+               "inputs": {
+                "A": {
+                 "block": {
+                  "type": "variables_get",
+                  "fields": {
+                   "VAR": {
+                    "id": "v_1"
+                   }
+                  }
+                 }
+                },
+                "B": {
+                 "block": {
+                  "type": "text",
+                  "fields": {
+                   "TEXT": "@colour"
+                  }
+                 }
+                }
+               }
+              }
+             },
+             "DO0": {
+              "block": {
+               "type": "emkay_say",
+               "data": "@right"
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     ]
+    },
+    "variables": [
+     {
+      "name": "@var",
+      "id": "v_1"
+     }
+    ]
+   }
+  },
+  {
+   "why": "right and wrong swapped",
+   "feedback": "fail_right",
+   "blocks": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "emkay_when_said",
+       "x": 40,
+       "y": 40,
+       "inputs": {
+        "SENTENCES": {
+         "block": {
+          "type": "emkay_sentence",
+          "data": "@heard"
+         }
+        },
+        "DO": {
+         "block": {
+          "type": "emkay_ask",
+          "data": "@question",
+          "fields": {
+           "VAR": {
+            "id": "v_1"
+           }
+          },
+          "next": {
+           "block": {
+            "type": "controls_if",
+            "inputs": {
+             "IF0": {
+              "block": {
+               "type": "logic_compare",
+               "fields": {
+                "OP": "EQ"
+               },
+               "inputs": {
+                "A": {
+                 "block": {
+                  "type": "variables_get",
+                  "fields": {
+                   "VAR": {
+                    "id": "v_1"
+                   }
+                  }
+                 }
+                },
+                "B": {
+                 "block": {
+                  "type": "text",
+                  "fields": {
+                   "TEXT": "@colour"
+                  }
+                 }
+                }
+               }
+              }
+             },
+             "DO0": {
+              "block": {
+               "type": "emkay_say",
+               "data": "@wrong"
+              }
+             },
+             "ELSE": {
+              "block": {
+               "type": "emkay_say",
+               "data": "@right"
+              }
+             }
+            },
+            "extraState": {
+             "hasElse": true
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     ]
+    },
+    "variables": [
+     {
+      "name": "@var",
+      "id": "v_1"
+     }
+    ]
+   }
+  }
+ ]
+}

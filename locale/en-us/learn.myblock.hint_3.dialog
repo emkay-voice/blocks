@@ -1,0 +1,1 @@
+Almost the answer: *Define greet* { say “Hi, it's so good to see you!” } – and *good morning*: greet → say “What shall we do today?” – *good evening*: greet → say “What did you do today?”

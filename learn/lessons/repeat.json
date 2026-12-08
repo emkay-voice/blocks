@@ -1,0 +1,358 @@
+{
+ "learnLesson": 1,
+ "id": "repeat",
+ "icon": "🚀",
+ "langs": [
+  "da-DK",
+  "en-US"
+ ],
+ "toolbox": [
+  "when_said",
+  "sentence",
+  "say",
+  "controls_repeat_ext",
+  "math_number",
+  "category:variables"
+ ],
+ "start": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "emkay_when_said",
+     "x": 40,
+     "y": 40,
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "@heard"
+       }
+      },
+      "DO": {
+       "block": {
+        "type": "variables_set",
+        "fields": {
+         "VAR": {
+          "id": "v_1"
+         }
+        },
+        "inputs": {
+         "VALUE": {
+          "block": {
+           "type": "math_number",
+           "fields": {
+            "NUM": 5
+           }
+          }
+         }
+        },
+        "next": {
+         "block": {
+          "type": "emkay_say",
+          "data": "@go"
+         }
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  "variables": [
+   {
+    "name": "@var",
+    "id": "v_1"
+   }
+  ]
+ },
+ "tests": [
+  {
+   "id": "loop",
+   "blocks": {
+    "usesAny": [
+     "controls_repeat_ext",
+     "controls_whileUntil"
+    ]
+   },
+   "fail": "fail_loop"
+  },
+  {
+   "id": "counts",
+   "say": "@heard",
+   "expect": {
+    "numbers": [
+     5,
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "fail": "fail_numbers",
+   "fail_nobody": "fail_nobody"
+  },
+  {
+   "id": "lift_off",
+   "say": "@heard",
+   "expect": {
+    "contains": "@go_word"
+   },
+   "fail": "fail_go",
+   "fail_nobody": "fail_nobody"
+  }
+ ],
+ "mistakes": [
+  {
+   "id": "five_says",
+   "blocks": {
+    "count": {
+     "block": "say",
+     "min": 5
+    },
+    "lacks": [
+     "controls_repeat_ext",
+     "controls_whileUntil"
+    ]
+   },
+   "text": "mistake_five_says"
+  }
+ ],
+ "hints": [
+  "hint_1",
+  "hint_2",
+  "hint_3"
+ ],
+ "model": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "emkay_when_said",
+     "x": 40,
+     "y": 40,
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "@heard"
+       }
+      },
+      "DO": {
+       "block": {
+        "type": "variables_set",
+        "fields": {
+         "VAR": {
+          "id": "v_1"
+         }
+        },
+        "inputs": {
+         "VALUE": {
+          "block": {
+           "type": "math_number",
+           "fields": {
+            "NUM": 5
+           }
+          }
+         }
+        },
+        "next": {
+         "block": {
+          "type": "controls_repeat_ext",
+          "inputs": {
+           "TIMES": {
+            "block": {
+             "type": "math_number",
+             "fields": {
+              "NUM": 5
+             }
+            }
+           },
+           "DO": {
+            "block": {
+             "type": "emkay_say",
+             "data": "@number",
+             "next": {
+              "block": {
+               "type": "math_change",
+               "fields": {
+                "VAR": {
+                 "id": "v_1"
+                }
+               },
+               "inputs": {
+                "DELTA": {
+                 "block": {
+                  "type": "math_number",
+                  "fields": {
+                   "NUM": -1
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          },
+          "next": {
+           "block": {
+            "type": "emkay_say",
+            "data": "@go"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  "variables": [
+   {
+    "name": "@var",
+    "id": "v_1"
+   }
+  ]
+ },
+ "wrong": [
+  {
+   "why": "five says, no loop",
+   "feedback": "mistake_five_says",
+   "blocks": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "emkay_when_said",
+       "x": 40,
+       "y": 40,
+       "inputs": {
+        "SENTENCES": {
+         "block": {
+          "type": "emkay_sentence",
+          "data": "@heard"
+         }
+        },
+        "DO": {
+         "block": {
+          "type": "emkay_say",
+          "data": "@n5",
+          "next": {
+           "block": {
+            "type": "emkay_say",
+            "data": "@n4",
+            "next": {
+             "block": {
+              "type": "emkay_say",
+              "data": "@n3",
+              "next": {
+               "block": {
+                "type": "emkay_say",
+                "data": "@n2",
+                "next": {
+                 "block": {
+                  "type": "emkay_say",
+                  "data": "@n1",
+                  "next": {
+                   "block": {
+                    "type": "emkay_say",
+                    "data": "@go"
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "why": "the number never changes",
+   "feedback": "fail_numbers",
+   "blocks": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "emkay_when_said",
+       "x": 40,
+       "y": 40,
+       "inputs": {
+        "SENTENCES": {
+         "block": {
+          "type": "emkay_sentence",
+          "data": "@heard"
+         }
+        },
+        "DO": {
+         "block": {
+          "type": "variables_set",
+          "fields": {
+           "VAR": {
+            "id": "v_1"
+           }
+          },
+          "inputs": {
+           "VALUE": {
+            "block": {
+             "type": "math_number",
+             "fields": {
+              "NUM": 5
+             }
+            }
+           }
+          },
+          "next": {
+           "block": {
+            "type": "controls_repeat_ext",
+            "inputs": {
+             "TIMES": {
+              "block": {
+               "type": "math_number",
+               "fields": {
+                "NUM": 5
+               }
+              }
+             },
+             "DO": {
+              "block": {
+               "type": "emkay_say",
+               "data": "@number"
+              }
+             }
+            },
+            "next": {
+             "block": {
+              "type": "emkay_say",
+              "data": "@go"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     ]
+    },
+    "variables": [
+     {
+      "name": "@var",
+      "id": "v_1"
+     }
+    ]
+   }
+  }
+ ]
+}

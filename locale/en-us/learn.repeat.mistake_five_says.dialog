@@ -1,0 +1,1 @@
+It may work – but you've written *say* five times. A *repeat* can do it for you: one *say* with *{number}*, and *number* gets 1 smaller each time.

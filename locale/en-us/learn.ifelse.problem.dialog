@@ -1,0 +1,1 @@
+Emkay already asks *Which colour am I thinking of?* when someone says *guess my colour*. Build on: if the answer is *blue*, Emkay should say *Right! It was blue.* – else *Wrong – I was thinking of blue.*
