@@ -1,0 +1,1 @@
+Fast die Lösung: *for name in ["Anna", "Bo", "Carl", "Dora"]:* / *self.speak(name)* – und entferne die drei alten Zeilen.

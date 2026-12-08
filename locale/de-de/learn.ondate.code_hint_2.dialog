@@ -1,0 +1,1 @@
+Ganz oben in der Methode: Wenn es nicht der 24. im Monat 12 ist, *return* – dann passiert an dem Tag nichts mehr.

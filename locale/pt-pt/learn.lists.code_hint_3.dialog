@@ -1,0 +1,1 @@
+Quase a solução: *for nome in ["Anna", "Bo", "Carl", "Dora"]:* / *self.speak(nome)* – e tira as três linhas antigas.

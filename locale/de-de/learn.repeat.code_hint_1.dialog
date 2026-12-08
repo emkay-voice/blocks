@@ -1,0 +1,1 @@
+*for zahl in range(5, 0, -1):* gibt 5, 4, 3, 2, 1 – eins nach dem anderen.

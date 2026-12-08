@@ -1,0 +1,1 @@
+Slumptal: kasta många gånger i en loop – *for _ in range(100):* – och kolla varje kast.

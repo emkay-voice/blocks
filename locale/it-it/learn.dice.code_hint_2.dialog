@@ -1,0 +1,1 @@
+Quando un file *.dialog* ha più righe, OpenVoiceOS ne sceglie una a caso ogni volta che *speak_dialog* lo usa.

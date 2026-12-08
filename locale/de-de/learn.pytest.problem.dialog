@@ -1,0 +1,1 @@
+*roll()* in *die.py* funktioniert. Schreib einen Test in *test/test_die.py*, der es merkt, wenn jemand ihn eines Tages kaputt macht – sodass er 7 oder 0 würfelt. Ich probiere deinen Test an einem kaputten Würfel aus.

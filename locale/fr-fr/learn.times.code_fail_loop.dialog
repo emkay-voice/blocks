@@ -1,0 +1,1 @@
+Utilise une boucle – *for nombre in range(1, 11):* – au lieu d'écrire chaque nombre.

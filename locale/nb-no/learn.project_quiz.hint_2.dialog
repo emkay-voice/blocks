@@ -1,0 +1,1 @@
+Start med *sett poeng til 0*. Så tre ganger: *spør* spørsmålet ditt, og en *hvis* svar = det riktige svaret: *endre poeng ved 1*. Til slutt *si* «Du fikk {poeng} poeng.»

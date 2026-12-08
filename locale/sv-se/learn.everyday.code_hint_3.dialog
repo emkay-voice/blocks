@@ -1,0 +1,1 @@
+Nästan facit: en metod *def _every_day(self, message=None): self.speak_dialog("say_1")* – och i *initialize*: *self.schedule_repeating_event(self._every_day, nasta_sju, 24 * 60 * 60, name="_every_day")*.

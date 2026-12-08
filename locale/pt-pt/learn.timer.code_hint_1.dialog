@@ -1,0 +1,1 @@
+Faz um método novo na skill, p. ex. *def prontos(self, message=None):*, que diz *Os ovos estão prontos!*

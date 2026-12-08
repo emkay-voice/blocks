@@ -1,0 +1,1 @@
+Ara he dit que em deia Ali – però has dit «{heard}». El nom està escrit al fitxer *.dialog*? Escriu *{nom}*, i passa *{"nom": self.nom}* a *speak_dialog*.

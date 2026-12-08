@@ -1,0 +1,1 @@
+Un test usa *assert*: *assert roll() <= 6* para o test se non é verdade.

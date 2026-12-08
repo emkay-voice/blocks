@@ -1,0 +1,1 @@
+Cando un ficheiro *.dialog* ten varias liñas, OpenVoiceOS escolle unha ao chou cada vez que *speak_dialog* o usa.

@@ -1,0 +1,1 @@
+Um método com *@fallback_handler(priority=80)* recebe o que ninguém entendeu. Devolva *True* quando *"pizza"* estiver em *message.data["utterance"]* – e *False* nos outros casos, para que outros possam tentar.

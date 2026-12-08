@@ -1,0 +1,1 @@
+Nesten fasit: *if svar == "8": poeng += 1* – og til slutt *self.speak_dialog("score", {"poeng": poeng})*, der *score.dialog* sier «Du fikk {poeng} poeng.»

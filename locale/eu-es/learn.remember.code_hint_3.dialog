@@ -1,0 +1,1 @@
+Ia erantzuna: *self.izena = self.get_response("galdera")* lehen handler-ean, eta *self.speak_dialog("erantzuna", {"izena": self.izena})* bigarrenean.

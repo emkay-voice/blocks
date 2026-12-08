@@ -1,0 +1,1 @@
+De quiz stelt één vraag. Geef hem er nog een – *Hoeveel poten heeft een spin?* (8) – en tel punten in *self.punten*: 0 aan het begin en 1 erbij voor elk goed antwoord. Aan het eind zegt Emkay *Je hebt {punten} punten.*

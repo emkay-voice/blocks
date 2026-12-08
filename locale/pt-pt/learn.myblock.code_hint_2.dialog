@@ -1,0 +1,1 @@
+Em *cumprimentar*: *skill.speak("Olá, que bom ver-te!")*. Nos dois handlers em *__init__.py*, no topo: *my_blocks.cumprimentar(self)*.

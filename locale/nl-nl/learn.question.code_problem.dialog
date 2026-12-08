@@ -1,0 +1,1 @@
+De skill beantwoordt *wat is je lievelingskleur* met een *@intent_handler*. Als iemand iets met *pizza* zegt wat niemand begrijpt, moet Emkay *Ik hou ook van pizza!* zeggen – daar is een fallback voor nodig.

@@ -1,0 +1,1 @@
+Casi la solución: *for numero in range(5, 0, -1):* / *self.speak(str(numero))* – y luego *self.speak_dialog(…)* con *¡Despegue!*

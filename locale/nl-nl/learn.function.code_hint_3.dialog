@@ -1,0 +1,1 @@
+Bijna het antwoord: in *roll()* moet *return random.randint(1, 6)* staan.

@@ -1,0 +1,1 @@
+Hver linje er en liten bit JSON: *{"skill_id": …, "utterance": "jeg legger meg nå", "lang": "nb-NO", "intent_label": "sleep.intent"}*

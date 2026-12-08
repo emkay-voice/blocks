@@ -1,0 +1,1 @@
+*AGES.get(name.lower())* gibt das Alter – oder *None*, wenn der Name nicht darin steht.

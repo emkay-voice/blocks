@@ -1,0 +1,1 @@
+Al handler: *self.schedule_event(self._in_minutes, 60, name="_in_minutes")* – el mètode es crida d'aquí a 60 segons.

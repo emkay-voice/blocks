@@ -1,0 +1,1 @@
+Quasi la soluzione: sei righe nel file – da *Hai fatto 1.* a *Hai fatto 6.* Oppure in Python: *import random* in cima e *self.speak(f"Hai fatto {random.randint(1, 6)}.")*

@@ -1,0 +1,1 @@
+Da jeg spurte «{said}», sa du «{heard}». Et navn som ikke er i dictionaryen din, skal få *vet ikke*-svaret. *.get()* gir *None* når navnet ikke er der.

@@ -1,0 +1,1 @@
+Faça seu próprio quiz sobre algo que você conhece bem – animais, futebol, sua turma … Quando alguém diz *comece meu grande quiz*, o Emkay deve fazer exatamente três perguntas, contar pontos e no final dizer quantos pontos você fez. Eu testo respondendo *não sei* a tudo – isso deve dar 0 pontos.

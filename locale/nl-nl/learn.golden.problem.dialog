@@ -1,0 +1,1 @@
+De skill heeft twee intents: *sleep.intent* en *awake.intent*. Schrijf minstens twee testzinnen voor elk in *test/end2end/golden_utterances_nl-NL.jsonl* – één regel per zin.

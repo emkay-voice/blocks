@@ -1,0 +1,1 @@
+*for numero in range(5, 0, -1):* dá 5, 4, 3, 2, 1 – dun en un.

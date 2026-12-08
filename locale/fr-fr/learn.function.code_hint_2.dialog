@@ -1,0 +1,1 @@
+*random.randint(1, 6)* donne un nombre entier au hasard de 1 à 6, 6 compris.

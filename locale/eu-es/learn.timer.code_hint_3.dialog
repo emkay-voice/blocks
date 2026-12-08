@@ -1,0 +1,1 @@
+Ia erantzuna: *self.speak_dialog(…)* *Arrautza tenporizadorea jarrita dago.*-rekin → *self.schedule_event(self.prest, 60, name="arrautza_tenporizadorea")* – eta *prest*-ek *Arrautzak prest daude!* dio.

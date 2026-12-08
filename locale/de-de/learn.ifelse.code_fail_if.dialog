@@ -1,0 +1,1 @@
+Emkay soll nach der Antwort wählen – mit *if self.antwort == "blau":* und *else:*.

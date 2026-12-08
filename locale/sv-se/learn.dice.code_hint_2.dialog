@@ -1,0 +1,1 @@
+När en *.dialog*-fil har flera rader väljer OpenVoiceOS en av dem slumpmässigt varje gång *speak_dialog* använder den.

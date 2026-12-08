@@ -1,0 +1,1 @@
+Commence par *définir points à 0*. Puis trois fois : *demander* ta question, et un *si* reponse = la bonne réponse : *incrémenter points de 1*. À la fin, *dire* « Tu as {points} points. »

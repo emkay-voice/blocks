@@ -1,0 +1,1 @@
+Presque la réponse : une méthode *def _every_day(self): self.speak_dialog("matin")* – et dans *initialize* : *self.schedule_repeating_event(self._every_day, prochain_7h, 24 * 60 * 60, name="_every_day")*.

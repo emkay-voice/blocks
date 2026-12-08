@@ -1,0 +1,1 @@
+Als iemand *gooi de dobbelsteen voor me* zegt, zegt de skill altijd *Het is een 4.* De functie *roll()* in *die.py* bepaalt het getal. Verbeter hem, zodat hij een willekeurig getal van 1 tot 6 geeft.

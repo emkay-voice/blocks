@@ -1,0 +1,1 @@
+Ia erantzuna: *for zenbakia in range(5, 0, -1):* / *self.speak(str(zenbakia))* – eta gero *self.speak_dialog(…)* *Aireratu!*-rekin.

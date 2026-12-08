@@ -1,0 +1,1 @@
+Fast die Lösung: *def begruessen(skill):* / *skill.speak("Hallo, schön dich zu sehen!")* – und *my_blocks.begruessen(self)* vor *speak_dialog* in *guten morgen* und *guten abend*.

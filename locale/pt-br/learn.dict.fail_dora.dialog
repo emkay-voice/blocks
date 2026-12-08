@@ -1,0 +1,1 @@
+Quando perguntei “{said}”, você disse “{heard}”. Um nome que não está no seu dicionário deve receber a resposta *não sei*. O *.get()* dá *None* quando o nome não está lá.

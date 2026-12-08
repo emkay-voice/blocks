@@ -1,0 +1,1 @@
+Quase a solução: *age = AGES.get(name.lower())* – *if age is None:* diz *unknown*, senão *self.speak_dialog("age", {"name": name.capitalize(), "age": age})*

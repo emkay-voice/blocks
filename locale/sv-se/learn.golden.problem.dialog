@@ -1,0 +1,1 @@
+Skillen har två intents: *sleep.intent* och *awake.intent*. Skriv minst två testmeningar för varje i *test/end2end/golden_utterances_sv-SE.jsonl* – en rad per mening.

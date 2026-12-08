@@ -1,0 +1,1 @@
+Frågan ska stå i en *.dialog*-fil (t.ex. *fraga.dialog*: *Vad heter du?*). I den andra handlern: *self.speak_dialog("svar", {"namn": self.namn})* – och i *svar.dialog*: *Du heter {namn}.*

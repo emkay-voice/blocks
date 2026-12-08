@@ -1,0 +1,1 @@
+Case a solución: *self.speak_dialog(…)* con *O temporizador de ovos está posto.* → *self.schedule_event(self._in_minutes, 60, name="_in_minutes")* – e *_in_minutes* di *Os ovos están listos!*

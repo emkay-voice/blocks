@@ -1,0 +1,1 @@
+Quizet ställer en fråga. Ge det en till – *Hur många ben har en spindel?* (8) – och räkna poäng i *self.poang*: 0 i början och 1 till för varje rätt svar. Till sist säger Emkay *Du fick {poang} poäng.*

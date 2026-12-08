@@ -1,0 +1,1 @@
+Quase a resposta: *if resposta == "8": pontos += 1* – e no final *self.speak_dialog("pontuacao", {"pontos": pontos})*, onde o *pontuacao.dialog* diz “Você fez {pontos} pontos.”

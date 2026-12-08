@@ -1,0 +1,1 @@
+Nästan facit: *for tal in range(5, 0, -1):* / *self.speak(str(tal))* – och sedan *self.speak_dialog(…)* med *Lyft!*

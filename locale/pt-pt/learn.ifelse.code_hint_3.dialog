@@ -1,0 +1,1 @@
+Quase a solução: *if self.resposta == "azul": self.speak_dialog("certo")* – *else: self.speak_dialog("errado")* (cada um na sua linha, indentado).

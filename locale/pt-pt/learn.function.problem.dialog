@@ -1,0 +1,1 @@
+Quando alguém diz *atira o dado por mim*, a skill diz sempre *Saiu um 4.* A função *roll()* em *die.py* decide o número. Corrige-a para que dê um número ao acaso de 1 a 6.

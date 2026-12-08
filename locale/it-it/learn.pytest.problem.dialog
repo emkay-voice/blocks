@@ -1,0 +1,1 @@
+*roll()* in *die.py* funziona. Scrivi un test in *test/test_die.py* che se ne accorga se un giorno qualcuno lo rompe – e fa 7 o 0. Io provo il tuo test su un dado rotto.

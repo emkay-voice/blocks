@@ -1,0 +1,1 @@
+Quan algú diu *tira'm el dau*, la skill sempre diu *Ha sortit un 4.* La funció *roll()* de *die.py* decideix el número. Arregla-la perquè doni un número a l'atzar de l'1 al 6.

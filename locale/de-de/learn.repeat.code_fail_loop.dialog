@@ -1,0 +1,1 @@
+Nimm eine Schleife – *for zahl in range(5, 0, -1):* – statt es fünfmal zu schreiben.

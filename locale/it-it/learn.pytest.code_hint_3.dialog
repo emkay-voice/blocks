@@ -1,0 +1,1 @@
+Quasi la soluzione: *for _ in range(100):* / *assert 1 <= roll() <= 6*

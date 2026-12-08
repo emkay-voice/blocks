@@ -1,0 +1,1 @@
+Fast die Lösung: sechs Zeilen in der Datei – *Du hast eine 1 gewürfelt.* bis *Du hast eine 6 gewürfelt.* Oder in Python: *import random* ganz oben und *self.speak(f"Du hast eine {random.randint(1, 6)} gewürfelt.")*

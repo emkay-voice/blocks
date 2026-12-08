@@ -1,0 +1,1 @@
+No *initialize(self)* a skill pode deixar coisas programadas: *self.schedule_repeating_event(self.bom_dia, quando, 24 * 60 * 60)*.

@@ -1,0 +1,1 @@
+Bijna het antwoord: *for getal in range(5, 0, -1):* / *self.speak(str(getal))* – en daarna *self.speak_dialog(…)* met *Lancering!*

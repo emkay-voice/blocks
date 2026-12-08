@@ -1,0 +1,1 @@
+I *halsa*: *skill.speak("Hej, vad roligt att se dig!")*. I båda handlerna i *__init__.py*, högst upp: *my_blocks.halsa(self)*.

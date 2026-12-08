@@ -1,0 +1,1 @@
+Quasi la soluzione: *for nome in ["Anna", "Bo", "Carl", "Dora"]:* / *self.speak(nome)* – e togli le tre righe vecchie.

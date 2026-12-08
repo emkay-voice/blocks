@@ -1,0 +1,1 @@
+Die Skill antwortet *Hallo!*, wenn jemand *gib mir ein high five* sagt. Repariere sie, sodass Emkay *High five! Klatsch!* antwortet. Was Emkay sagt, steht in einer *.dialog*-Datei unter *locale/de-DE/*.

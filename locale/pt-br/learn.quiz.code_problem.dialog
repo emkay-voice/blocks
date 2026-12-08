@@ -1,0 +1,1 @@
+O quiz faz uma pergunta. Dê mais uma para ele – *Quantas patas tem uma aranha?* (8) – e conte pontos em *self.pontos*: 0 no começo e mais 1 a cada resposta certa. No final o Emkay diz *Você fez {pontos} pontos.*

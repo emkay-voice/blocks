@@ -1,0 +1,1 @@
+Galdera *.dialog* fitxategi batean doa (adib. *galdera.dialog*: *Nola deitzen zara?*). Beste handler-ean: *self.speak_dialog("erantzuna", {"izena": self.izena})* – eta *erantzuna.dialog*-en: *Zure izena {izena} da.*

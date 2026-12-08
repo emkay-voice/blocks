@@ -1,0 +1,1 @@
+Nell'handler: *self.schedule_event(self._in_minutes, 60, name="_in_minutes")* – il metodo viene chiamato tra 60 secondi.

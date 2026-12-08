@@ -1,0 +1,1 @@
+Metoden körs fortfarande varje dag klockan 8 – men den kan titta på datumet först: *now_local().day* och *now_local().month*.

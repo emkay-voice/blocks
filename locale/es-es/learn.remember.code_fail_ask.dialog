@@ -1,0 +1,1 @@
+La respuesta debe guardarse en el skill: *self.nombre = self.get_response(…)* – así sigue ahí en la siguiente frase.

@@ -1,0 +1,1 @@
+Ia erantzuna: *if erantzuna == "8": puntuak += 1* – eta amaieran *self.speak_dialog("puntuazioa", {"puntuak": puntuak})*, non *puntuazioa.dialog*-ek «{puntuak} puntu dituzu.» dioen.

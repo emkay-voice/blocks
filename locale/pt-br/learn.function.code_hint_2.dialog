@@ -1,0 +1,1 @@
+*random.randint(1, 6)* dá um número inteiro aleatório de 1 até 6, incluindo o 6.

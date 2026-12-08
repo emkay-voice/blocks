@@ -1,0 +1,1 @@
+Die Frage kommt in eine *.dialog*-Datei (z. B. *frage.dialog*: *Wie heißt du?*). Im anderen Handler: *self.speak_dialog("antwort", {"name": self.name_})* – und in *antwort.dialog*: *Du heißt {name}.*

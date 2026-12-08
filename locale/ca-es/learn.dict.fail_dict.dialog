@@ -1,0 +1,1 @@
+Potser funciona – però fes servir un diccionari: *AGES = {"anna": 9, …}*. Així no necessites un *if* per a cada nom.

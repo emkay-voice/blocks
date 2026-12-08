@@ -1,0 +1,1 @@
+*random.randint(1, 6)* dà un numero intero casuale da 1 a 6, 6 compreso.

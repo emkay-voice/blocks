@@ -1,0 +1,1 @@
+Quase a resposta: *roll()* deve dizer *return random.randint(1, 6)*.

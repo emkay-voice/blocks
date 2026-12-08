@@ -1,0 +1,1 @@
+Ich habe gesagt, dass ich Sofie heiße. Aber als ich „{said}“ gefragt habe, hast du „{heard}“ gesagt. Speicherst du die Antwort in *self.name_* – und benutzt du *{name}* in der *.dialog*-Datei?

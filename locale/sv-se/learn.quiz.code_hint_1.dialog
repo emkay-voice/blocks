@@ -1,0 +1,1 @@
+Börja med *poang = 0* högst upp i handlern. Vid varje rätt svar: *poang += 1*.

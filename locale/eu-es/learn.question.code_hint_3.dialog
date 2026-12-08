@@ -1,0 +1,1 @@
+Ia erantzuna: *@fallback_handler(priority=80)* / *def pizza(self, message):* / *if "pizza" in message.data.get("utterance", ""):* *self.speak("Niri ere asko gustatzen zait pizza!")* eta *return True* – bestela *return False*.

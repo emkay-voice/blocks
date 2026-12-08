@@ -1,0 +1,1 @@
+Die Skill hat zwei Intents: *sleep.intent* und *awake.intent*. Schreib mindestens zwei Testsätze für jeden in *test/end2end/golden_utterances_de-DE.jsonl* – eine Zeile pro Satz.

@@ -1,0 +1,1 @@
+Wenn jemand *wirf den würfel für mich* sagt, sagt die Skill immer *Es ist eine 4.* Die Funktion *roll()* in *die.py* bestimmt die Zahl. Repariere sie, sodass sie eine zufällige Zahl von 1 bis 6 gibt.

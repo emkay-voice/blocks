@@ -1,0 +1,1 @@
+Presque la réponse : *for nombre in range(5, 0, -1):* / *self.speak(str(nombre))* – puis *self.speak_dialog(…)* avec *Décollage !*

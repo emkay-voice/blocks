@@ -1,0 +1,1 @@
+Ia erantzuna: *for izena in ["Anna", "Bo", "Carl", "Dora"]:* / *self.speak(izena)* – eta kendu hiru lerro zaharrak.

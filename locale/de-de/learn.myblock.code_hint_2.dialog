@@ -1,0 +1,1 @@
+In *begruessen*: *skill.speak("Hallo, schön dich zu sehen!")*. In beiden Handlern in *__init__.py* ganz oben: *my_blocks.begruessen(self)*.

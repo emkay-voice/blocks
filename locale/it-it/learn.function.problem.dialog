@@ -1,0 +1,1 @@
+Quando qualcuno dice *lancia il dado per me*, la skill dice sempre *È uscito 4.* È la funzione *roll()* in *die.py* che decide il numero. Sistemala in modo che dia un numero casuale da 1 a 6.

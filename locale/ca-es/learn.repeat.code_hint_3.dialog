@@ -1,0 +1,1 @@
+Gairebé la solució: *for numero in range(5, 0, -1):* / *self.speak(str(numero))* – i després *self.speak_dialog(…)* amb *Enlairament!*

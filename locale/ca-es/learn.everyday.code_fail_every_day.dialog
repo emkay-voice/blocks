@@ -1,0 +1,1 @@
+L'Emkay ho ha de dir tot sol, cada dia – amb *self.schedule_repeating_event(…)* a *initialize*.

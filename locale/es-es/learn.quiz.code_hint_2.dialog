@@ -1,0 +1,1 @@
+Vuelve a preguntar con *self.get_response(…)* y añade otro *if* para la nueva respuesta.

@@ -1,0 +1,1 @@
+Nästan facit: *if self.svar == "blå": self.speak_dialog("korrekt")* – *else: self.speak_dialog("fel")* (var och en på egen rad, indragen).

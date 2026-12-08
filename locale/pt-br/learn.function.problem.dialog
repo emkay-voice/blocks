@@ -1,0 +1,1 @@
+Quando alguém diz *jogue o dado para mim*, a skill sempre diz *Deu 4.* A função *roll()* no *die.py* decide o número. Conserte para que ela dê um número aleatório de 1 a 6.

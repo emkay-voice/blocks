@@ -1,0 +1,1 @@
+De vraag komt in een *.dialog*-bestand (bijv. *vraag.dialog*: *Hoe heet je?*). In de andere handler: *self.speak_dialog("antwoord", {"naam": self.naam})* – en in *antwoord.dialog*: *Je heet {naam}.*

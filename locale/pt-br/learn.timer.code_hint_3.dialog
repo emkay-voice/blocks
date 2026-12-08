@@ -1,0 +1,1 @@
+Quase a resposta: *self.speak_dialog(…)* com *O timer de ovo está ligado.* → *self.schedule_event(self.prontos, 60, name="timer_de_ovo")* – e o *prontos* diz *Os ovos estão prontos!*

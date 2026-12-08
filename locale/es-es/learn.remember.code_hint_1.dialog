@@ -1,0 +1,1 @@
+*self.get_response("…")* pregunta algo y devuelve la respuesta. Guárdala en una variable del skill: *self.nombre = …*

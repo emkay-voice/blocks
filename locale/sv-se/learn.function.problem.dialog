@@ -1,0 +1,1 @@
+När någon säger *kasta tärningen åt mig* säger skillen alltid *Det blev 4.* Funktionen *roll()* i *die.py* bestämmer talet. Rätta den så att den ger ett slumpmässigt tal från 1 till 6.

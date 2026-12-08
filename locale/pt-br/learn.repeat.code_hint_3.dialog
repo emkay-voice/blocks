@@ -1,0 +1,1 @@
+Quase a resposta: *for numero in range(5, 0, -1):* / *self.speak(str(numero))* – e depois *self.speak_dialog(…)* com *Decolar!*

@@ -1,0 +1,1 @@
+Case a solución: *for numero in range(1, 11):* / *self.speak(str(numero * 7))*

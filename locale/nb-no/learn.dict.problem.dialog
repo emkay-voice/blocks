@@ -1,0 +1,1 @@
+Når noen spør *hvor gammel er anna*, sier skillen alltid at den ikke vet. Lag en dictionary med Anna (9), Bo (12) og Carl (7), og slå opp i den. Ukjente navn skal fortsatt få *vet ikke*-svaret.

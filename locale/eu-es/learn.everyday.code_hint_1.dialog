@@ -1,0 +1,1 @@
+*initialize(self)*-en skill-ak gauzak martxan jar ditzake: *self.schedule_repeating_event(self.egun_on, noiz, 24 * 60 * 60)*.

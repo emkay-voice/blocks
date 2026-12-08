@@ -1,0 +1,1 @@
+Presque la réponse : *self.nom = self.get_response("question")* dans le premier handler, et *self.speak_dialog("reponse", {"nom": self.nom})* dans le second.

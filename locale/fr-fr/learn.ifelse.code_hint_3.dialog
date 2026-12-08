@@ -1,0 +1,1 @@
+Presque la réponse : *if self.reponse == "bleu": self.speak_dialog("juste")* – *else: self.speak_dialog("faux")* (chacun sur sa propre ligne, indenté).

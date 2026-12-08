@@ -1,0 +1,1 @@
+*self.get_response("…")* spør om noe og gir tilbake svaret. Lagre det i en variabel på skillen: *self.navn = …*

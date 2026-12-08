@@ -1,0 +1,1 @@
+*self.schedule_repeating_event(…)* führt eine Methode immer wieder aus – hier jeden Tag.

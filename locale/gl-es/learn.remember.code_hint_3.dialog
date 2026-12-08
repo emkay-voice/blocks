@@ -1,0 +1,1 @@
+Case a solución: *self.nome = self.get_response("pregunta")* no primeiro handler, e *self.speak_dialog("resposta", {"nome": self.nome})* no segundo.
