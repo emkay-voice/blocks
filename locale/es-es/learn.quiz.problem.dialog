@@ -1,0 +1,1 @@
+El concurso hace una pregunta. Dale otra más – *¿Cuántas patas tiene una araña?* (8) – y cuenta puntos: la variable *puntos* empieza en 0 y sube 1 con cada respuesta correcta. Al final Emkay dice *Tienes {puntos} puntos.*

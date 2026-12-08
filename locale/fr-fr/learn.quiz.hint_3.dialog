@@ -1,0 +1,1 @@
+Presque la réponse : définir points à 0 → demander « Combien font 3 plus 4 ? » → si reponse = « 7 » : incrémenter points de 1 → demander « Combien de pattes a une araignée ? » → si reponse = « 8 » : incrémenter points de 1 → dire « Tu as {points} points. »

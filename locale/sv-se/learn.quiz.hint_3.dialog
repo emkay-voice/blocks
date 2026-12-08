@@ -1,0 +1,1 @@
+Nästan facit: ange poang till 0 → fråga ”Vad är 3 plus 4?” → om svar = ”7”: ändra poang med 1 → fråga ”Hur många ben har en spindel?” → om svar = ”8”: ändra poang med 1 → säg ”Du fick {poang} poäng.”

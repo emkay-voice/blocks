@@ -1,0 +1,1 @@
+Casi la solución: establecer numero a 5 → *repetir 5 veces* { decir «{numero}» → añadir -1 a numero } → decir «¡Despegue!»

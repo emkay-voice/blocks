@@ -1,0 +1,1 @@
+De quiz stelt één vraag. Geef hem er nog een – *Hoeveel poten heeft een spin?* (8) – en tel punten: de variabele *punten* begint bij 0 en wordt bij elk goed antwoord 1 groter. Aan het eind zegt Emkay *Je hebt {punten} punten.*

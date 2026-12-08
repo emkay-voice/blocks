@@ -1,0 +1,1 @@
+Fast die Lösung: setze punkte auf 0 → frage „Was ist 3 plus 4?“ → falls antwort = „7“: erhöhe punkte um 1 → frage „Wie viele Beine hat eine Spinne?“ → falls antwort = „8“: erhöhe punkte um 1 → sage „Du hast {punkte} Punkte.“

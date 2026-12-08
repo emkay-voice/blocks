@@ -1,0 +1,1 @@
+Fast die Lösung: setze zahl auf 1 → *wiederhole 10-mal* { setze ergebnis auf zahl × 7 → sage „{ergebnis}“ → erhöhe zahl um 1 }

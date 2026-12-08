@@ -1,0 +1,1 @@
+Le quiz pose une question. Donne-lui en une autre – *Combien de pattes a une araignée ?* (8) – et compte les points : la variable *points* commence à 0 et augmente de 1 à chaque bonne réponse. À la fin, Emkay dit *Tu as {points} points.*

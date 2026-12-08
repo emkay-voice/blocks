@@ -1,0 +1,1 @@
+Quase a resposta: definir numero para 5 → *repita 5 vezes* { diga “{numero}” → alterar numero por -1 } → diga “Decolar!”

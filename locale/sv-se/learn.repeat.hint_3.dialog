@@ -1,0 +1,1 @@
+Nästan facit: ange tal till 5 → *upprepa 5 gånger* { säg ”{tal}” → ändra tal med -1 } → säg ”Lyft!”

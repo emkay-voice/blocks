@@ -102,6 +102,14 @@ window.Learn = (() => {
 
   /** After a reload in the middle of a lesson: the lesson again, on the blocks as they were. */
   function resume() {
+    // a link to a lesson (?learn=<id> – from the Code Teacher on Emkay, a QR code, a teacher's page)
+    const params = new URLSearchParams(location.search), asked = params.get("learn");
+    if (asked) {
+      params.delete("learn");
+      history.replaceState(null, "", location.pathname + (params.toString() ? `?${params}` : "") + location.hash);
+      lessonsReady().then(() => (lessons[asked] && lessons[asked].track !== "code" ? open(asked) : null)).catch(() => {});
+      return;
+    }
     const id = state().active;
     if (id) open(id, true).catch(() => {});
   }

@@ -83,11 +83,12 @@ class Asking:
     """Whether the skill waits for an answer: questions asked (get_response.enable) less those over
     (.disable) – a question that ends late doesn't end the next one."""
     def __init__(self):
-        self.n, self.lock = 0, threading.Lock()
+        self.n, self.total, self.lock = 0, 0, threading.Lock()
 
     def set(self):
         with self.lock:
             self.n += 1
+            self.total += 1
 
     def clear(self):
         with self.lock:
@@ -107,7 +108,8 @@ def main(folder):
     bus = FakeBus()
     spoken, done, asking = [], threading.Event(), Asking()
     bus.on("speak", lambda m: spoken.append(m.data["utterance"]))
-    bus.on("mycroft.skill.handler.complete", lambda m: done.set())
+    completed = threading.Event()   # the handler is over (not just asking)
+    bus.on("mycroft.skill.handler.complete", lambda m: (done.set(), completed.set()))
     bus.on("skill.converse.get_response.enable", lambda m: (asking.set(), done.set()))
     bus.on("skill.converse.get_response.disable", lambda m: asking.clear())   # one question less
     listening = threading.Event()
@@ -194,8 +196,13 @@ def main(folder):
             listening.wait(3)
             listening.clear()
             sleep(0.05)
+            asked, _ = asking.total, completed.clear()
             bus.emit(Message(f"{skill_id}.converse.get_response", {"utterances": [said], "lang": lang}, ctx))
             yours = True
+            # the handler goes on in its own thread: until it's over, or asks the next question
+            t0 = time.time()
+            while not completed.is_set() and not (asking.total > asked and spoken) and time.time() - t0 < 5:
+                sleep(0.05)
         else:
             hit = None
             for name, pat in intents.get(lang.lower(), []):

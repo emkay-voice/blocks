@@ -1,0 +1,1 @@
+Quasi la soluzione: imposta punti a 0 → chiedi «Quanto fa 3 più 4?» → se risposta = «7»: cambia punti di 1 → chiedi «Quante zampe ha un ragno?» → se risposta = «8»: cambia punti di 1 → di' «Hai {punti} punti.»
