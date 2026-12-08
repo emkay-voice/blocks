@@ -1,0 +1,1 @@
+*roll()* in *die.py* works. Write a test in *test/test_die.py* that catches it if someone breaks it one day – so it rolls 7 or 0. I try your test on a broken die.

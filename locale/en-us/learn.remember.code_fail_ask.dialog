@@ -1,0 +1,1 @@
+The answer should be kept on the skill: *self.name = self.get_response(…)* – then it's still there at the next sentence.

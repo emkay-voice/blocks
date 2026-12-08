@@ -55,6 +55,17 @@
  },
  "tests": [
   {
+   "id": "code_if",
+   "code": {
+    "file": "{module}/__init__.py",
+    "has": [
+     "^\\s*if\\b",
+     "^\\s*else\\s*:"
+    ]
+   },
+   "fail": "fail_if"
+  },
+  {
    "id": "uses_if",
    "blocks": {
     "inside": {

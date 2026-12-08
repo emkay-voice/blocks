@@ -1,0 +1,1 @@
+When someone asks *how old is anna*, the skill always says it doesn't know. Make a dictionary with Anna (9), Bo (12) and Carl (7), and look things up in it. Unknown names should still get the *don't know* answer.

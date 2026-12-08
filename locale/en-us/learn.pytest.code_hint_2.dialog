@@ -1,0 +1,1 @@
+Random numbers: throw many times in a loop – *for _ in range(100):* – and check each throw.

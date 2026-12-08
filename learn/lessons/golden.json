@@ -1,0 +1,108 @@
+{
+ "learnLesson": 1,
+ "id": "golden",
+ "track": "code",
+ "icon": "🧪",
+ "langs": [
+  "da-DK",
+  "en-US"
+ ],
+ "toolbox": [],
+ "start": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "emkay_when_said",
+     "x": 40,
+     "y": 40,
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "@sleep_1"
+       }
+      },
+      "DO": {
+       "block": {
+        "type": "emkay_say",
+        "data": "@night"
+       }
+      }
+     }
+    }
+   ]
+  }
+ },
+ "codeFiles": {
+  "{module}/__init__.py": "from ovos_workshop.decorators import intent_handler\nfrom ovos_workshop.skills import OVOSSkill\n\n\nclass {class}(OVOSSkill):\n    @intent_handler(\"sleep.intent\")\n    def handle_sleep(self, message):\n        self.speak_dialog(\"good_night\")\n\n    @intent_handler(\"awake.intent\")\n    def handle_awake(self, message):\n        self.speak_dialog(\"good_morning\")\n",
+  "{module}/locale/{lang}/sleep.intent": "@sleep_1\n@sleep_2",
+  "{module}/locale/{lang}/awake.intent": "@awake_1\n@awake_2",
+  "{module}/locale/{lang}/good_night.dialog": "@night",
+  "{module}/locale/{lang}/good_morning.dialog": "@morning",
+  "test/end2end/golden_utterances_{lang}.jsonl": ""
+ },
+ "tests": [
+  {
+   "id": "own_sentences",
+   "golden": {
+    "min": 2,
+    "fail_few": "fail_few",
+    "fail_reach": "fail_reach"
+   },
+   "fail": "fail_few"
+  }
+ ],
+ "mistakes": [],
+ "hints": [
+  "code_hint_1",
+  "code_hint_2",
+  "code_hint_3"
+ ],
+ "model": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "emkay_when_said",
+     "x": 40,
+     "y": 40,
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "@sleep_1"
+       }
+      },
+      "DO": {
+       "block": {
+        "type": "emkay_say",
+        "data": "@night"
+       }
+      }
+     }
+    }
+   ]
+  }
+ },
+ "codeModel": {
+  "test/end2end/golden_utterances_{lang}.jsonl": "{\"skill_id\": \"{skill_id}\", \"utterance\": \"@sleep_1\", \"lang\": \"{lang}\", \"intent_label\": \"sleep.intent\"}\n{\"skill_id\": \"{skill_id}\", \"utterance\": \"@sleep_2\", \"lang\": \"{lang}\", \"intent_label\": \"sleep.intent\"}\n{\"skill_id\": \"{skill_id}\", \"utterance\": \"@awake_1\", \"lang\": \"{lang}\", \"intent_label\": \"awake.intent\"}\n{\"skill_id\": \"{skill_id}\", \"utterance\": \"@awake_2\", \"lang\": \"{lang}\", \"intent_label\": \"awake.intent\"}\n"
+ },
+ "wrong": [],
+ "codeWrong": [
+  {
+   "why": "one sentence for each",
+   "feedback": "fail_few",
+   "files": {
+    "test/end2end/golden_utterances_{lang}.jsonl": "{\"skill_id\": \"{skill_id}\", \"utterance\": \"@sleep_1\", \"lang\": \"{lang}\", \"intent_label\": \"sleep.intent\"}\n{\"skill_id\": \"{skill_id}\", \"utterance\": \"@awake_1\", \"lang\": \"{lang}\", \"intent_label\": \"awake.intent\"}\n"
+   }
+  },
+  {
+   "why": "a sentence the skill doesn't know",
+   "feedback": "fail_reach",
+   "files": {
+    "test/end2end/golden_utterances_{lang}.jsonl": "{\"skill_id\": \"{skill_id}\", \"utterance\": \"@sleep_1\", \"lang\": \"{lang}\", \"intent_label\": \"sleep.intent\"}\n{\"skill_id\": \"{skill_id}\", \"utterance\": \"@unknown\", \"lang\": \"{lang}\", \"intent_label\": \"sleep.intent\"}\n{\"skill_id\": \"{skill_id}\", \"utterance\": \"@awake_1\", \"lang\": \"{lang}\", \"intent_label\": \"awake.intent\"}\n{\"skill_id\": \"{skill_id}\", \"utterance\": \"@awake_2\", \"lang\": \"{lang}\", \"intent_label\": \"awake.intent\"}\n"
+   }
+  }
+ ]
+}

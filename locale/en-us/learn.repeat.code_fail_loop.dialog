@@ -1,0 +1,1 @@
+Use a loop – *for number in range(5, 0, -1):* – instead of writing it five times.

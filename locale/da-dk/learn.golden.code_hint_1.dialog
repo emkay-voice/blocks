@@ -1,0 +1,1 @@
+Hver linje er et lille stykke JSON: *{"skill_id": …, "utterance": "jeg går i seng", "lang": "da-DK", "intent_label": "sleep.intent"}*

@@ -36,7 +36,7 @@ jobs:
           node tools/snippets.js /tmp/snippets.json
       - name: The skills load in ovos-workshop and answer
         run: |
-          pip install ovos-workshop
+          pip install ovos-workshop pytest
           awk 1 /tmp/check/*/requirements.txt 2>/dev/null | sort -u | grep . | xargs -r pip install
           python tools/load_check.py /tmp/check
       - name: The Code Teacher's lessons – each model solution passes its own tests, the start blocks and the wrong ones don't

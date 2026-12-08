@@ -74,8 +74,20 @@ test's `fail_nobody` when it has one ("Does your *When someone says* block say �
 
 **The blocks** (from Blockly's saved JSON – no Blockly needed): `uses` (each of these blocks is there), `lacks` (none of them is),
 `inside` (every one of them is inside that block), `outside` (at least one isn't), `has` (at least one is), `usesAny`, `count` (`block`, `min`, `max`),
-`max` (blocks in all), `variable` (a variable is used). In Emkay Code these are skipped; checks of the Python come with
-milestone 3.
+`max` (blocks in all), `variable` (a variable is used). In Emkay Code these are skipped – there the Python is checked instead.
+
+**The Python** (only in Emkay Code; skipped in Blocks):
+
+| Test | Example |
+|---|---|
+| the code | `{"code": {"file": "{module}/__init__.py", "has": ["^\\s*if\\b"]}, "fail": "fail_if"}` – patterns in a file |
+| a hidden check in Python | `{"python": "from {module}.die import roll\ndef check(): …", "fails": {"out": "fail_out"}, "fail": "fail_error"}` – `check()` runs where the skill runs; `"ok"` or a word that picks the feedback |
+| your own tests | `{"pytest": {"mutants": [{"file": "{module}/die.py", "text": "…"}], "fail_mutant": "fail_seven"}}` – pytest passes on your code and fails on each mutant |
+| golden utterances | `{"golden": {"min": 2, "fail_few": "fail_few", "fail_reach": "fail_reach"}}` – the sentences in `test/end2end/` reach your skill |
+
+A lesson with `"track": "code"` is only in Emkay Code (functions, golden utterances, pytest, dictionaries): it has
+`codeFiles` (the start), `codeModel` and `codeWrong` instead of blocks; `{module}`, `{class}`, `{skill_id}` and
+`{lang}` in its files are filled in.
 
 **Known mistakes** (`mistakes`) are checks of the blocks that, when they hold, are what is said instead of the first
 failed test: `{"id": "say_outside", "blocks": {"outside": {"block": "say", "in": "when_said"}}, "text": "mistake_outside"}`.
@@ -114,6 +126,6 @@ npm i --no-save blockly@$(cat vendor/blockly/VERSION) && pip install ovos-worksh
 node tools/build.js && node tools/learn_check.js
 ```
 
-For each lesson and language: its texts are there, its toolbox is made of real blocks and has all the model's blocks,
+`pip install pytest` too, for the lessons on your own tests. For each lesson and language: its texts are there, its toolbox is made of real blocks and has all the model's blocks,
 the model solution passes, the start blocks don't, and each wrong solution fails with its own feedback – and the same
-for Emkay Code (no blocks, the `code_` texts): the model passes, the start doesn't.
+for Emkay Code (no blocks, the `code_` texts): the model passes, the start doesn't, and each `codeWrong` fails with its own feedback.

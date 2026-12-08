@@ -1,0 +1,1 @@
+Skillen har to intents: *sleep.intent* og *awake.intent*. Skriv mindst to testsætninger til hver i *test/end2end/golden_utterances_da-DK.jsonl* – én linje pr. sætning.

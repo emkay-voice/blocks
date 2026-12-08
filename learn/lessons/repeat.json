@@ -68,6 +68,16 @@
  },
  "tests": [
   {
+   "id": "code_loop",
+   "code": {
+    "file": "{module}/__init__.py",
+    "has": [
+     "^\\s*(for|while)\\b"
+    ]
+   },
+   "fail": "fail_loop"
+  },
+  {
    "id": "loop",
    "blocks": {
     "usesAny": [

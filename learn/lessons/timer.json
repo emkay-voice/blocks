@@ -41,6 +41,16 @@
  },
  "tests": [
   {
+   "id": "code_timer",
+   "code": {
+    "file": "{module}/__init__.py",
+    "has": [
+     "schedule_event\\("
+    ]
+   },
+   "fail": "fail_timer"
+  },
+  {
    "id": "a_timer",
    "blocks": {
     "has": {

@@ -1,0 +1,1 @@
+Call your function in both places: *my_blocks.greet(self)* at the top of both *good morning* and *good evening*.
