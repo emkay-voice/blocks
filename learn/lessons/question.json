@@ -1,0 +1,220 @@
+{
+ "learnLesson": 1,
+ "id": "question",
+ "icon": "❓",
+ "langs": [
+  "da-DK",
+  "en-US"
+ ],
+ "toolbox": [
+  "when_said",
+  "when_asked",
+  "when_not_understood",
+  "sentence",
+  "say",
+  "show_emoji"
+ ],
+ "start": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "emkay_when_said",
+     "x": 40,
+     "y": 40,
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "@question"
+       }
+      },
+      "DO": {
+       "block": {
+        "type": "emkay_say",
+        "data": "@answer"
+       }
+      }
+     }
+    }
+   ]
+  }
+ },
+ "tests": [
+  {
+   "id": "asked",
+   "blocks": {
+    "uses": [
+     "when_asked"
+    ]
+   },
+   "fail": "fail_asked"
+  },
+  {
+   "id": "answers",
+   "say": "@question",
+   "expect": {
+    "contains": "@answer_word"
+   },
+   "fail": "fail_answer",
+   "fail_nobody": "fail_nobody"
+  },
+  {
+   "id": "pizza",
+   "say": "@pizza",
+   "expect": {
+    "contains": "@pizza_word"
+   },
+   "fail": "fail_pizza",
+   "fail_nobody": "fail_pizza_nobody"
+  },
+  {
+   "id": "screen",
+   "blocks": {
+    "has": {
+     "block": "show_emoji",
+     "in": "when_not_understood"
+    }
+   },
+   "fail": "fail_screen"
+  }
+ ],
+ "mistakes": [],
+ "hints": [
+  "hint_1",
+  "hint_2",
+  "hint_3"
+ ],
+ "model": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "emkay_when_asked",
+     "x": 40,
+     "y": 40,
+     "data": "@answer",
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "@question"
+       }
+      }
+     }
+    },
+    {
+     "type": "emkay_when_not_understood",
+     "x": 40,
+     "y": 240,
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "@word"
+       }
+      },
+      "DO": {
+       "block": {
+        "type": "emkay_say",
+        "data": "@pizza_say",
+        "next": {
+         "block": {
+          "type": "emkay_show_emoji",
+          "fields": {
+           "EMOJI": "🍕"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   ]
+  }
+ },
+ "wrong": [
+  {
+   "why": "a question answered with When someone says",
+   "feedback": "fail_asked",
+   "blocks": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "emkay_when_said",
+       "x": 40,
+       "y": 40,
+       "inputs": {
+        "SENTENCES": {
+         "block": {
+          "type": "emkay_sentence",
+          "data": "@question"
+         }
+        },
+        "DO": {
+         "block": {
+          "type": "emkay_say",
+          "data": "@answer"
+         }
+        }
+       }
+      },
+      {
+       "type": "emkay_when_not_understood",
+       "x": 40,
+       "y": 240,
+       "inputs": {
+        "SENTENCES": {
+         "block": {
+          "type": "emkay_sentence",
+          "data": "@word"
+         }
+        },
+        "DO": {
+         "block": {
+          "type": "emkay_say",
+          "data": "@pizza_say",
+          "next": {
+           "block": {
+            "type": "emkay_show_emoji",
+            "fields": {
+             "EMOJI": "🍕"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "why": "nothing for pizza",
+   "feedback": "nobody",
+   "blocks": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "emkay_when_asked",
+       "x": 40,
+       "y": 40,
+       "data": "@answer",
+       "inputs": {
+        "SENTENCES": {
+         "block": {
+          "type": "emkay_sentence",
+          "data": "@question"
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

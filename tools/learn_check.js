@@ -33,7 +33,9 @@ const TEXTS = texts();
 EB.allTexts = TEXTS;
 const en = TEXTS["en-us"];
 EB.define(Blockly, python, (k) => en[k] ?? k, manifest);
+// Emkay's blocks, and Blockly's own that the toolbox has (if, repeat, numbers …)
 const known = new Set([...EB.blocks.keys()].map((t) => t.replace(/^emkay_/, "")));
+for (const c of manifest.categories) for (const x of c.blockly || []) known.add(x.type);
 
 let bad = 0;
 const say = (ok, what) => { console.log(`${ok ? "✓" : "✗"} ${what}`); if (!ok) bad++; return ok; };
@@ -62,15 +64,17 @@ function emkay(dir, lang) {
   return {
     ready,
     ask: async (text) => { const got = next(); p.stdin.write(JSON.stringify({ say: text, lang }) + "\n"); return got; },
+    wait: async (seconds) => { const got = next(); p.stdin.write(JSON.stringify({ wait: seconds }) + "\n"); return got; },
     stop: () => p.stdin.end(),
   };
 }
 
 /** The skill a workspace (plain JSON) makes, written to dir: {dir, problems}. */
-function skillOf(saved, lang, title, dir) {
+function skillOf(saved, lang, title, dir, myBlocks = []) {
+  EB.defineMyBlocks(Blockly, python, myBlocks);
   const w = new Blockly.Workspace();
   Blockly.serialization.workspaces.load(saved, w);
-  const s = G.skill(python, w, { title, langs: [lang], author: "emkay-voice", lang, myBlocks: [], description: "" });
+  const s = G.skill(python, w, { title, langs: [lang], author: "emkay-voice", lang, myBlocks, description: "" });
   w.dispose();
   fs.rmSync(dir, { recursive: true, force: true });
   for (const [p, text] of Object.entries(s.files)) {
@@ -84,11 +88,11 @@ function skillOf(saved, lang, title, dir) {
 /** Run a lesson against a workspace, as the page does. */
 async function check(lesson, lang, text, ui, saved, name) {
   const dir = path.join(out, `${lesson.id}.${lang}.${name}`);
-  const problems = skillOf(saved, lang, text("title"), dir);
+  const problems = skillOf(saved, lang, text("title"), dir, Learn.myBlocks(lesson, text));
   if (problems.length) return Learn.run(lesson, { blocks: saved, text, ui, broken: problems.join(", ") });
   const e = emkay(dir, lang);
   await e.ready;
-  try { return await Learn.run(lesson, { ask: e.ask, blocks: saved, text, ui }); } finally { e.stop(); }
+  try { return await Learn.run(lesson, { ask: e.ask, wait: e.wait, blocks: saved, text, ui }); } finally { e.stop(); }
 }
 
 (async () => {
@@ -96,10 +100,11 @@ async function check(lesson, lang, text, ui, saved, name) {
   for (const id of index) {
     const lesson = JSON.parse(fs.readFileSync(path.join(root, `learn/lessons/${id}.json`), "utf8"));
     say(lesson.learnLesson === 1 && lesson.id === id, `${id}: a lesson, called ${id}`);
-    const unknown = (lesson.toolbox || []).filter((b) => !known.has(b));
+    const categories = new Set(manifest.categories.map((c) => c.id));
+    const unknown = (lesson.toolbox || []).filter((b) => b.startsWith("category:") ? !categories.has(b.slice(9)) : !known.has(b));
     say(!unknown.length, `${id}: its toolbox's blocks are blocks` + (unknown.length ? ` – not ${unknown.join(", ")}` : ""));
     // what Show me how builds can be built from the toolbox
-    const used = [...new Set(Learn.flatten(lesson.model).map((b) => b.type))].filter((t) => !(lesson.toolbox || []).includes(t));
+    const used = [...new Set(Learn.flatten(lesson.model).map((b) => b.type))].filter((t) => !Learn.inToolbox(lesson, t));
     say(!used.length, `${id}: the model solution uses only the toolbox's blocks` + (used.length ? ` – not ${used.join(", ")}` : ""));
     for (const lang of lesson.langs) {
       const l = lang.toLowerCase();

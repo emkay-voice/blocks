@@ -8,8 +8,10 @@ does, and answers sentences the way Emkay would, one JSON line at a time:
     out  {"spoken": ["High five! Klask!"], "yours": true, "who": "<skill id>"}
 
 A sentence goes to the intent of the skill whose .intent lines match it (as
-Padatious would for these simple lines), or – while the skill is waiting in
-get_response – to that question. learn/runner.js does the rest, the same as in
+Padatious would for these simple lines) – else to a question it answers
+(common query), else to its fallbacks – or, while the skill is waiting in
+get_response, to that question. {"wait": seconds} lets time pass: the timers
+(schedule_event) due by then go off. learn/runner.js does the rest, the same as in
 the page, so a lesson's tests are run here exactly as Emkay runs them.
 
     python tools/learn_emkay.py <a skill folder from tools/learn_check.js>
@@ -56,6 +58,25 @@ def line_pattern(line):
     return re.compile(rf"^{out.strip()}$")
 
 
+def not_understood(skill, said, lang, spoken):
+    """No intent of the skill took it: as in OVOS, a question the skill answers (common query),
+    then its fallbacks ("when nobody understood")."""
+    if hasattr(skill, "match_common_query"):
+        try:
+            got = skill.match_common_query(said, lang)
+        except Exception:
+            got = None
+        if got and got[0]:
+            spoken.append(str(got[0]))
+            return True
+    if getattr(skill, "_fallback_handlers", None):
+        m = Message("x", {"utterances": [said], "lang": lang}, {"session": {"lang": lang}})
+        if skill.can_answer(m) and any(h(m) for _, h in sorted(skill._fallback_handlers, key=lambda x: x[0])):
+            sleep(0.2)
+            return True
+    return False
+
+
 def main(folder):
     d = Path(folder)
     skill_id = (d / "skill_id").read_text().strip()
@@ -69,6 +90,13 @@ def main(folder):
     bus.on("mycroft.skill.handler.complete", lambda m: done.set())
     bus.on("skill.converse.get_response.enable", lambda m: (asking.set(), done.set()))
     bus.on("skill.converse.get_response.disable", lambda m: asking.clear())
+    # a timer (schedule_event): kept, and run when the lesson lets time pass ({"wait": seconds})
+    scheduled = []
+    bus.on("mycroft.scheduler.schedule_event", lambda m: scheduled.append(m.data))
+    # … and the newer way (ovos.scheduler.schedule: "in" seconds from now)
+    bus.on("ovos.scheduler.schedule", lambda m: scheduled.append({
+        "event": m.data["event"], "data": m.data.get("data"),
+        "time": time.time() + float((m.data.get("in") or {}).get("seconds") or 0)}))
     skill = cls(skill_id=skill_id, bus=bus)
     sleep(0.2)
 
@@ -79,14 +107,26 @@ def main(folder):
                 if line.strip() and not line.startswith("#"):
                     intents.setdefault(lang_dir.name.lower(), []).append((f.name, line_pattern(line)))
 
+    last_lang = "en-US"
     print(json.dumps({"ready": skill_id}), flush=True)
     for raw in sys.stdin:
         if not raw.strip():
             continue
         q = json.loads(raw)
-        said, lang = q["say"], q.get("lang", "en-US")
         spoken.clear()
         done.clear()
+        if "wait" in q:
+            # time passes: the timers due by then go off now, as the event scheduler would
+            due = time.time() + float(q["wait"])
+            for e in [e for e in scheduled if float(e.get("time") or 0) <= due]:
+                scheduled.remove(e)
+                # with the context it was set in, else the language last spoken (the scheduler's session)
+                bus.emit(Message(e["event"], e.get("data") or {}, e.get("context") or {"lang": last_lang}))
+            sleep(0.3)
+            print(json.dumps({"spoken": list(spoken), "yours": bool(spoken), "who": skill_id if spoken else None}), flush=True)
+            continue
+        said, lang = q["say"], q.get("lang", "en-US")
+        last_lang = lang
         ctx = {"lang": lang}
         if asking.is_set():
             # an answer to the skill's question (get_response)
@@ -101,6 +141,8 @@ def main(folder):
                     hit = (name, {k: v for k, v in m.groupdict().items() if v})
                     break
             yours = bool(hit)
+            if not hit:
+                yours = not_understood(skill, said, lang, spoken)
             if hit:
                 data = {"utterance": said, "lang": lang, **hit[1]}
                 # a handler that asks waits for the answer: it runs beside us, as in OVOS

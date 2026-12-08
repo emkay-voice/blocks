@@ -78,7 +78,8 @@ window.Learn = (() => {
     document.body.classList.add("learning");
     // a lesson resumed after a reload has its blocks already – the learner's, as they were
     if (resume) ws.updateToolbox(toolbox());
-    else load({ title: text("title"), langs: [lang], author: project.author, workspace: EmkayLearn.workspace(lesson.start, lang, text) });
+    else load({ title: text("title"), langs: [lang], author: project.author, myBlocks: EmkayLearn.myBlocks(lesson, text),
+                workspace: EmkayLearn.workspace(lesson.start, lang, text) });
     render();
     speak(`${text("problem")}`);
   }
@@ -195,11 +196,12 @@ window.Learn = (() => {
   // once Emkay really listens for the answer ("<skill>.get_response.waiting") –
   // an answer said before that is taken as a new sentence.
   const ENDED = new Set(["ovos.audio.output.ended", "recognizer_loop:audio_output_end"]);
-  let speaking = false, listening = null;   // listening: {spoken, yours, who, asking, timer, later(ms)}
+  // speaking: lines Emkay has been given but not finished saying out loud (they queue up)
+  let speaking = 0, listening = null;   // listening: {spoken, yours, who, asking, timer, later(ms)}
   EmkayBridge.on("bus", (msg) => {
     const said = (msg.type === "speak" || msg.type === "ovos.utterance.speak") && !msg.context?.emkay_dev_tag;
-    if (said) speaking = true;
-    else if (ENDED.has(msg.type)) speaking = false;
+    if (said && msg.type === "ovos.utterance.speak") speaking++;
+    else if (ENDED.has(msg.type) && !msg.context?.emkay_dev_tag) speaking = Math.max(0, speaking - 1);
     const l = listening;
     if (!l) return;
     if (said) {
@@ -214,15 +216,14 @@ window.Learn = (() => {
       l.later(10000);
     } else if (msg.type.endsWith(".get_response.waiting")) {
       l.later(300);
-    } else if (msg.type === "ovos.utterance.handled" && !l.asking) {
-      l.later(500);
-    } else if (ENDED.has(msg.type) && l.spoken.length && !l.asking) {
-      l.later(400);
+    } else if (msg.type === "ovos.utterance.handled" && !l.asking && !l.waiting) {
+      l.later(500);   // the skill is done – a line still being said is waited for (end)
     }
   });
   EmkayBridge.on("happened", (q) => {
     const l = listening;
-    if (!l) return;
+    // letting time pass: what happened to the sentence before isn't the end of it
+    if (!l || l.waiting) return;
     if (q.outcome === "answered") {
       l.yours = skillName(q.by?.skill) === skillName(current.skillId);
       // another skill: its name as people know it – ovos-skill-randomness.openvoiceos → randomness
@@ -247,10 +248,30 @@ window.Learn = (() => {
         resolve({ spoken: l.spoken, yours: l.yours, who: l.who });
       };
       l.later = (ms) => { clearTimeout(l.timer); l.timer = setTimeout(end, ms); };
-      const limit = setTimeout(() => end(true), 25000);
+      const limit = setTimeout(() => end(true), 40000);
       listening = l;
-      l.later(8000);   // nothing at all for a while: nobody answers
+      // Emkay's "what happened" ends the turn; nothing at all for a long while: nobody answers.
+      // A question goes through all of Emkay's answering skills first – that may take seconds.
+      l.later(25000);
       EmkayBridge.say(text).catch(() => end(true));
+    });
+  }
+
+  /** Let time pass: what Emkay says by itself meanwhile (a timer going off), as {spoken, yours, who}. */
+  function wait(seconds) {
+    return new Promise((resolve) => {
+      const l = { spoken: [], yours: null, who: null, timer: null, asking: false, waiting: true };
+      const end = () => {
+        if (listening !== l) return;
+        if (speaking) return l.later(400);
+        listening = null;
+        clearTimeout(l.timer);
+        resolve({ spoken: l.spoken, yours: l.spoken.length ? true : null, who: l.spoken.length ? current.skillId : null });
+      };
+      // what is said ends the wait a moment after; else the time, and a little more
+      l.later = (ms) => { clearTimeout(l.timer); l.timer = setTimeout(end, l.spoken.length ? Math.min(ms, 3000) : ms); };
+      listening = l;
+      l.later(seconds * 1000 + 8000);
     });
   }
 
@@ -295,7 +316,7 @@ window.Learn = (() => {
       if (!EmkayBridge.ready && !broken) broken = t("ui.starting");
       say(ui("checking"));
       const result = await EmkayLearn.run(lesson, {
-        ask, text, ui, broken, blocks,
+        ask, wait, text, ui, broken, blocks,
         onTest: (r, when) => {
           const li = $("ln-tests").querySelector(`li[data-id="${r.id}"]`);
           if (li && when === "start") { li.className = "busy"; li.querySelector(".m").textContent = "⏳"; }
@@ -338,6 +359,10 @@ window.Learn = (() => {
   $("ln-show").onclick = showHow;
   $("ln-next").onclick = next;
   $("ln-close").onclick = close;
+  $("ln-fold").onclick = () => {
+    const folded = $("learn").classList.toggle("folded");
+    $("ln-fold").textContent = folded ? "▾" : "▴";
+  };
 
   // toolbox: a lesson's blocks (app.js toolbox()), null when no lesson is on
   const api = { toolbox: null, open, close, resume, get active() { return active?.lesson.id || null; } };

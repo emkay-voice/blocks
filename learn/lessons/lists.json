@@ -1,0 +1,329 @@
+{
+ "learnLesson": 1,
+ "id": "lists",
+ "icon": "👨‍👩‍👧",
+ "langs": [
+  "da-DK",
+  "en-US"
+ ],
+ "toolbox": [
+  "when_said",
+  "sentence",
+  "say",
+  "controls_forEach",
+  "lists_create_with",
+  "text"
+ ],
+ "start": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "emkay_when_said",
+     "x": 40,
+     "y": 40,
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "@heard"
+       }
+      },
+      "DO": {
+       "block": {
+        "type": "emkay_say",
+        "data": "@name_a",
+        "next": {
+         "block": {
+          "type": "emkay_say",
+          "data": "@name_b",
+          "next": {
+           "block": {
+            "type": "emkay_say",
+            "data": "@name_c"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   ]
+  }
+ },
+ "tests": [
+  {
+   "id": "a_list",
+   "blocks": {
+    "uses": [
+     "lists_create_with",
+     "controls_forEach"
+    ]
+   },
+   "fail": "fail_list"
+  },
+  {
+   "id": "one_say",
+   "blocks": {
+    "count": {
+     "block": "say",
+     "max": 1
+    }
+   },
+   "fail": "fail_one_say"
+  },
+  {
+   "id": "everyone",
+   "say": "@heard",
+   "expect": {
+    "all": [
+     "@name_a",
+     "@name_b",
+     "@name_c",
+     "@name_d"
+    ]
+   },
+   "fail": "fail_everyone",
+   "fail_nobody": "fail_nobody"
+  }
+ ],
+ "mistakes": [
+  {
+   "id": "many_says",
+   "blocks": {
+    "count": {
+     "block": "say",
+     "min": 3
+    },
+    "lacks": [
+     "controls_forEach"
+    ]
+   },
+   "text": "mistake_many_says"
+  }
+ ],
+ "hints": [
+  "hint_1",
+  "hint_2",
+  "hint_3"
+ ],
+ "model": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "emkay_when_said",
+     "x": 40,
+     "y": 40,
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "@heard"
+       }
+      },
+      "DO": {
+       "block": {
+        "type": "controls_forEach",
+        "fields": {
+         "VAR": {
+          "id": "v_1"
+         }
+        },
+        "inputs": {
+         "LIST": {
+          "block": {
+           "type": "lists_create_with",
+           "extraState": {
+            "itemCount": 4
+           },
+           "inputs": {
+            "ADD0": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "@name_a"
+              }
+             }
+            },
+            "ADD1": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "@name_b"
+              }
+             }
+            },
+            "ADD2": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "@name_c"
+              }
+             }
+            },
+            "ADD3": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "@name_d"
+              }
+             }
+            }
+           }
+          }
+         },
+         "DO": {
+          "block": {
+           "type": "emkay_say",
+           "data": "@each"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  "variables": [
+   {
+    "name": "@var",
+    "id": "v_1"
+   }
+  ]
+ },
+ "wrong": [
+  {
+   "why": "a list, but Dora isn't on it",
+   "feedback": "fail_everyone",
+   "blocks": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "emkay_when_said",
+       "x": 40,
+       "y": 40,
+       "inputs": {
+        "SENTENCES": {
+         "block": {
+          "type": "emkay_sentence",
+          "data": "@heard"
+         }
+        },
+        "DO": {
+         "block": {
+          "type": "controls_forEach",
+          "fields": {
+           "VAR": {
+            "id": "v_1"
+           }
+          },
+          "inputs": {
+           "LIST": {
+            "block": {
+             "type": "lists_create_with",
+             "extraState": {
+              "itemCount": 3
+             },
+             "inputs": {
+              "ADD0": {
+               "block": {
+                "type": "text",
+                "fields": {
+                 "TEXT": "@name_a"
+                }
+               }
+              },
+              "ADD1": {
+               "block": {
+                "type": "text",
+                "fields": {
+                 "TEXT": "@name_b"
+                }
+               }
+              },
+              "ADD2": {
+               "block": {
+                "type": "text",
+                "fields": {
+                 "TEXT": "@name_c"
+                }
+               }
+              }
+             }
+            }
+           },
+           "DO": {
+            "block": {
+             "type": "emkay_say",
+             "data": "@each"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     ]
+    },
+    "variables": [
+     {
+      "name": "@var",
+      "id": "v_1"
+     }
+    ]
+   }
+  },
+  {
+   "why": "four says",
+   "feedback": "mistake_many_says",
+   "blocks": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "emkay_when_said",
+       "x": 40,
+       "y": 40,
+       "inputs": {
+        "SENTENCES": {
+         "block": {
+          "type": "emkay_sentence",
+          "data": "@heard"
+         }
+        },
+        "DO": {
+         "block": {
+          "type": "emkay_say",
+          "data": "@name_a",
+          "next": {
+           "block": {
+            "type": "emkay_say",
+            "data": "@name_b",
+            "next": {
+             "block": {
+              "type": "emkay_say",
+              "data": "@name_c",
+              "next": {
+               "block": {
+                "type": "emkay_say",
+                "data": "@name_d"
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

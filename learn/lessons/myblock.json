@@ -1,0 +1,361 @@
+{
+ "learnLesson": 1,
+ "id": "myblock",
+ "icon": "🧩",
+ "langs": [
+  "da-DK",
+  "en-US"
+ ],
+ "toolbox": [
+  "when_said",
+  "sentence",
+  "say",
+  "category:my"
+ ],
+ "myBlocks": [
+  {
+   "id": "greet",
+   "name": "@block_name",
+   "kind": "do",
+   "inputs": [],
+   "code": "pass",
+   "blocks": true,
+   "packages": []
+  }
+ ],
+ "start": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "emkay_when_said",
+     "x": 40,
+     "y": 40,
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "@morning"
+       }
+      },
+      "DO": {
+       "block": {
+        "type": "emkay_say",
+        "data": "@morning_say"
+       }
+      }
+     }
+    },
+    {
+     "type": "emkay_when_said",
+     "x": 40,
+     "y": 240,
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "@evening"
+       }
+      },
+      "DO": {
+       "block": {
+        "type": "emkay_say",
+        "data": "@evening_say"
+       }
+      }
+     }
+    },
+    {
+     "type": "emkay_define",
+     "x": 40,
+     "y": 440,
+     "data": "{\"id\": \"greet\"}",
+     "fields": {
+      "NAME": "@block_name"
+     }
+    }
+   ]
+  }
+ },
+ "tests": [
+  {
+   "id": "made",
+   "blocks": {
+    "has": {
+     "block": "say",
+     "in": "define"
+    }
+   },
+   "fail": "fail_define"
+  },
+  {
+   "id": "used",
+   "blocks": {
+    "count": {
+     "block": "my_greet",
+     "min": 2
+    }
+   },
+   "fail": "fail_used"
+  },
+  {
+   "id": "morning",
+   "say": "@morning",
+   "expect": {
+    "all": [
+     "@greet_word",
+     "@morning_word"
+    ]
+   },
+   "fail": "fail_morning",
+   "fail_nobody": "fail_nobody"
+  },
+  {
+   "id": "evening",
+   "say": "@evening",
+   "expect": {
+    "all": [
+     "@greet_word",
+     "@evening_word"
+    ]
+   },
+   "fail": "fail_evening",
+   "fail_nobody": "fail_nobody"
+  }
+ ],
+ "mistakes": [
+  {
+   "id": "twice",
+   "blocks": {
+    "count": {
+     "block": "say",
+     "min": 4
+    },
+    "lacks": [
+     "my_greet"
+    ]
+   },
+   "text": "mistake_twice"
+  }
+ ],
+ "hints": [
+  "hint_1",
+  "hint_2",
+  "hint_3"
+ ],
+ "model": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "emkay_when_said",
+     "x": 40,
+     "y": 40,
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "@morning"
+       }
+      },
+      "DO": {
+       "block": {
+        "type": "emkay_my_greet",
+        "next": {
+         "block": {
+          "type": "emkay_say",
+          "data": "@morning_say"
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "type": "emkay_when_said",
+     "x": 40,
+     "y": 240,
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "@evening"
+       }
+      },
+      "DO": {
+       "block": {
+        "type": "emkay_my_greet",
+        "next": {
+         "block": {
+          "type": "emkay_say",
+          "data": "@evening_say"
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "type": "emkay_define",
+     "x": 40,
+     "y": 440,
+     "data": "{\"id\": \"greet\"}",
+     "fields": {
+      "NAME": "@block_name"
+     },
+     "inputs": {
+      "DO": {
+       "block": {
+        "type": "emkay_say",
+        "data": "@greet"
+       }
+      }
+     }
+    }
+   ]
+  }
+ },
+ "wrong": [
+  {
+   "why": "the greeting written twice",
+   "feedback": "mistake_twice",
+   "blocks": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "emkay_when_said",
+       "x": 40,
+       "y": 40,
+       "inputs": {
+        "SENTENCES": {
+         "block": {
+          "type": "emkay_sentence",
+          "data": "@morning"
+         }
+        },
+        "DO": {
+         "block": {
+          "type": "emkay_say",
+          "data": "@greet",
+          "next": {
+           "block": {
+            "type": "emkay_say",
+            "data": "@morning_say"
+           }
+          }
+         }
+        }
+       }
+      },
+      {
+       "type": "emkay_when_said",
+       "x": 40,
+       "y": 240,
+       "inputs": {
+        "SENTENCES": {
+         "block": {
+          "type": "emkay_sentence",
+          "data": "@evening"
+         }
+        },
+        "DO": {
+         "block": {
+          "type": "emkay_say",
+          "data": "@greet",
+          "next": {
+           "block": {
+            "type": "emkay_say",
+            "data": "@evening_say"
+           }
+          }
+         }
+        }
+       }
+      },
+      {
+       "type": "emkay_define",
+       "x": 40,
+       "y": 440,
+       "data": "{\"id\": \"greet\"}",
+       "fields": {
+        "NAME": "@block_name"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "why": "used in the morning only",
+   "feedback": "fail_used",
+   "blocks": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "emkay_when_said",
+       "x": 40,
+       "y": 40,
+       "inputs": {
+        "SENTENCES": {
+         "block": {
+          "type": "emkay_sentence",
+          "data": "@morning"
+         }
+        },
+        "DO": {
+         "block": {
+          "type": "emkay_my_greet",
+          "next": {
+           "block": {
+            "type": "emkay_say",
+            "data": "@morning_say"
+           }
+          }
+         }
+        }
+       }
+      },
+      {
+       "type": "emkay_when_said",
+       "x": 40,
+       "y": 240,
+       "inputs": {
+        "SENTENCES": {
+         "block": {
+          "type": "emkay_sentence",
+          "data": "@evening"
+         }
+        },
+        "DO": {
+         "block": {
+          "type": "emkay_say",
+          "data": "@evening_say"
+         }
+        }
+       }
+      },
+      {
+       "type": "emkay_define",
+       "x": 40,
+       "y": 440,
+       "data": "{\"id\": \"greet\"}",
+       "fields": {
+        "NAME": "@block_name"
+       },
+       "inputs": {
+        "DO": {
+         "block": {
+          "type": "emkay_say",
+          "data": "@greet"
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

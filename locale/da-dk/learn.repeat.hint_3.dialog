@@ -1,0 +1,1 @@
+Næsten facit: sæt tal til 5 → *gentag 5 gange* { sig “{tal}” → ændr tal med -1 } → sig “Afgang!”

@@ -37,6 +37,8 @@ in CI, `tools/learn_check.js` runs the same runner against a small Emkay in Pyth
 - **start** – the blocks the lesson starts with: empty, or half done ("fix the mistake", "finish it").
 - **hints** – the hint ladder: a small nudge → which block → almost the answer. The last rung is always
   *Show me how*: Emkay builds the **model** solution block by block (teacher.js), and then you get your own blocks back.
+- **myBlocks** – blocks of your own the lesson starts with (as in a saved skill; `"@name"` for their names).
+- **toolbox** may offer a whole category: `"category:variables"`, `"category:my"`.
 - **model** – the solution. *Show me how* builds it, and CI checks that it passes the lesson's own tests.
 - **wrong** – solutions that must fail, each with the feedback it should give (`{why, feedback, blocks}`) –
   so the tests and the feedback are tested too.
@@ -57,17 +59,21 @@ first that fails is what Emkay says.
 | a sentence → an answer | `{"id": "answers", "say": "@heard", "expect": {"contains": "@expect"}, "fail": "fail_answers", "fail_nobody": "fail_nobody"}` |
 | the same again and again | `{"say": "@roll", "repeat": 6, "expect": {"number": {"min": 1, "max": 6}}, "distinct": 2, "fail_same": "fail_same"}` |
 | a conversation | `{"conversation": [{"say": "@start", "expect": {"said": true}}, {"say": "@name", "expect": false}, {"say": "@who", "expect": {"contains": "@name"}}]}` |
+| time passing | `{"conversation": [{"say": "@start", "expect": {"said": true}}, {"wait": 65, "expect": {"contains": "@ready"}, "fail": "fail_later"}]}` |
 | the blocks | `{"blocks": {"inside": {"block": "say", "in": "when_said"}}, "fail": "fail_inside"}` |
 
 **What is listened for** (`expect`): `contains` (a text or a list of texts, whole words, without case and
-punctuation – a pattern, not one exact answer), `number` (`min`, `max`), `said` (something, or nothing), `not`.
-`expect: false` in a conversation is only said – an answer to the skill's question.
+punctuation – a pattern, not one exact answer), `all` (every one of them), `number` (`min`, `max`), `numbers`
+(exactly these numbers, in this order), `said` (something, or nothing), `not`.
+`expect: false` in a conversation is only said – an answer to the skill's question. A turn `{"wait": 65, "expect": …}`
+lets time pass instead (a timer: in CI the timers due by then go off at once). `fail_silent` on a turn is said when
+nothing was said there (the *else* of an *if* that isn't there).
 
 When nobody answers, or another skill does, Emkay says so (`learn.ui.nobody`, `learn.ui.other`), followed by the
 test's `fail_nobody` when it has one ("Does your *When someone says* block say …?").
 
 **The blocks** (from Blockly's saved JSON – no Blockly needed): `uses` (each of these blocks is there), `lacks` (none of them is),
-`inside` (every one of them is inside that block), `outside` (at least one isn't), `count` (`block`, `min`, `max`),
+`inside` (every one of them is inside that block), `outside` (at least one isn't), `has` (at least one is), `usesAny`, `count` (`block`, `min`, `max`),
 `max` (blocks in all), `variable` (a variable is used). In Emkay Code these are skipped; checks of the Python come with
 milestone 3.
 

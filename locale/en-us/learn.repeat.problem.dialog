@@ -1,0 +1,1 @@
+When someone says *count down*, Emkay should say *5, 4, 3, 2, 1* and then *Lift off!* Use one *say* and a *repeat* – and the variable *number*, which starts at 5.

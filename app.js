@@ -107,7 +107,11 @@ function toolbox() {
   // a Code Teacher lesson (learn.js): only the blocks of its step, so it isn't overwhelming
   const only = window.Learn?.toolbox;
   if (only) return { kind: "categoryToolbox", contents: MANIFEST.categories.map((c) => {
-    if (c.sep || c.mine || c.custom) return null;
+    if (c.sep) return null;
+    // a whole category the step offers: the variables, or your own blocks
+    const whole = only.has(`category:${c.id}`);
+    if (c.custom) return whole ? { kind: "category", name: t(`ui.category.${c.id}`), custom: c.custom, ...(c.style ? { categorystyle: c.style } : {}) } : null;
+    if (c.mine) return whole ? { kind: "category", name: t(`ui.category.${c.id}`), contents: myToolbox(), ...(c.colour ? { colour: c.colour } : {}) } : null;
     const blocks = (c.blocks || []).filter((id) => only.has(id)).map((id) => {
       const tb = EB.blocks.get(`emkay_${id}`)?.toolbox;
       return { kind: "block", type: `emkay_${id}`, ...((typeof tb === "function" ? tb((k) => t(`blocks.${id}.${k}`)) : tb) || {}) };

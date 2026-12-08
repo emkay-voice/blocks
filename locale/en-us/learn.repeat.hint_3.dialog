@@ -1,0 +1,1 @@
+Almost the answer: set number to 5 → *repeat 5 times* { say “{number}” → change number by -1 } → say “Lift off!”

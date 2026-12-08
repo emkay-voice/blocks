@@ -1,0 +1,180 @@
+{
+ "learnLesson": 1,
+ "id": "timer",
+ "icon": "⏲️",
+ "langs": [
+  "da-DK",
+  "en-US"
+ ],
+ "toolbox": [
+  "when_said",
+  "sentence",
+  "say",
+  "in_minutes",
+  "math_number"
+ ],
+ "start": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "emkay_when_said",
+     "x": 40,
+     "y": 40,
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "@heard"
+       }
+      },
+      "DO": {
+       "block": {
+        "type": "emkay_say",
+        "data": "@set"
+       }
+      }
+     }
+    }
+   ]
+  }
+ },
+ "tests": [
+  {
+   "id": "a_timer",
+   "blocks": {
+    "has": {
+     "block": "say",
+     "in": "in_minutes"
+    }
+   },
+   "fail": "fail_timer"
+  },
+  {
+   "id": "rings",
+   "conversation": [
+    {
+     "say": "@heard",
+     "expect": {
+      "contains": "@set_word"
+     },
+     "fail": "fail_set"
+    },
+    {
+     "wait": 65,
+     "expect": {
+      "contains": "@ready_word"
+     },
+     "fail": "fail_later"
+    }
+   ],
+   "fail_nobody": "fail_nobody"
+  }
+ ],
+ "mistakes": [],
+ "hints": [
+  "hint_1",
+  "hint_2",
+  "hint_3"
+ ],
+ "model": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "emkay_when_said",
+     "x": 40,
+     "y": 40,
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "@heard"
+       }
+      },
+      "DO": {
+       "block": {
+        "type": "emkay_say",
+        "data": "@set",
+        "next": {
+         "block": {
+          "type": "emkay_in_minutes",
+          "inputs": {
+           "MINUTES": {
+            "block": {
+             "type": "math_number",
+             "fields": {
+              "NUM": 1
+             }
+            }
+           },
+           "DO": {
+            "block": {
+             "type": "emkay_say",
+             "data": "@ready"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   ]
+  }
+ },
+ "wrong": [
+  {
+   "why": "ready said at once, after the timer",
+   "feedback": "fail_timer",
+   "blocks": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "emkay_when_said",
+       "x": 40,
+       "y": 40,
+       "inputs": {
+        "SENTENCES": {
+         "block": {
+          "type": "emkay_sentence",
+          "data": "@heard"
+         }
+        },
+        "DO": {
+         "block": {
+          "type": "emkay_say",
+          "data": "@set",
+          "next": {
+           "block": {
+            "type": "emkay_in_minutes",
+            "inputs": {
+             "MINUTES": {
+              "block": {
+               "type": "math_number",
+               "fields": {
+                "NUM": 1
+               }
+              }
+             }
+            },
+            "next": {
+             "block": {
+              "type": "emkay_say",
+              "data": "@ready"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

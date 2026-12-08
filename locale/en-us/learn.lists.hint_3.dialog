@@ -1,0 +1,1 @@
+Almost the answer: *for each item* name *in list* [Anna, Bo, Carl, Dora] { say “{name}” } – and remove the three old *say* blocks.
