@@ -81,6 +81,7 @@
   /**
    * Whether the blocks are as a check says (all that is given must hold):
    *   {uses: ["say_one_of", …]}                   each is there
+   *   {lacks: ["say_one_of", …]}                  none of them is there
    *   {inside: {block: "say", in: "when_said"}}   there is one, and every one is inside one of those
    *   {outside: {block: "say", in: "when_said"}}  at least one is not (a known mistake)
    *   {count: {block: "say", min, max}}           how many there are
@@ -90,6 +91,7 @@
   function blocksAre(list, check) {
     const of = (type) => list.filter((b) => b.type === type);
     if (check.uses && !check.uses.every((t) => of(t).length)) return false;
+    if (check.lacks && check.lacks.some((t) => of(t).length)) return false;
     if (check.inside) {
       const these = of(check.inside.block);
       if (!these.length || !these.every((b) => b.in.includes(check.inside.in))) return false;
@@ -201,6 +203,8 @@
       for (const v of Object.values(node)) if (v && typeof v === "object") walk(v);
     };
     walk(copy.blocks);
+    // a variable's name in the lesson's language ("@var")
+    for (const v of copy.variables || []) v.name = resolve(v.name, text);
     return copy;
   }
 

@@ -190,19 +190,34 @@ window.Learn = (() => {
   // was – from the bus (speak) and Emkay's own "what happened" (happened).
   // Lines the page has Emkay say itself (the bridge's speak op, tagged) are
   // not the skill's.
-  let listening = null;   // {spoken, who, yours, end, quiet}
+  // A turn is over when the sentence is handled and Emkay has said it all out
+  // loud. When the skill asks something back (get_response), the turn is over
+  // once Emkay really listens for the answer ("<skill>.get_response.waiting") –
+  // an answer said before that is taken as a new sentence.
+  const ENDED = new Set(["ovos.audio.output.ended", "recognizer_loop:audio_output_end"]);
+  let speaking = false, listening = null;   // listening: {spoken, yours, who, asking, timer, later(ms)}
   EmkayBridge.on("bus", (msg) => {
+    const said = (msg.type === "speak" || msg.type === "ovos.utterance.speak") && !msg.context?.emkay_dev_tag;
+    if (said) speaking = true;
+    else if (ENDED.has(msg.type)) speaking = false;
     const l = listening;
     if (!l) return;
-    if ((msg.type === "speak" || msg.type === "ovos.utterance.speak") && !msg.context?.emkay_dev_tag) {
-      // a line comes as both: once is what was said
+    if (said) {
+      // a line may come as both: once is what was said
       const line = String(msg.data?.utterance ?? "");
       if (l.spoken[l.spoken.length - 1] === line && l.lastType && l.lastType !== msg.type) l.lastType = null;
       else { l.spoken.push(line); l.lastType = msg.type; }
-      l.later(2500);
+      if (!l.asking) l.later(3000);
     } else if (msg.type === "skill.converse.get_response.enable") {
       l.yours ??= true;   // the skill asks, and waits for the answer: the next sentence is it
-      l.later(700);
+      l.asking = true;
+      l.later(10000);
+    } else if (msg.type.endsWith(".get_response.waiting")) {
+      l.later(300);
+    } else if (msg.type === "ovos.utterance.handled" && !l.asking) {
+      l.later(500);
+    } else if (ENDED.has(msg.type) && l.spoken.length && !l.asking) {
+      l.later(400);
     }
   });
   EmkayBridge.on("happened", (q) => {
@@ -210,30 +225,32 @@ window.Learn = (() => {
     if (!l) return;
     if (q.outcome === "answered") {
       l.yours = skillName(q.by?.skill) === skillName(current.skillId);
-      l.who = l.yours ? current.skillId : (q.by_text || skillName(q.by?.skill));
+      // another skill: its name as people know it – ovos-skill-randomness.openvoiceos → randomness
+      l.who = l.yours ? current.skillId : skillName(q.by?.skill).replace(/^(ovos|neon)-skill-/, "").replace(/[-_]/g, " ");
     } else {
       l.yours = false;
       l.who = null;
     }
-    l.later(800);   // what it says may come a moment after
+    if (!l.asking) l.later(800);   // what it says may come a moment after
   });
 
   /** Say a sentence to Emkay as if someone said it: {spoken, yours, who}. */
   function ask(text) {
     return new Promise((resolve) => {
       const l = { spoken: [], yours: null, who: null, timer: null };
-      const end = () => {
+      const end = (force = false) => {
         if (listening !== l) return;
+        if (speaking && !force) return l.later(400);   // still saying it: wait until it's said
         listening = null;
         clearTimeout(l.timer);
         clearTimeout(limit);
         resolve({ spoken: l.spoken, yours: l.yours, who: l.who });
       };
       l.later = (ms) => { clearTimeout(l.timer); l.timer = setTimeout(end, ms); };
-      const limit = setTimeout(end, 15000);
+      const limit = setTimeout(() => end(true), 25000);
       listening = l;
       l.later(8000);   // nothing at all for a while: nobody answers
-      EmkayBridge.say(text).catch(end);
+      EmkayBridge.say(text).catch(() => end(true));
     });
   }
 

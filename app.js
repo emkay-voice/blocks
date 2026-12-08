@@ -524,8 +524,18 @@ function checkLang() {
   return project.langs.some((l) => sameLang(l, lang));
 }
 
-/** Put the skill in Emkay; true when it is there (the Code Teacher checks it then – learn.js). */
-async function tryIt(quiet = false) {
+/**
+ * Put the skill in Emkay; true when it is there (the Code Teacher checks it then – learn.js).
+ * One at a time: two loads of the same skill at once (Emkay just ready, and a check) left two
+ * copies of it running, each with its own variables.
+ */
+let trying = Promise.resolve();
+function tryIt(quiet = false) {
+  const mine = trying.then(() => tryItNow(quiet));
+  trying = mine.catch(() => {});
+  return mine;
+}
+async function tryItNow(quiet) {
   if (window.Teacher?.busy || window.Talk?.busy) return false;   // the whole skill goes in when the lesson (or the talk) is over
   if (!EmkayBridge.started) { startEmkay(); return false; }
   if (!EmkayBridge.ready) return false;

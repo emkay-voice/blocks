@@ -1,0 +1,52 @@
+{
+ "learnLesson": 1,
+ "id": "remember",
+ "icon": "🧠",
+ "langs": ["da-DK", "en-US"],
+ "toolbox": ["when_said", "sentence", "say", "ask"],
+ "start": {"variables": [{"name": "@var", "id": "v_name"}], "blocks": {"languageVersion": 0, "blocks": [
+  {"type": "emkay_when_said", "x": 40, "y": 40, "inputs": {
+   "SENTENCES": {"block": {"type": "emkay_sentence", "data": "@start"}}}},
+  {"type": "emkay_when_said", "x": 40, "y": 240, "inputs": {
+   "SENTENCES": {"block": {"type": "emkay_sentence", "data": "@who"}}}}
+ ]}},
+ "tests": [
+  {"id": "asks", "blocks": {"inside": {"block": "ask", "in": "when_said"}}, "fail": "fail_ask"},
+  {"id": "two", "blocks": {"count": {"block": "when_said", "min": 2}}, "fail": "fail_two"},
+  {"id": "remembers", "conversation": [
+   {"say": "@start", "expect": {"said": true}, "fail": "fail_asks"},
+   {"say": "@name_1", "expect": false},
+   {"say": "@who", "expect": {"contains": "@name_1"}, "fail": "fail_remember"}
+  ], "fail_nobody": "fail_nobody"},
+  {"id": "any_name", "conversation": [
+   {"say": "@start", "expect": {"said": true}, "fail": "fail_asks"},
+   {"say": "@name_2", "expect": false},
+   {"say": "@who", "expect": {"contains": "@name_2"}, "fail": "fail_fixed"}
+  ], "fail_nobody": "fail_nobody"}
+ ],
+ "mistakes": [],
+ "hints": ["hint_1", "hint_2", "hint_3"],
+ "model": {"variables": [{"name": "@var", "id": "v_name"}], "blocks": {"languageVersion": 0, "blocks": [
+  {"type": "emkay_when_said", "x": 40, "y": 40, "inputs": {
+   "SENTENCES": {"block": {"type": "emkay_sentence", "data": "@start"}},
+   "DO": {"block": {"type": "emkay_ask", "data": "@question", "fields": {"VAR": {"id": "v_name"}},
+    "next": {"block": {"type": "emkay_say", "data": "@nice"}}}}}},
+  {"type": "emkay_when_said", "x": 40, "y": 260, "inputs": {
+   "SENTENCES": {"block": {"type": "emkay_sentence", "data": "@who"}},
+   "DO": {"block": {"type": "emkay_say", "data": "@answer"}}}}
+ ]}},
+ "wrong": [
+  {"why": "the name written in the say block", "feedback": "fail_fixed", "blocks": {"variables": [{"name": "@var", "id": "v_name"}], "blocks": {"languageVersion": 0, "blocks": [
+   {"type": "emkay_when_said", "x": 40, "y": 40, "inputs": {
+    "SENTENCES": {"block": {"type": "emkay_sentence", "data": "@start"}},
+    "DO": {"block": {"type": "emkay_ask", "data": "@question", "fields": {"VAR": {"id": "v_name"}}}}}},
+   {"type": "emkay_when_said", "x": 40, "y": 260, "inputs": {
+    "SENTENCES": {"block": {"type": "emkay_sentence", "data": "@who"}},
+    "DO": {"block": {"type": "emkay_say", "data": "@answer_fixed"}}}}]}}},
+  {"why": "asks, but nothing answers who I am", "feedback": "fail_two", "blocks": {"variables": [{"name": "@var", "id": "v_name"}], "blocks": {"languageVersion": 0, "blocks": [
+   {"type": "emkay_when_said", "x": 40, "y": 40, "inputs": {
+    "SENTENCES": {"block": {"type": "emkay_sentence", "data": "@start"}},
+    "DO": {"block": {"type": "emkay_ask", "data": "@question", "fields": {"VAR": {"id": "v_name"}},
+     "next": {"block": {"type": "emkay_say", "data": "@nice"}}}}}}]}}}
+ ]
+}

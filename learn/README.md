@@ -45,7 +45,7 @@ Every text is in `locale/<lang>/learn.<id>.<key>.dialog`, translated like the re
 `"@heard"` is the text `learn.<id>.heard` in the lesson's language – as a block's text, a sentence to say, or
 something to listen for. A lesson always has `title`, `goal`, `problem`, `done` and a `test_<id>` per test
 (what the test checks, shown with ○ ✓ ✗). Texts may use `*…*` for a block's name, and `{said}`, `{heard}`
-for what was said to the skill and what it answered. The Code Teacher's own texts are `learn.ui.*`.
+for what was said to the skill and what it answered (`{times}` in `fail_same`). A variable's name in the blocks may be `"@var"` too. The Code Teacher's own texts are `learn.ui.*`.
 
 ## Tests
 
@@ -66,7 +66,7 @@ punctuation – a pattern, not one exact answer), `number` (`min`, `max`), `said
 When nobody answers, or another skill does, Emkay says so (`learn.ui.nobody`, `learn.ui.other`), followed by the
 test's `fail_nobody` when it has one ("Does your *When someone says* block say …?").
 
-**The blocks** (from Blockly's saved JSON – no Blockly needed): `uses` (each of these blocks is there),
+**The blocks** (from Blockly's saved JSON – no Blockly needed): `uses` (each of these blocks is there), `lacks` (none of them is),
 `inside` (every one of them is inside that block), `outside` (at least one isn't), `count` (`block`, `min`, `max`),
 `max` (blocks in all), `variable` (a variable is used). In Emkay Code these are skipped; checks of the Python come with
 milestone 3.

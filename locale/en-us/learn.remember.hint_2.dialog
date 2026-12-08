@@ -1,0 +1,1 @@
+Put *ask* “What's your name?” in under *get to know me*, and keep the answer in *name*. Under *what is my name*, a *say* should use what's kept.
