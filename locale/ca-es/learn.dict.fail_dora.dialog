@@ -1,1 +1,1 @@
-Quan he preguntat «{said}», has dit «{heard}». Un nom que no és al teu diccionari ha de rebre la resposta *no ho sé*. *.get()* dona *None* quan el nom no hi és.
+Quan he preguntat «{said}», has dit «{heard}». Un nom que no és al teu diccionari ha de rebre la resposta *no sé*. *.get()* dona *None* quan el nom no hi és.
