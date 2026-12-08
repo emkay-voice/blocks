@@ -1,0 +1,1 @@
+For example: set points to 0 → ask “What is 2 plus 2?” → if answer = “4”: change points by 1 → … two more questions … → say “You got {points} points.”

@@ -1,0 +1,777 @@
+{
+ "learnLesson": 1,
+ "id": "project_quiz",
+ "track": "blocks",
+ "icon": "🏆",
+ "langs": [
+  "da-DK",
+  "en-US"
+ ],
+ "toolbox": [
+  "when_said",
+  "sentence",
+  "say",
+  "ask",
+  "controls_if",
+  "logic_compare",
+  "text",
+  "math_number",
+  "category:variables"
+ ],
+ "start": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "emkay_when_said",
+     "x": 40,
+     "y": 40,
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "@heard"
+       }
+      },
+      "DO": {
+       "block": {
+        "type": "emkay_say",
+        "data": "@intro"
+       }
+      }
+     }
+    }
+   ]
+  }
+ },
+ "tests": [
+  {
+   "id": "three_questions",
+   "blocks": {
+    "count": {
+     "block": "ask",
+     "min": 3
+    }
+   },
+   "fail": "fail_three"
+  },
+  {
+   "id": "points",
+   "blocks": {
+    "uses": [
+     "math_change"
+    ]
+   },
+   "fail": "fail_points"
+  },
+  {
+   "id": "plays",
+   "conversation": [
+    {
+     "say": "@heard",
+     "expect": {
+      "said": true
+     },
+     "fail": "fail_asks"
+    },
+    {
+     "say": "@dunno",
+     "expect": {
+      "said": true
+     },
+     "fail": "fail_next",
+     "fail_silent": "fail_next"
+    },
+    {
+     "say": "@dunno",
+     "expect": {
+      "said": true
+     },
+     "fail": "fail_next",
+     "fail_silent": "fail_next"
+    },
+    {
+     "say": "@dunno",
+     "expect": {
+      "numbers": [
+       0
+      ]
+     },
+     "fail": "fail_score",
+     "fail_silent": "fail_score"
+    }
+   ],
+   "fail_nobody": "fail_nobody"
+  }
+ ],
+ "mistakes": [],
+ "hints": [
+  "hint_1",
+  "hint_2",
+  "hint_3"
+ ],
+ "model": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "emkay_when_said",
+     "x": 40,
+     "y": 40,
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "@heard"
+       }
+      },
+      "DO": {
+       "block": {
+        "type": "variables_set",
+        "fields": {
+         "VAR": {
+          "id": "v_2"
+         }
+        },
+        "inputs": {
+         "VALUE": {
+          "block": {
+           "type": "math_number",
+           "fields": {
+            "NUM": 0
+           }
+          }
+         }
+        },
+        "next": {
+         "block": {
+          "type": "emkay_ask",
+          "data": "@q1",
+          "fields": {
+           "VAR": {
+            "id": "v_1"
+           }
+          },
+          "next": {
+           "block": {
+            "type": "controls_if",
+            "inputs": {
+             "IF0": {
+              "block": {
+               "type": "logic_compare",
+               "fields": {
+                "OP": "EQ"
+               },
+               "inputs": {
+                "A": {
+                 "block": {
+                  "type": "variables_get",
+                  "fields": {
+                   "VAR": {
+                    "id": "v_1"
+                   }
+                  }
+                 }
+                },
+                "B": {
+                 "block": {
+                  "type": "text",
+                  "fields": {
+                   "TEXT": "@a1"
+                  }
+                 }
+                }
+               }
+              }
+             },
+             "DO0": {
+              "block": {
+               "type": "math_change",
+               "fields": {
+                "VAR": {
+                 "id": "v_2"
+                }
+               },
+               "inputs": {
+                "DELTA": {
+                 "block": {
+                  "type": "math_number",
+                  "fields": {
+                   "NUM": 1
+                  }
+                 }
+                }
+               }
+              }
+             }
+            },
+            "next": {
+             "block": {
+              "type": "emkay_ask",
+              "data": "@q2",
+              "fields": {
+               "VAR": {
+                "id": "v_1"
+               }
+              },
+              "next": {
+               "block": {
+                "type": "controls_if",
+                "inputs": {
+                 "IF0": {
+                  "block": {
+                   "type": "logic_compare",
+                   "fields": {
+                    "OP": "EQ"
+                   },
+                   "inputs": {
+                    "A": {
+                     "block": {
+                      "type": "variables_get",
+                      "fields": {
+                       "VAR": {
+                        "id": "v_1"
+                       }
+                      }
+                     }
+                    },
+                    "B": {
+                     "block": {
+                      "type": "text",
+                      "fields": {
+                       "TEXT": "@a2"
+                      }
+                     }
+                    }
+                   }
+                  }
+                 },
+                 "DO0": {
+                  "block": {
+                   "type": "math_change",
+                   "fields": {
+                    "VAR": {
+                     "id": "v_2"
+                    }
+                   },
+                   "inputs": {
+                    "DELTA": {
+                     "block": {
+                      "type": "math_number",
+                      "fields": {
+                       "NUM": 1
+                      }
+                     }
+                    }
+                   }
+                  }
+                 }
+                },
+                "next": {
+                 "block": {
+                  "type": "emkay_ask",
+                  "data": "@q3",
+                  "fields": {
+                   "VAR": {
+                    "id": "v_1"
+                   }
+                  },
+                  "next": {
+                   "block": {
+                    "type": "controls_if",
+                    "inputs": {
+                     "IF0": {
+                      "block": {
+                       "type": "logic_compare",
+                       "fields": {
+                        "OP": "EQ"
+                       },
+                       "inputs": {
+                        "A": {
+                         "block": {
+                          "type": "variables_get",
+                          "fields": {
+                           "VAR": {
+                            "id": "v_1"
+                           }
+                          }
+                         }
+                        },
+                        "B": {
+                         "block": {
+                          "type": "text",
+                          "fields": {
+                           "TEXT": "@a3"
+                          }
+                         }
+                        }
+                       }
+                      }
+                     },
+                     "DO0": {
+                      "block": {
+                       "type": "math_change",
+                       "fields": {
+                        "VAR": {
+                         "id": "v_2"
+                        }
+                       },
+                       "inputs": {
+                        "DELTA": {
+                         "block": {
+                          "type": "math_number",
+                          "fields": {
+                           "NUM": 1
+                          }
+                         }
+                        }
+                       }
+                      }
+                     }
+                    },
+                    "next": {
+                     "block": {
+                      "type": "emkay_say",
+                      "data": "@score"
+                     }
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  "variables": [
+   {
+    "name": "@var",
+    "id": "v_1"
+   },
+   {
+    "name": "@points",
+    "id": "v_2"
+   }
+  ]
+ },
+ "wrong": [
+  {
+   "why": "two questions",
+   "feedback": "fail_three",
+   "blocks": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "emkay_when_said",
+       "x": 40,
+       "y": 40,
+       "inputs": {
+        "SENTENCES": {
+         "block": {
+          "type": "emkay_sentence",
+          "data": "@heard"
+         }
+        },
+        "DO": {
+         "block": {
+          "type": "variables_set",
+          "fields": {
+           "VAR": {
+            "id": "v_2"
+           }
+          },
+          "inputs": {
+           "VALUE": {
+            "block": {
+             "type": "math_number",
+             "fields": {
+              "NUM": 0
+             }
+            }
+           }
+          },
+          "next": {
+           "block": {
+            "type": "emkay_ask",
+            "data": "@q1",
+            "fields": {
+             "VAR": {
+              "id": "v_1"
+             }
+            },
+            "next": {
+             "block": {
+              "type": "controls_if",
+              "inputs": {
+               "IF0": {
+                "block": {
+                 "type": "logic_compare",
+                 "fields": {
+                  "OP": "EQ"
+                 },
+                 "inputs": {
+                  "A": {
+                   "block": {
+                    "type": "variables_get",
+                    "fields": {
+                     "VAR": {
+                      "id": "v_1"
+                     }
+                    }
+                   }
+                  },
+                  "B": {
+                   "block": {
+                    "type": "text",
+                    "fields": {
+                     "TEXT": "@a1"
+                    }
+                   }
+                  }
+                 }
+                }
+               },
+               "DO0": {
+                "block": {
+                 "type": "math_change",
+                 "fields": {
+                  "VAR": {
+                   "id": "v_2"
+                  }
+                 },
+                 "inputs": {
+                  "DELTA": {
+                   "block": {
+                    "type": "math_number",
+                    "fields": {
+                     "NUM": 1
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              },
+              "next": {
+               "block": {
+                "type": "emkay_ask",
+                "data": "@q2",
+                "fields": {
+                 "VAR": {
+                  "id": "v_1"
+                 }
+                },
+                "next": {
+                 "block": {
+                  "type": "controls_if",
+                  "inputs": {
+                   "IF0": {
+                    "block": {
+                     "type": "logic_compare",
+                     "fields": {
+                      "OP": "EQ"
+                     },
+                     "inputs": {
+                      "A": {
+                       "block": {
+                        "type": "variables_get",
+                        "fields": {
+                         "VAR": {
+                          "id": "v_1"
+                         }
+                        }
+                       }
+                      },
+                      "B": {
+                       "block": {
+                        "type": "text",
+                        "fields": {
+                         "TEXT": "@a2"
+                        }
+                       }
+                      }
+                     }
+                    }
+                   },
+                   "DO0": {
+                    "block": {
+                     "type": "math_change",
+                     "fields": {
+                      "VAR": {
+                       "id": "v_2"
+                      }
+                     },
+                     "inputs": {
+                      "DELTA": {
+                       "block": {
+                        "type": "math_number",
+                        "fields": {
+                         "NUM": 1
+                        }
+                       }
+                      }
+                     }
+                    }
+                   }
+                  },
+                  "next": {
+                   "block": {
+                    "type": "emkay_say",
+                    "data": "@score"
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     ]
+    },
+    "variables": [
+     {
+      "name": "@var",
+      "id": "v_1"
+     },
+     {
+      "name": "@points",
+      "id": "v_2"
+     }
+    ]
+   }
+  },
+  {
+   "why": "no points",
+   "feedback": "fail_points",
+   "blocks": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "emkay_when_said",
+       "x": 40,
+       "y": 40,
+       "inputs": {
+        "SENTENCES": {
+         "block": {
+          "type": "emkay_sentence",
+          "data": "@heard"
+         }
+        },
+        "DO": {
+         "block": {
+          "type": "variables_set",
+          "fields": {
+           "VAR": {
+            "id": "v_2"
+           }
+          },
+          "inputs": {
+           "VALUE": {
+            "block": {
+             "type": "math_number",
+             "fields": {
+              "NUM": 0
+             }
+            }
+           }
+          },
+          "next": {
+           "block": {
+            "type": "emkay_ask",
+            "data": "@q1",
+            "fields": {
+             "VAR": {
+              "id": "v_1"
+             }
+            },
+            "next": {
+             "block": {
+              "type": "controls_if",
+              "inputs": {
+               "IF0": {
+                "block": {
+                 "type": "logic_compare",
+                 "fields": {
+                  "OP": "EQ"
+                 },
+                 "inputs": {
+                  "A": {
+                   "block": {
+                    "type": "variables_get",
+                    "fields": {
+                     "VAR": {
+                      "id": "v_1"
+                     }
+                    }
+                   }
+                  },
+                  "B": {
+                   "block": {
+                    "type": "text",
+                    "fields": {
+                     "TEXT": "@a1"
+                    }
+                   }
+                  }
+                 }
+                }
+               },
+               "DO0": {
+                "block": {
+                 "type": "emkay_say",
+                 "data": "@right"
+                }
+               }
+              },
+              "next": {
+               "block": {
+                "type": "emkay_ask",
+                "data": "@q2",
+                "fields": {
+                 "VAR": {
+                  "id": "v_1"
+                 }
+                },
+                "next": {
+                 "block": {
+                  "type": "controls_if",
+                  "inputs": {
+                   "IF0": {
+                    "block": {
+                     "type": "logic_compare",
+                     "fields": {
+                      "OP": "EQ"
+                     },
+                     "inputs": {
+                      "A": {
+                       "block": {
+                        "type": "variables_get",
+                        "fields": {
+                         "VAR": {
+                          "id": "v_1"
+                         }
+                        }
+                       }
+                      },
+                      "B": {
+                       "block": {
+                        "type": "text",
+                        "fields": {
+                         "TEXT": "@a2"
+                        }
+                       }
+                      }
+                     }
+                    }
+                   },
+                   "DO0": {
+                    "block": {
+                     "type": "emkay_say",
+                     "data": "@right"
+                    }
+                   }
+                  },
+                  "next": {
+                   "block": {
+                    "type": "emkay_ask",
+                    "data": "@q3",
+                    "fields": {
+                     "VAR": {
+                      "id": "v_1"
+                     }
+                    },
+                    "next": {
+                     "block": {
+                      "type": "controls_if",
+                      "inputs": {
+                       "IF0": {
+                        "block": {
+                         "type": "logic_compare",
+                         "fields": {
+                          "OP": "EQ"
+                         },
+                         "inputs": {
+                          "A": {
+                           "block": {
+                            "type": "variables_get",
+                            "fields": {
+                             "VAR": {
+                              "id": "v_1"
+                             }
+                            }
+                           }
+                          },
+                          "B": {
+                           "block": {
+                            "type": "text",
+                            "fields": {
+                             "TEXT": "@a3"
+                            }
+                           }
+                          }
+                         }
+                        }
+                       },
+                       "DO0": {
+                        "block": {
+                         "type": "emkay_say",
+                         "data": "@right"
+                        }
+                       }
+                      },
+                      "next": {
+                       "block": {
+                        "type": "emkay_say",
+                        "data": "@bye"
+                       }
+                      }
+                     }
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     ]
+    },
+    "variables": [
+     {
+      "name": "@var",
+      "id": "v_1"
+     },
+     {
+      "name": "@points",
+      "id": "v_2"
+     }
+    ]
+   }
+  }
+ ]
+}

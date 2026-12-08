@@ -60,6 +60,11 @@
       if (!want.some((w) => w && ` ${norm(all)} `.includes(` ${w} `))) return false;
     }
     if (expect.all && !expect.all.every((c) => matches(spoken, { contains: c }, text))) return false;
+    // how many lines were said (a routine of at least three things)
+    if (expect.lines) {
+      if (expect.lines.min !== undefined && spoken.length < expect.lines.min) return false;
+      if (expect.lines.max !== undefined && spoken.length > expect.lines.max) return false;
+    }
     if (expect.numbers) {
       const got = (all.match(/-?\d+(?:[.,]\d+)?/g) || []).map((n) => Number(n.replace(",", ".")));
       if (got.join(" ") !== expect.numbers.join(" ")) return false;
