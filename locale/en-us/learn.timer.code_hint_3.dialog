@@ -1,0 +1,1 @@
+Almost the answer: *self.speak_dialog(…)* with *The egg timer is set.* → *self.schedule_event(self.ready, 60, name="egg_timer")* – and *ready* says *The eggs are ready!*

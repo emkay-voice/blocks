@@ -1,0 +1,1 @@
+Står der flere linjer i en *.dialog*-fil, vælger OpenVoiceOS en tilfældig af dem, hver gang *speak_dialog* bruger den.

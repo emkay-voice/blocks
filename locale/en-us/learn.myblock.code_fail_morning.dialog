@@ -1,0 +1,1 @@
+When I said “{said}”, you said “{heard}”. Does the *good morning* handler call *my_blocks.greet(self)* – and does *greet* say the greeting?

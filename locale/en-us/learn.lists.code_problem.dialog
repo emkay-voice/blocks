@@ -1,0 +1,1 @@
+When someone says *who lives here*, the skill says Anna, Bo and Carl – with three *speak_dialog*. Rewrite it with a list and a loop. And Dora has moved in: she should be there too.

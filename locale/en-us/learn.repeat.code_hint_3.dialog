@@ -1,0 +1,1 @@
+Almost the answer: *for number in range(5, 0, -1):* / *self.speak(str(number))* – and then *self.speak_dialog(…)* with *Lift off!*

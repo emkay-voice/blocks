@@ -1,0 +1,1 @@
+Spørgsmålet skal stå i en *.dialog*-fil (fx *spoerg.dialog*: *Hvad hedder du?*). I den anden handler: *self.speak_dialog("svar", {"navn": self.navn})* – og i *svar.dialog*: *Du hedder {navn}.*

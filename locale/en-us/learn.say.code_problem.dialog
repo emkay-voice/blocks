@@ -1,0 +1,1 @@
+The skill answers *Hi!* when someone says *give me a high five*. Fix it so Emkay answers *High five! Smack!* What Emkay says is in a *.dialog* file under *locale/en-US/*.

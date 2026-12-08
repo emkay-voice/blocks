@@ -80,7 +80,7 @@
       "contains": "@right_word"
      },
      "fail": "fail_right",
-     "fail_silent": "fail_right"
+     "fail_silent": "fail_right_silent"
     }
    ],
    "fail_nobody": "fail_nobody"

@@ -1,0 +1,1 @@
+Almost the answer: six lines in the file – *You rolled 1.* to *You rolled 6.* Or in Python: *import random* at the top and *self.speak(f"You rolled {random.randint(1, 6)}.")*

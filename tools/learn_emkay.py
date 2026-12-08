@@ -150,6 +150,10 @@ def main(folder):
         if yours:
             done.wait(5)
             sleep(0.1)
+            # a question: get_response says it's listening before the question itself is spoken
+            t0 = time.time()
+            while asking.is_set() and not spoken and time.time() - t0 < 3:
+                sleep(0.05)
         print(json.dumps({"spoken": list(spoken), "yours": yours, "who": skill_id if yours else None}), flush=True)
     os._exit(0)   # no shutdown noise as Python ends
 

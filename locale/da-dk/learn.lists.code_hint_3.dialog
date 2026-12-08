@@ -1,0 +1,1 @@
+Næsten facit: *for navn in ["Anna", "Bo", "Carl", "Dora"]:* / *self.speak(navn)* – og fjern de tre gamle linjer.

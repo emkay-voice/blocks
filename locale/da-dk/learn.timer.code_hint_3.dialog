@@ -1,0 +1,1 @@
+Næsten facit: *self.speak_dialog(…)* med *Æggeuret er sat.* → *self.schedule_event(self.faerdig, 60, name="aeggeur")* – og *faerdig* siger *Æggene er færdige!*

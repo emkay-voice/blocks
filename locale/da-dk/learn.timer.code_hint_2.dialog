@@ -1,0 +1,1 @@
+I handleren: *self.schedule_event(self.faerdig, 60, name="aeggeur")* – metoden kaldes om 60 sekunder.

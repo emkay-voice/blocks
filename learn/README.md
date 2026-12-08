@@ -93,6 +93,20 @@ const result = await EmkayLearn.run(lesson, {
 // {ok, results: [{id, kind, ok, skipped, said, heard, who, feedback}], feedback, feedbackKey, mistake}
 ```
 
+## In Emkay Code
+
+The same lessons are solved in Python in Emkay Code (*Emkay: Learn to code…*, emkay-voice/code#22), with the same
+runner (a copy of `runner.js` there). CI puts what it needs on blocks.emkay.ai/learn/ (`tools/learn_skills.js`):
+
+- `skills.json` – each lesson's start and model solution as the skill the blocks make, in each of its languages
+  (`codeStart` when a lesson has one: lesson 1 starts from nothing in Blocks, but from a skill that says *Hi!* in Python)
+- `texts.json` – the `learn.*` texts
+
+There, the checks of the blocks are skipped (no `blocks` given), and `variant: "code"` makes the runner use a
+lesson's `code_<key>` text where there is one – the task, the hints and the feedback in Python terms ("the *.dialog*
+file", "*if self.answer == "blue":*"). `listener()` turns what Emkay's dev bridge brings (its bus and *what happened*)
+into `ask()` and `wait()` – the same in Blocks and in Emkay Code.
+
 ## CI
 
 ```
@@ -101,4 +115,5 @@ node tools/build.js && node tools/learn_check.js
 ```
 
 For each lesson and language: its texts are there, its toolbox is made of real blocks and has all the model's blocks,
-the model solution passes, the start blocks don't, and each wrong solution fails with its own feedback.
+the model solution passes, the start blocks don't, and each wrong solution fails with its own feedback – and the same
+for Emkay Code (no blocks, the `code_` texts): the model passes, the start doesn't.

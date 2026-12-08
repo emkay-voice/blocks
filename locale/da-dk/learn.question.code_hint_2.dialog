@@ -1,0 +1,1 @@
+En metode med *@fallback_handler(priority=80)* får det, ingen forstod. Svar *True*, når *"pizza"* er i *message.data["utterance"]* – og *False* ellers, så andre kan prøve.

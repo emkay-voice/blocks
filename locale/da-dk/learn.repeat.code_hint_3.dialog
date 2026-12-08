@@ -1,0 +1,1 @@
+Næsten facit: *for tal in range(5, 0, -1):* / *self.speak(str(tal))* – og så *self.speak_dialog(…)* med *Afgang!*
