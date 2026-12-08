@@ -39,6 +39,8 @@ jobs:
           pip install ovos-workshop
           awk 1 /tmp/check/*/requirements.txt 2>/dev/null | sort -u | grep . | xargs -r pip install
           python tools/load_check.py /tmp/check
+      - name: The Code Teacher's lessons – each model solution passes its own tests, the start blocks and the wrong ones don't
+        run: node tools/learn_check.js /tmp/learn-check
 
   # Each example with a repository of its own (its skillId, emkay-voice/<name>):
   # that repository is the skill the example makes, kept in step here. Needs the
@@ -92,7 +94,7 @@ jobs:
           mkdir -p _site
           # every script of the page (a new one can't be forgotten here: teacher.js, talk.js … were)
           cp index.html *.js importer.py texts.json icon.svg _site/
-          cp -r blocks examples vendor poc _site/
+          cp -r blocks examples vendor poc learn _site/
           node tools/library.js _site/library.json
           # every block as the Python it makes, for Emkay Code's snippets (#40)
           npm i --no-save blockly@$(cat vendor/blockly/VERSION)

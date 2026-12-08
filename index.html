@@ -95,6 +95,34 @@
   .ls-type input { flex: 1; background: var(--card2); color: var(--ink); border: 1px solid var(--line); border-radius: 20px; padding: 6px 14px; }
   .ls-type input:focus { outline: none; border-color: var(--accent); }
 
+  /* the Code Teacher (learn.js, #76): the lesson's card, top right over the blocks */
+  #learn { position: absolute; top: 12px; right: 16px; z-index: 35; width: min(400px, calc(100% - 200px)); max-height: calc(100% - 24px); overflow: auto;
+           background: rgba(20, 27, 36, .97); border: 1px solid var(--accent); border-radius: 16px; padding: 12px 16px 14px;
+           box-shadow: 0 16px 40px rgba(0,0,0,.55); display: flex; flex-direction: column; gap: 8px; }
+  #learn[hidden] { display: none; }
+  .ln-head { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted); }
+  .ln-head .btn { padding: 2px 10px; }
+  #ln-title { margin: 0; font-size: 18px; font-weight: 500; }
+  #ln-problem { margin: 0; font-size: 16px; line-height: 1.45; }
+  #learn em { font-style: normal; color: var(--accent); font-weight: 500; }
+  .ln-goal { margin: 0; font-size: 12px; color: var(--muted); }
+  #ln-tests { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--soft); }
+  #ln-tests li .m { display: inline-block; width: 1.2em; text-align: center; }
+  #ln-tests li.ok .m { color: var(--good); } #ln-tests li.bad .m { color: var(--bad); } #ln-tests li.skipped { opacity: .55; }
+  #ln-tests li small { display: block; margin-left: 1.5em; color: var(--muted); font-size: 12px; }
+  #ln-feedback { margin: 0; padding: 8px 10px; border-radius: 10px; background: #0a0d11; border: 1px solid var(--line); font-size: 14px; }
+  #ln-feedback.ok { border-color: var(--good); } #ln-feedback.bad { border-color: var(--bad); }
+  #ln-feedback[hidden], #ln-hint[hidden] { display: none; }
+  #ln-hint { margin: 0; padding: 8px 10px; border-radius: 10px; background: #1d1a10; border: 1px solid #5a4a20; font-size: 14px; color: var(--warn); }
+  .ln-bar { display: flex; gap: 6px; flex-wrap: wrap; }
+  .ln-bar .btn { padding: 5px 12px; }
+  .ln-bar .ico { width: 16px; height: 16px; vertical-align: -3px; margin-right: 6px; border-radius: 4px; }
+  #ln-hintbtn.nudge { border-color: var(--warn); color: var(--warn); }
+  .ln-pick { display: block; color: var(--muted); padding: 4px 10px 6px; }
+  body.teaching #learn { display: none; }
+  /* in a lesson, the lesson is the task: not the examples, talking or Show me how for the whole skill */
+  body.learning #examples-btn, body.learning #talk, body.learning #teach { display: none; }
+
   /* the languages of the skill */
   .langs { display: flex; align-items: center; gap: 8px; padding: 6px 14px; border-bottom: 1px solid var(--line); flex-wrap: wrap; font-size: 14px; }
   .langs .lbl { color: var(--muted); font-size: 13px; }
@@ -292,6 +320,8 @@
   <span class="grow"></span>
   <div class="menu"><button class="btn" id="examples-btn">📚 <span data-t="ui.examples"></span></button><div class="list" id="examples" hidden></div></div>
   <button class="btn" id="talk" data-t-title="ui.talk.btn_title">🎙️ <span data-t="ui.talk.btn"></span></button>
+  <!-- the Code Teacher (learn.js, emkay-voice/blocks#76): lessons you solve yourself, checked by Emkay -->
+  <div class="menu"><button class="btn" id="learn-btn" data-t-title="learn.ui.btn_title">🎓 <span data-t="learn.ui.btn"></span></button><div class="list" id="learn-list" hidden></div></div>
   <!-- the skill as a file: new, open, save, download -->
   <div class="menu"><button class="btn" id="skill-btn">📁 <span data-t="ui.skill_menu"></span> ▾</button>
     <div class="list right" id="skillmenu" hidden>
@@ -315,6 +345,22 @@
 
 <div class="work">
   <div id="blockly">
+    <!-- the Code Teacher (learn.js): the lesson, its tests, what Emkay found, the hint ladder -->
+    <div id="learn" hidden aria-live="polite">
+      <div class="ln-head"><span id="ln-step"></span><button class="btn" id="ln-close" data-t-title="learn.ui.leave">✕</button></div>
+      <h3 id="ln-title"></h3>
+      <p id="ln-problem"></p>
+      <p class="ln-goal" id="ln-goal"></p>
+      <ul id="ln-tests"></ul>
+      <p id="ln-feedback" hidden></p>
+      <p id="ln-hint" hidden></p>
+      <div class="ln-bar">
+        <button class="btn go" id="ln-check" data-t="learn.ui.check"></button>
+        <button class="btn" id="ln-hintbtn" data-t="learn.ui.hint"></button>
+        <button class="btn" id="ln-show"><img class="ico" src="icon.svg" alt=""><span data-t="ui.teach.btn"></span></button>
+        <button class="btn go" id="ln-next" hidden></button>
+      </div>
+    </div>
     <!-- the teacher (emkay-voice/blocks#12): Emkay puts the blocks down one at a time and explains them -->
     <div id="lesson" hidden aria-live="polite">
       <svg class="ls-face" viewBox="0 0 512 400" aria-hidden="true"><rect width="512" height="400" rx="96" fill="#000"/>
@@ -556,5 +602,7 @@
 <script src="plan.js"></script>
 <script src="talk.js"></script>
 <script src="model.js"></script>
+<script src="learn/runner.js"></script>
+<script src="learn.js"></script>
 </body>
 </html>

@@ -342,8 +342,12 @@ window.Teacher = (() => {
     play();
   }
 
-  /** Begin: the blocks go away, and come back one at a time. */
-  async function start() {
+  /**
+   * Begin: the blocks go away, and come back one at a time.
+   * after(complete): instead of trying the skill at the end – the Code Teacher (learn.js) shows a
+   * lesson's model solution this way, and then gives the learner's own blocks back.
+   */
+  async function start({ after = null } = {}) {
     if (lesson || !ws) return;
     update(false);
     // the skill in Emkay first, so it can be tried as soon as the lesson is over
@@ -359,7 +363,7 @@ window.Teacher = (() => {
     }
     lines.push({ line: said("ui.teach.done"), code: "" });
     lesson = { full, steps, lines, at: -1, gen: 0, run: 0, sent: new Set(), ended: new Set(), waitEnd: null,
-               paused: false, talking: false, quiet: false, silent: false, wake: null };
+               paused: false, talking: false, quiet: false, silent: false, wake: null, after };
     document.body.classList.add("teaching");
     $("lesson").hidden = false;
     // Emkay explains – the first start takes a moment; it can go on without sound meanwhile
@@ -384,7 +388,7 @@ window.Teacher = (() => {
   /** The end, or stopped: the blocks as they were, and the skill in Emkay to try. */
   function finish(complete) {
     if (!lesson) return;
-    const { full } = lesson;
+    const { full, after } = lesson;
     lesson.wake?.();
     lesson = null;
     Blockly.Events.disable();
@@ -396,7 +400,8 @@ window.Teacher = (() => {
     $("lesson").hidden = true;
     update(false);
     autosave();
-    if (complete && EmkayBridge.ready) tryIt();
+    if (after) after(complete);
+    else if (complete && EmkayBridge.ready) tryIt();
   }
 
   $("teach").onclick = () => start();

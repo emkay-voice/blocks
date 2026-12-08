@@ -1,0 +1,208 @@
+// The Code Teacher's test runner (emkay-voice/blocks#76): a lesson's hidden
+// tests, run against the learner's skill. Shared by Emkay Blocks and – later –
+// Emkay Code, so it knows nothing of Blockly, nor of how sentences reach a
+// skill. Whoever runs it hands it
+//
+//   ask(text)   → Promise<{spoken: [what Emkay said], yours: bool|null, who: skill id|null}>
+//                 a sentence said to Emkay (the dev bridge in the page; a small
+//                 Emkay in Python in CI – tools/learn_emkay.py)
+//   blocks      the learner's blocks as Blockly saves them (plain JSON), for the
+//               checks of the blocks themselves; none (Emkay Code): those are skipped
+//   text(key)   the lesson's own texts, in the lesson's language ("@answer" → text("answer"))
+//   ui(key)     the Code Teacher's shared texts (nobody answered, another skill answered …)
+//
+// The lesson format is described in learn/README.md.
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === "object" && module.exports) module.exports = api;
+  root.EmkayLearn = api;
+})(typeof self !== "undefined" ? self : globalThis, function () {
+  "use strict";
+
+  // -------------------------------------------------------------- texts
+  /** "@answer" → the lesson's text "answer"; anything else as it is. */
+  const resolve = (v, text) => (typeof v === "string" && v.startsWith("@") ? text(v.slice(1)) : v);
+
+  /** Lowercase, no punctuation, single spaces – how two sentences are compared. */
+  const norm = (s) => String(s ?? "").toLowerCase().normalize("NFC").replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
+
+  /** Fill {said}, {heard}, {who} … into a text. */
+  // “Smack!”. → “Smack!” – what was said ends the sentence already
+  const fill = (s, vars) => String(s ?? "").replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m))
+    .replace(/([.!?…])([”"»])\./gu, "$1$2");
+
+  // --------------------------------------------------- what Emkay said
+  /**
+   * Whether what was said in one turn matches an expectation:
+   *   {contains: "text" | ["one", "of"]}   one of them is in it (whole words, without case and punctuation)
+   *   {number: {min, max}}                 a number in it, within min–max (both optional)
+   *   {said: true}                         something was said at all
+   *   {not: {…}}                           the opposite
+   * More than one: all must hold. None: something was said.
+   */
+  function matches(spoken, expect, text = (k) => k) {
+    const all = spoken.join(" ");
+    if (!expect) return spoken.length > 0;
+    if (expect.not) return !matches(spoken, expect.not, text);
+    if (expect.said !== undefined && (spoken.length > 0) !== !!expect.said) return false;
+    if (expect.contains !== undefined) {
+      const want = [].concat(expect.contains).map((c) => norm(resolve(c, text)));
+      if (!want.some((w) => w && ` ${norm(all)} `.includes(` ${w} `))) return false;
+    }
+    if (expect.number) {
+      const n = (all.match(/-?\d+(?:[.,]\d+)?/) || [])[0];
+      if (n === undefined) return false;
+      const x = Number(n.replace(",", "."));
+      if (expect.number.min !== undefined && x < expect.number.min) return false;
+      if (expect.number.max !== undefined && x > expect.number.max) return false;
+    }
+    return true;
+  }
+
+  // ------------------------------------------------------ the blocks
+  /**
+   * The blocks as a flat list: {type: without "emkay_", in: [the types it is inside, nearest
+   * first], top: the type of the stack it is in, fields}. From Blockly's saved JSON – no Blockly.
+   */
+  function flatten(saved) {
+    const out = [];
+    const visit = (node, around, top) => {
+      if (!node) return;
+      const type = String(node.type || "").replace(/^emkay_/, "");
+      out.push({ type, in: around, top: top || type, fields: node.fields || {} });
+      for (const input of Object.values(node.inputs || {})) visit(input.block, [type, ...around], top || type);
+      // the next block in a stack is beside this one: it is inside what this one is inside
+      if (node.next?.block) visit(node.next.block, around, top || type);
+    };
+    for (const b of saved?.blocks?.blocks || []) visit(b, [], null);
+    return out;
+  }
+
+  /**
+   * Whether the blocks are as a check says (all that is given must hold):
+   *   {uses: ["say_one_of", …]}                   each is there
+   *   {inside: {block: "say", in: "when_said"}}   there is one, and every one is inside one of those
+   *   {outside: {block: "say", in: "when_said"}}  at least one is not (a known mistake)
+   *   {count: {block: "say", min, max}}           how many there are
+   *   {max: n}                                    at most n blocks in all
+   *   {variable: true}                            a variable is used
+   */
+  function blocksAre(list, check) {
+    const of = (type) => list.filter((b) => b.type === type);
+    if (check.uses && !check.uses.every((t) => of(t).length)) return false;
+    if (check.inside) {
+      const these = of(check.inside.block);
+      if (!these.length || !these.every((b) => b.in.includes(check.inside.in))) return false;
+    }
+    if (check.outside && !of(check.outside.block).some((b) => !b.in.includes(check.outside.in))) return false;
+    if (check.count) {
+      const n = of(check.count.block).length;
+      if ((check.count.min !== undefined && n < check.count.min) || (check.count.max !== undefined && n > check.count.max)) return false;
+    }
+    if (check.max !== undefined && list.length > check.max) return false;
+    if (check.variable && !list.some((b) => b.fields?.VAR)) return false;
+    return true;
+  }
+
+  // ------------------------------------------------------------- a run
+  /**
+   * Run a lesson's tests. Returns
+   *   {ok, results: [{id, kind, ok, skipped, said, heard, who, feedback, key}], feedback, feedbackKey, mistake}
+   * feedback: what to tell the learner – a known mistake first, else the first test that failed.
+   * broken: the skill couldn't be made or put in Emkay (why, as text) – the tests that need Emkay
+   * are skipped, and that is said.
+   */
+  async function run(lesson, { ask = null, blocks = null, text = (k) => k, ui = (k) => k, broken = null, onTest = null } = {}) {
+    const list = blocks ? flatten(blocks) : null;
+    const results = [];
+    const t = (key, vars = {}) => fill(text(key), vars);
+    const u = (key, vars = {}) => fill(ui(key), vars);
+
+    for (const test of lesson.tests || []) {
+      const r = { id: test.id, kind: kindOf(test), ok: false, skipped: false, feedback: "" };
+      onTest?.(r, "start");
+      if (r.kind === "blocks") {
+        if (!list) r.skipped = true;
+        else if (!(r.ok = blocksAre(list, test.blocks))) { r.feedback = t(test.fail); r.key = test.fail; }
+      } else if (broken || !ask) {
+        r.skipped = true;
+      } else {
+        await talk(test, r, ask, text, t, u);
+      }
+      results.push(r);
+      onTest?.(r, "done");
+    }
+
+    // a known mistake says more than a test that failed
+    const mistake = list ? (lesson.mistakes || []).find((m) => blocksAre(list, m.blocks)) || null : null;
+    const failed = results.find((r) => !r.ok && !r.skipped);
+    const feedback = mistake ? t(mistake.text) : broken ? u("broken", { problems: broken }) : failed ? failed.feedback : "";
+    // which text it is – for the checks of the lessons themselves (tools/learn_check.js)
+    const feedbackKey = mistake ? mistake.text : broken ? "broken" : failed ? failed.key : null;
+    const ok = !mistake && !broken && results.every((r) => r.ok || (r.skipped && r.kind === "blocks" && !blocks));
+    return { ok, results, feedback, feedbackKey, mistake: mistake ? mistake.id : null };
+  }
+
+  const kindOf = (test) => (test.blocks ? "blocks" : test.conversation ? "conversation" : test.repeat ? "repeat" : "say");
+
+  /** A test that talks to the skill: a sentence, the same sentence again and again, or a conversation. */
+  async function talk(test, r, ask, text, t, u) {
+    const turns = test.conversation || [{ say: test.say, expect: test.expect }];
+    const times = test.repeat || 1;
+    const answers = new Set();
+    for (let n = 0; n < times; n++) {
+      for (const turn of turns) {
+        const said = resolve(turn.say, text);
+        const got = await ask(said);
+        const spoken = got.spoken || [];
+        Object.assign(r, { said, heard: spoken.join(" "), who: got.who || null });
+        // expect: false – only said (an answer to a question), whatever comes back
+        if (turn.expect === false) continue;
+        // nobody answered, or another skill did
+        if (got.yours === false || (!spoken.length && got.yours !== true)) {
+          const more = test.fail_nobody ? " " + t(test.fail_nobody, { said }) : "";
+          r.key = got.yours === false && got.who ? "other" : "nobody";
+          r.feedback = u(r.key, { said, who: got.who }) + more;
+          return;
+        }
+        if (!matches(spoken, turn.expect, text)) {
+          r.key = turn.fail || test.fail;
+          r.feedback = t(r.key, { said, heard: r.heard });
+          return;
+        }
+        answers.add(norm(r.heard));
+      }
+    }
+    // the same again and again: not always the same answer
+    if (test.distinct && answers.size < test.distinct) {
+      r.key = test.fail_same || test.fail;
+      r.feedback = t(r.key, { said: r.said, heard: r.heard, times });
+      return;
+    }
+    r.ok = true;
+  }
+
+  // ------------------------------------------------- a lesson's blocks
+  /**
+   * A lesson's workspace (its start blocks or its model solution) in one language: every "@key"
+   * as a block's text is the lesson's text. Plain JSON in, plain JSON out.
+   */
+  function workspace(saved, lang, text) {
+    const copy = JSON.parse(JSON.stringify(saved || { blocks: { languageVersion: 0, blocks: [] } }));
+    const walk = (node) => {
+      if (!node || typeof node !== "object") return;
+      if (typeof node.data === "string" && node.data.startsWith("@")) {
+        const value = resolve(node.data, text);
+        node.data = JSON.stringify({ [lang]: value });
+        node.fields = { ...(node.fields || {}), TEXT: value };
+      } else if (typeof node.fields?.TEXT === "string" && node.fields.TEXT.startsWith("@")) {
+        node.fields.TEXT = resolve(node.fields.TEXT, text);
+      }
+      for (const v of Object.values(node)) if (v && typeof v === "object") walk(v);
+    };
+    walk(copy.blocks);
+    return copy;
+  }
+
+  return { run, matches, flatten, blocksAre, workspace, norm, resolve };
+});

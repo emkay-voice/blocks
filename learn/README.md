@@ -1,0 +1,98 @@
+# The Code Teacher – lessons and their tests
+
+*Learn to code* in Emkay Blocks ([#76](https://github.com/emkay-voice/blocks/issues/76)): a problem → you build → Emkay tries it → feedback.
+Emkay says the lesson's sentences to *your* skill itself and listens for what it answers – you program the assistant
+that teaches you, and hear the result at once.
+
+This folder is the part that isn't Blockly, so Emkay Code can use the same lessons and runner for "let's do the same in code":
+
+| | |
+|---|---|
+| `index.json` | the lessons, in order |
+| `lessons/<id>.json` | a lesson – data, not code |
+| `runner.js` | runs a lesson's tests (in the page, in Node, later in Emkay Code) |
+
+In Blocks, `learn.js` is the card, the toolbox of the step and the way a sentence reaches Emkay (the dev bridge);
+in CI, `tools/learn_check.js` runs the same runner against a small Emkay in Python (`tools/learn_emkay.py`, ovos-workshop).
+
+## A lesson
+
+```json
+{
+ "learnLesson": 1,
+ "id": "say",
+ "icon": "🗣️",
+ "langs": ["da-DK", "en-US"],
+ "toolbox": ["when_said", "sentence", "say"],
+ "start": { …Blockly's saved workspace… },
+ "tests": [ … ],
+ "mistakes": [ … ],
+ "hints": ["hint_1", "hint_2", "hint_3"],
+ "model": { …the solution, as blocks… },
+ "wrong": [ … ]
+}
+```
+
+- **toolbox** – only the blocks of this step (blocks/index.json's names), so it isn't overwhelming.
+- **start** – the blocks the lesson starts with: empty, or half done ("fix the mistake", "finish it").
+- **hints** – the hint ladder: a small nudge → which block → almost the answer. The last rung is always
+  *Show me how*: Emkay builds the **model** solution block by block (teacher.js), and then you get your own blocks back.
+- **model** – the solution. *Show me how* builds it, and CI checks that it passes the lesson's own tests.
+- **wrong** – solutions that must fail, each with the feedback it should give (`{why, feedback, blocks}`) –
+  so the tests and the feedback are tested too.
+
+Every text is in `locale/<lang>/learn.<id>.<key>.dialog`, translated like the rest of Blocks. In the lesson,
+`"@heard"` is the text `learn.<id>.heard` in the lesson's language – as a block's text, a sentence to say, or
+something to listen for. A lesson always has `title`, `goal`, `problem`, `done` and a `test_<id>` per test
+(what the test checks, shown with ○ ✓ ✗). Texts may use `*…*` for a block's name, and `{said}`, `{heard}`
+for what was said to the skill and what it answered. The Code Teacher's own texts are `learn.ui.*`.
+
+## Tests
+
+Each test checks one thing, and says what failed (`fail`) – never the solution. They are run in order, and the
+first that fails is what Emkay says.
+
+| Test | Example |
+|---|---|
+| a sentence → an answer | `{"id": "answers", "say": "@heard", "expect": {"contains": "@expect"}, "fail": "fail_answers", "fail_nobody": "fail_nobody"}` |
+| the same again and again | `{"say": "@roll", "repeat": 6, "expect": {"number": {"min": 1, "max": 6}}, "distinct": 2, "fail_same": "fail_same"}` |
+| a conversation | `{"conversation": [{"say": "@start", "expect": {"said": true}}, {"say": "@name", "expect": false}, {"say": "@who", "expect": {"contains": "@name"}}]}` |
+| the blocks | `{"blocks": {"inside": {"block": "say", "in": "when_said"}}, "fail": "fail_inside"}` |
+
+**What is listened for** (`expect`): `contains` (a text or a list of texts, whole words, without case and
+punctuation – a pattern, not one exact answer), `number` (`min`, `max`), `said` (something, or nothing), `not`.
+`expect: false` in a conversation is only said – an answer to the skill's question.
+
+When nobody answers, or another skill does, Emkay says so (`learn.ui.nobody`, `learn.ui.other`), followed by the
+test's `fail_nobody` when it has one ("Does your *When someone says* block say …?").
+
+**The blocks** (from Blockly's saved JSON – no Blockly needed): `uses` (each of these blocks is there),
+`inside` (every one of them is inside that block), `outside` (at least one isn't), `count` (`block`, `min`, `max`),
+`max` (blocks in all), `variable` (a variable is used). In Emkay Code these are skipped; checks of the Python come with
+milestone 3.
+
+**Known mistakes** (`mistakes`) are checks of the blocks that, when they hold, are what is said instead of the first
+failed test: `{"id": "say_outside", "blocks": {"outside": {"block": "say", "in": "when_said"}}, "text": "mistake_outside"}`.
+In the page they are checked first – so they're said at once, without waiting for Emkay.
+
+## Running the runner yourself
+
+```js
+const result = await EmkayLearn.run(lesson, {
+  ask: async (sentence) => ({ spoken: ["…"], yours: true, who: "<skill id>" }),   // a sentence to Emkay
+  blocks,               // the blocks, as Blockly saves them (leave out: the checks of the blocks are skipped)
+  text: (key) => …,     // the lesson's texts: learn.<id>.<key> in its language
+  ui: (key) => …,       // the shared texts: learn.ui.<key>
+});
+// {ok, results: [{id, kind, ok, skipped, said, heard, who, feedback}], feedback, feedbackKey, mistake}
+```
+
+## CI
+
+```
+npm i --no-save blockly@$(cat vendor/blockly/VERSION) && pip install ovos-workshop
+node tools/build.js && node tools/learn_check.js
+```
+
+For each lesson and language: its texts are there, its toolbox is made of real blocks and has all the model's blocks,
+the model solution passes, the start blocks don't, and each wrong solution fails with its own feedback.
