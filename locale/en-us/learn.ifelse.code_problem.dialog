@@ -1,0 +1,1 @@
+The skill already asks *Which colour am I thinking of?* and keeps the answer in *self.answer*. Build on: if the answer is *blue*, Emkay should say *Right! It was blue.* – else *Wrong – I was thinking of blue.*

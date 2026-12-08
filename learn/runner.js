@@ -10,6 +10,10 @@
 //               checks of the blocks themselves; none (Emkay Code): those are skipped
 //   text(key)   the lesson's own texts, in the lesson's language ("@answer" → text("answer"))
 //   ui(key)     the Code Teacher's shared texts (nobody answered, another skill answered …)
+//   variant     "code" in Emkay Code: a lesson's code_<key> text is used where there is one
+//
+// listener() is how a page talking to Emkay through the dev bridge turns Emkay's bus and its
+// "what happened" into ask() and wait() – the same in Blocks and in Emkay Code.
 //
 // The lesson format is described in learn/README.md.
 (function (root, factory) {
@@ -125,10 +129,16 @@
    * broken: the skill couldn't be made or put in Emkay (why, as text) – the tests that need Emkay
    * are skipped, and that is said.
    */
-  async function run(lesson, { ask = null, wait = null, blocks = null, text = (k) => k, ui = (k) => k, broken = null, onTest = null } = {}) {
+  async function run(lesson, { ask = null, wait = null, blocks = null, text = (k) => k, ui = (k) => k, broken = null, onTest = null,
+                               variant = null } = {}) {
     const list = blocks ? flatten(blocks) : null;
     const results = [];
-    const t = (key, vars = {}) => fill(text(key), vars);
+    // a variant of the lesson's texts – "code": code_<key> in Emkay Code, where there are no blocks to point at
+    const pick = (key) => {
+      if (variant) { const v = text(`${variant}_${key}`); if (v != null && v !== `${variant}_${key}`) return v; }
+      return text(key);
+    };
+    const t = (key, vars = {}) => fill(pick(key), vars);
     const u = (key, vars = {}) => fill(ui(key), vars);
 
     for (const test of lesson.tests || []) {
@@ -241,5 +251,93 @@
   const myBlocks = (lesson, text) => (lesson.myBlocks || []).map((b) => ({ ...b, name: resolve(b.name, text),
     description: resolve(b.description || "", text), inputs: (b.inputs || []).map((i) => ({ ...i, name: resolve(i.name, text) })) }));
 
-  return { run, matches, flatten, blocksAre, workspace, norm, resolve, inToolbox, myBlocks };
+  // --------------------------------------------- a sentence to Emkay
+  /**
+   * ask() and wait() for a page driving Emkay through the dev bridge (Blocks, Emkay Code). Feed it
+   * Emkay's bus messages (onBus) and its "what happened" (onHappened); say(text) sends a sentence,
+   * mine(skillId) says whether a skill is the learner's.
+   *
+   * A turn is over when Emkay's what-happened says so and every line Emkay was given has been said
+   * out loud (a question goes through all of Emkay's answering skills first – seconds – and the
+   * gap between two lines isn't the end). When the skill asks something back (get_response), the
+   * turn is over once Emkay really listens ("<skill>.get_response.waiting"): an answer said before
+   * that is taken as a new sentence. Lines the page has Emkay say itself (tagged) aren't the skill's.
+   */
+  function listener({ say, mine }) {
+    const ENDED = new Set(["ovos.audio.output.ended", "recognizer_loop:audio_output_end"]);
+    let listening = null;   // the turn going on: {spoken, yours, who, asking, waiting, pending, heardAt, timer, later(ms)}
+    const nameOf = (id) => String(id || "").replace(/\.[^.]+$/, "").replace(/^(ovos|neon)-skill-/, "").replace(/[-_]/g, " ");
+
+    function onBus(msg) {
+      const said = (msg.type === "speak" || msg.type === "ovos.utterance.speak") && !msg.context?.emkay_dev_tag;
+      const l = listening;
+      if (!l) return;
+      // the lines of this turn given to Emkay and not yet said out loud – what was said before the
+      // turn doesn't count (Emkay's own hello may never say it has ended)
+      l.heardAt = Date.now();
+      if (said && msg.type === "ovos.utterance.speak") l.pending++;
+      else if (ENDED.has(msg.type) && !msg.context?.emkay_dev_tag) l.pending = Math.max(0, l.pending - 1);
+      if (said) {
+        // a line may come as both: once is what was said
+        const line = String(msg.data?.utterance ?? "");
+        if (l.spoken[l.spoken.length - 1] === line && l.lastType && l.lastType !== msg.type) l.lastType = null;
+        else { l.spoken.push(line); l.lastType = msg.type; }
+        if (!l.asking) l.later(3000);
+      } else if (msg.type === "skill.converse.get_response.enable") {
+        l.yours ??= true;   // the skill asks, and waits for the answer: the next sentence is it
+        l.asking = true;
+        l.later(10000);
+      } else if (msg.type.endsWith(".get_response.waiting")) {
+        l.later(300);
+      } else if (msg.type === "ovos.utterance.handled" && !l.asking && !l.waiting) {
+        l.later(500);   // the skill is done – a line still being said is waited for (end)
+      }
+    }
+
+    function onHappened(q) {
+      const l = listening;
+      // letting time pass: what happened to the sentence before isn't the end of it
+      if (!l || l.waiting) return;
+      if (q.outcome === "answered") {
+        l.yours = !!mine(q.by?.skill);
+        l.who = l.yours ? q.by?.skill : nameOf(q.by?.skill);   // another skill: as people know it
+      } else {
+        l.yours = false;
+        l.who = null;
+      }
+      if (!l.asking) l.later(800);   // what it says may come a moment after
+    }
+
+    /** A turn: resolves with {spoken, yours, who} when it's over (after `limit` ms at most). */
+    function turn(waiting, first, limit, start) {
+      return new Promise((resolve) => {
+        const l = { spoken: [], yours: null, who: null, timer: null, asking: false, waiting, pending: 0, heardAt: Date.now() };
+        const end = (force = false) => {
+          if (listening !== l) return;
+          // still saying it: wait until it's said – unless Emkay has been quiet on the bus for a while
+          if (l.pending && !force && Date.now() - l.heardAt < 8000) return l.later(400);
+          listening = null;
+          clearTimeout(l.timer);
+          clearTimeout(cap);
+          if (waiting && l.spoken.length) l.yours = true;
+          resolve({ spoken: l.spoken, yours: l.yours, who: l.who });
+        };
+        l.later = (ms) => { clearTimeout(l.timer); l.timer = setTimeout(end, waiting && l.spoken.length ? Math.min(ms, 3000) : ms); };
+        const cap = setTimeout(() => end(true), limit);
+        listening = l;
+        l.later(first);
+        Promise.resolve().then(start).catch(() => end(true));
+      });
+    }
+
+    return {
+      onBus, onHappened,
+      // a sentence, as if someone said it – nothing at all for a long while: nobody answers
+      ask: (text) => turn(false, 25000, 40000, () => say(text)),
+      // time passing: what Emkay says by itself meanwhile (a timer going off)
+      wait: (seconds) => turn(true, seconds * 1000 + 8000, seconds * 1000 + 30000, () => {}),
+    };
+  }
+
+  return { run, matches, flatten, blocksAre, workspace, norm, resolve, inToolbox, myBlocks, listener };
 });

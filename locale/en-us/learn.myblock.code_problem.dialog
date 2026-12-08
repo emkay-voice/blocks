@@ -1,0 +1,1 @@
+Both *good morning* and *good evening* should first say *Hi, it's so good to see you!* Write it once in the function *greet* in *my_blocks.py*, and call it in both handlers.

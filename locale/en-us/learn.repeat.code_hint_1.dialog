@@ -1,0 +1,1 @@
+*for number in range(5, 0, -1):* gives 5, 4, 3, 2, 1 – one at a time.

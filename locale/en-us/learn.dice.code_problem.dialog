@@ -1,0 +1,1 @@
+The skill always says *You rolled 4.* Make it a real die: when someone says *roll my die*, Emkay should say a number from 1 to 6 – and not the same every time.

@@ -1,0 +1,1 @@
+In the handler: *self.schedule_event(self.ready, 60, name="egg_timer")* – the method is called in 60 seconds.

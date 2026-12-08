@@ -1,0 +1,1 @@
+Næsten facit: seks linjer i filen – *Du slog 1.* til *Du slog 6.* Eller i Python: *import random* øverst og *self.speak(f"Du slog {random.randint(1, 6)}.")*

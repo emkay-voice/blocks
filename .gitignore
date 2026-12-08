@@ -1,3 +1,6 @@
 node_modules/
 __pycache__/
 texts.json
+# made by tools/learn_skills.js (CI puts them on blocks.emkay.ai/learn/)
+learn/skills.json
+learn/texts.json

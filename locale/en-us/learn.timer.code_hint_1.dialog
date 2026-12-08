@@ -1,0 +1,1 @@
+Make a new method on the skill, e.g. *def ready(self, message=None):*, that says *The eggs are ready!*

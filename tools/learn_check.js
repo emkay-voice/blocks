@@ -86,13 +86,14 @@ function skillOf(saved, lang, title, dir, myBlocks = []) {
 }
 
 /** Run a lesson against a workspace, as the page does. */
-async function check(lesson, lang, text, ui, saved, name) {
+async function check(lesson, lang, text, ui, saved, name, variant = null) {
   const dir = path.join(out, `${lesson.id}.${lang}.${name}`);
   const problems = skillOf(saved, lang, text("title"), dir, Learn.myBlocks(lesson, text));
-  if (problems.length) return Learn.run(lesson, { blocks: saved, text, ui, broken: problems.join(", ") });
+  const blocks = variant ? null : saved;   // Emkay Code has Python, not blocks
+  if (problems.length) return Learn.run(lesson, { blocks, text, ui, variant, broken: problems.join(", ") });
   const e = emkay(dir, lang);
   await e.ready;
-  try { return await Learn.run(lesson, { ask: e.ask, wait: e.wait, blocks: saved, text, ui }); } finally { e.stop(); }
+  try { return await Learn.run(lesson, { ask: e.ask, wait: e.wait, blocks, text, ui, variant }); } finally { e.stop(); }
 }
 
 (async () => {
@@ -117,11 +118,22 @@ async function check(lesson, lang, text, ui, saved, name) {
         (model.ok ? "" : ` – ${model.feedback}`));
       const start = await check(lesson, lang, text, ui, Learn.workspace(lesson.start, lang, text), "start");
       say(!start.ok, `${id} ${lang}: the start blocks don't – ${start.feedback}`);
+      // in Emkay Code (no blocks to check, the code_ texts): the model passes, the start doesn't
+      const cm = await check(lesson, lang, text, ui, Learn.workspace(lesson.model, lang, text), "code-model", "code");
+      say(cm.ok, `${id} ${lang}: in Emkay Code, the model solution passes` + (cm.ok ? "" : ` – ${cm.feedback}`));
+      const cs = await check(lesson, lang, text, ui, Learn.workspace(lesson.codeStart || lesson.start, lang, text), "code-start", "code");
+      say(!cs.ok, `${id} ${lang}: in Emkay Code, the start doesn't – ${cs.feedback}`);
       for (const [n, w] of (lesson.wrong || []).entries()) {
         const r = await check(lesson, lang, text, ui, Learn.workspace(w.blocks, lang, text), `wrong${n + 1}`);
         say(!r.ok && r.feedbackKey === w.feedback, `${id} ${lang}: ${w.why} → ${r.feedbackKey}: ${r.feedback}`);
       }
     }
+  }
+  // the code_ texts (Emkay Code) are in every language that has the lesson's English ones
+  const codeKeys = Object.keys(en).filter((k) => /^learn\.\w+\.code_/.test(k));
+  for (const l of ["da-dk"]) {
+    const missing = codeKeys.filter((k) => !TEXTS[l][k]);
+    say(!missing.length, `${l}: the lessons' texts for Emkay Code` + (missing.length ? ` – missing ${missing.join(", ")}` : ""));
   }
   // the shared texts, in every language a lesson has
   const uiKeys = Object.keys(en).filter((k) => k.startsWith("learn.ui."));

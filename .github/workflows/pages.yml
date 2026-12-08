@@ -99,6 +99,8 @@ jobs:
           # every block as the Python it makes, for Emkay Code's snippets (#40)
           npm i --no-save blockly@$(cat vendor/blockly/VERSION)
           node tools/snippets.js _site/snippets.json
+          # the lessons for Emkay Code: each one's start and model solution as a skill, and their texts
+          node tools/learn_skills.js _site/learn
           [ -f CNAME ] && cp CNAME _site/ || true
           # this version into every file the page asks for, so the browser's cache never mixes two
           v=${GITHUB_SHA::7}

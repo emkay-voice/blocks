@@ -1,0 +1,1 @@
+Make the skill a *FallbackSkill* (*from ovos_workshop.skills.fallback import FallbackSkill*).

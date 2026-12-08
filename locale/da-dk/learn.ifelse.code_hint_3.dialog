@@ -1,0 +1,1 @@
+Næsten facit: *if self.svar == "blå": self.speak_dialog("rigtigt")* – *else: self.speak_dialog("forkert")* (hver på sin linje, indrykket).

@@ -2,29 +2,171 @@
  "learnLesson": 1,
  "id": "say",
  "icon": "🗣️",
- "langs": ["da-DK", "en-US"],
- "toolbox": ["when_said", "sentence", "say"],
- "start": {"blocks": {"languageVersion": 0, "blocks": []}},
+ "langs": [
+  "da-DK",
+  "en-US"
+ ],
+ "toolbox": [
+  "when_said",
+  "sentence",
+  "say"
+ ],
+ "start": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": []
+  }
+ },
+ "codeStart": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "emkay_when_said",
+     "x": 40,
+     "y": 40,
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "@heard"
+       }
+      },
+      "DO": {
+       "block": {
+        "type": "emkay_say",
+        "data": "@code_start_say"
+       }
+      }
+     }
+    }
+   ]
+  }
+ },
  "tests": [
-  {"id": "say_inside", "blocks": {"inside": {"block": "say", "in": "when_said"}}, "fail": "fail_inside"},
-  {"id": "answers", "say": "@heard", "expect": {"contains": "@expect"}, "fail": "fail_answers", "fail_nobody": "fail_nobody"}
+  {
+   "id": "say_inside",
+   "blocks": {
+    "inside": {
+     "block": "say",
+     "in": "when_said"
+    }
+   },
+   "fail": "fail_inside"
+  },
+  {
+   "id": "answers",
+   "say": "@heard",
+   "expect": {
+    "contains": "@expect"
+   },
+   "fail": "fail_answers",
+   "fail_nobody": "fail_nobody"
+  }
  ],
  "mistakes": [
-  {"id": "say_outside", "blocks": {"outside": {"block": "say", "in": "when_said"}}, "text": "mistake_outside"}
+  {
+   "id": "say_outside",
+   "blocks": {
+    "outside": {
+     "block": "say",
+     "in": "when_said"
+    }
+   },
+   "text": "mistake_outside"
+  }
  ],
- "hints": ["hint_1", "hint_2", "hint_3"],
- "model": {"blocks": {"languageVersion": 0, "blocks": [
-  {"type": "emkay_when_said", "x": 40, "y": 40, "inputs": {
-   "SENTENCES": {"block": {"type": "emkay_sentence", "data": "@heard"}},
-   "DO": {"block": {"type": "emkay_say", "data": "@answer"}}}}
- ]}},
+ "hints": [
+  "hint_1",
+  "hint_2",
+  "hint_3"
+ ],
+ "model": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "emkay_when_said",
+     "x": 40,
+     "y": 40,
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "@heard"
+       }
+      },
+      "DO": {
+       "block": {
+        "type": "emkay_say",
+        "data": "@answer"
+       }
+      }
+     }
+    }
+   ]
+  }
+ },
  "wrong": [
-  {"why": "a say beside When someone says, not inside it", "feedback": "mistake_outside", "blocks": {"blocks": {"languageVersion": 0, "blocks": [
-   {"type": "emkay_when_said", "x": 40, "y": 40, "inputs": {"SENTENCES": {"block": {"type": "emkay_sentence", "data": "@heard"}}}},
-   {"type": "emkay_say", "x": 40, "y": 200, "data": "@answer"}]}}},
-  {"why": "answers something else", "feedback": "fail_answers", "blocks": {"blocks": {"languageVersion": 0, "blocks": [
-   {"type": "emkay_when_said", "x": 40, "y": 40, "inputs": {
-    "SENTENCES": {"block": {"type": "emkay_sentence", "data": "@heard"}},
-    "DO": {"block": {"type": "emkay_say", "data": "@hint_1"}}}}]}}}
+  {
+   "why": "a say beside When someone says, not inside it",
+   "feedback": "mistake_outside",
+   "blocks": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "emkay_when_said",
+       "x": 40,
+       "y": 40,
+       "inputs": {
+        "SENTENCES": {
+         "block": {
+          "type": "emkay_sentence",
+          "data": "@heard"
+         }
+        }
+       }
+      },
+      {
+       "type": "emkay_say",
+       "x": 40,
+       "y": 200,
+       "data": "@answer"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "why": "answers something else",
+   "feedback": "fail_answers",
+   "blocks": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "emkay_when_said",
+       "x": 40,
+       "y": 40,
+       "inputs": {
+        "SENTENCES": {
+         "block": {
+          "type": "emkay_sentence",
+          "data": "@heard"
+         }
+        },
+        "DO": {
+         "block": {
+          "type": "emkay_say",
+          "data": "@hint_1"
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  }
  ]
 }

@@ -187,93 +187,14 @@ window.Learn = (() => {
   }
 
   // -------------------------------------------------- a sentence to Emkay
-  // What comes back for one sentence: what Emkay said, and whose answer it
-  // was – from the bus (speak) and Emkay's own "what happened" (happened).
-  // Lines the page has Emkay say itself (the bridge's speak op, tagged) are
-  // not the skill's.
-  // A turn is over when the sentence is handled and Emkay has said it all out
-  // loud. When the skill asks something back (get_response), the turn is over
-  // once Emkay really listens for the answer ("<skill>.get_response.waiting") –
-  // an answer said before that is taken as a new sentence.
-  const ENDED = new Set(["ovos.audio.output.ended", "recognizer_loop:audio_output_end"]);
-  // speaking: lines Emkay has been given but not finished saying out loud (they queue up)
-  let speaking = 0, listening = null;   // listening: {spoken, yours, who, asking, timer, later(ms)}
-  EmkayBridge.on("bus", (msg) => {
-    const said = (msg.type === "speak" || msg.type === "ovos.utterance.speak") && !msg.context?.emkay_dev_tag;
-    if (said && msg.type === "ovos.utterance.speak") speaking++;
-    else if (ENDED.has(msg.type) && !msg.context?.emkay_dev_tag) speaking = Math.max(0, speaking - 1);
-    const l = listening;
-    if (!l) return;
-    if (said) {
-      // a line may come as both: once is what was said
-      const line = String(msg.data?.utterance ?? "");
-      if (l.spoken[l.spoken.length - 1] === line && l.lastType && l.lastType !== msg.type) l.lastType = null;
-      else { l.spoken.push(line); l.lastType = msg.type; }
-      if (!l.asking) l.later(3000);
-    } else if (msg.type === "skill.converse.get_response.enable") {
-      l.yours ??= true;   // the skill asks, and waits for the answer: the next sentence is it
-      l.asking = true;
-      l.later(10000);
-    } else if (msg.type.endsWith(".get_response.waiting")) {
-      l.later(300);
-    } else if (msg.type === "ovos.utterance.handled" && !l.asking && !l.waiting) {
-      l.later(500);   // the skill is done – a line still being said is waited for (end)
-    }
+  // What comes back for one sentence (or for time passing): the runner's
+  // listener, fed with what the dev bridge brings – the same in Emkay Code.
+  const turns = EmkayLearn.listener({
+    say: (text) => EmkayBridge.say(text),
+    mine: (id) => !!current && skillName(id) === skillName(current.skillId),
   });
-  EmkayBridge.on("happened", (q) => {
-    const l = listening;
-    // letting time pass: what happened to the sentence before isn't the end of it
-    if (!l || l.waiting) return;
-    if (q.outcome === "answered") {
-      l.yours = skillName(q.by?.skill) === skillName(current.skillId);
-      // another skill: its name as people know it – ovos-skill-randomness.openvoiceos → randomness
-      l.who = l.yours ? current.skillId : skillName(q.by?.skill).replace(/^(ovos|neon)-skill-/, "").replace(/[-_]/g, " ");
-    } else {
-      l.yours = false;
-      l.who = null;
-    }
-    if (!l.asking) l.later(800);   // what it says may come a moment after
-  });
-
-  /** Say a sentence to Emkay as if someone said it: {spoken, yours, who}. */
-  function ask(text) {
-    return new Promise((resolve) => {
-      const l = { spoken: [], yours: null, who: null, timer: null };
-      const end = (force = false) => {
-        if (listening !== l) return;
-        if (speaking && !force) return l.later(400);   // still saying it: wait until it's said
-        listening = null;
-        clearTimeout(l.timer);
-        clearTimeout(limit);
-        resolve({ spoken: l.spoken, yours: l.yours, who: l.who });
-      };
-      l.later = (ms) => { clearTimeout(l.timer); l.timer = setTimeout(end, ms); };
-      const limit = setTimeout(() => end(true), 40000);
-      listening = l;
-      // Emkay's "what happened" ends the turn; nothing at all for a long while: nobody answers.
-      // A question goes through all of Emkay's answering skills first – that may take seconds.
-      l.later(25000);
-      EmkayBridge.say(text).catch(() => end(true));
-    });
-  }
-
-  /** Let time pass: what Emkay says by itself meanwhile (a timer going off), as {spoken, yours, who}. */
-  function wait(seconds) {
-    return new Promise((resolve) => {
-      const l = { spoken: [], yours: null, who: null, timer: null, asking: false, waiting: true };
-      const end = () => {
-        if (listening !== l) return;
-        if (speaking) return l.later(400);
-        listening = null;
-        clearTimeout(l.timer);
-        resolve({ spoken: l.spoken, yours: l.spoken.length ? true : null, who: l.spoken.length ? current.skillId : null });
-      };
-      // what is said ends the wait a moment after; else the time, and a little more
-      l.later = (ms) => { clearTimeout(l.timer); l.timer = setTimeout(end, l.spoken.length ? Math.min(ms, 3000) : ms); };
-      listening = l;
-      l.later(seconds * 1000 + 8000);
-    });
-  }
+  EmkayBridge.on("bus", turns.onBus);
+  EmkayBridge.on("happened", turns.onHappened);
 
   // ------------------------------------------------------------ checking
   async function check() {
@@ -316,7 +237,7 @@ window.Learn = (() => {
       if (!EmkayBridge.ready && !broken) broken = t("ui.starting");
       say(ui("checking"));
       const result = await EmkayLearn.run(lesson, {
-        ask, wait, text, ui, broken, blocks,
+        ask: turns.ask, wait: turns.wait, text, ui, broken, blocks,
         onTest: (r, when) => {
           const li = $("ln-tests").querySelector(`li[data-id="${r.id}"]`);
           if (li && when === "start") { li.className = "busy"; li.querySelector(".m").textContent = "⏳"; }

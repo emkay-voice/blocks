@@ -1,0 +1,1 @@
+Inside the loop (indented): *self.speak(str(number))* – and *Lift off!* after the loop, not inside it.

@@ -1,0 +1,1 @@
+Almost the answer: *if self.answer == "blue": self.speak_dialog("right")* – *else: self.speak_dialog("wrong")* (each on its own line, indented).
