@@ -1,0 +1,1 @@
+Nesten fasit: sett tall til 5 → *gjenta 5 ganger* { si «{tall}» → endre tall ved -1 } → si «Avgang!»

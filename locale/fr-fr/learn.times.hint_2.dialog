@@ -1,0 +1,1 @@
+*nombre* commence à 1. À chaque tour : *resultat* = *nombre* × 7, *dire* « {resultat} », et *nombre* augmente de 1.

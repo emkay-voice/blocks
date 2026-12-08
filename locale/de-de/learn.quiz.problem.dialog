@@ -1,0 +1,1 @@
+Das Quiz stellt eine Frage. Gib ihm noch eine – *Wie viele Beine hat eine Spinne?* (8) – und zähl Punkte: Die Variable *punkte* fängt bei 0 an und wird bei jeder richtigen Antwort um 1 größer. Am Ende sagt Emkay *Du hast {punkte} Punkte.*

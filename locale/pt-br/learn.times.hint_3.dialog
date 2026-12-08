@@ -1,0 +1,1 @@
+Quase a resposta: definir numero para 1 → *repita 10 vezes* { definir resultado para numero × 7 → diga “{resultado}” → alterar numero por 1 }

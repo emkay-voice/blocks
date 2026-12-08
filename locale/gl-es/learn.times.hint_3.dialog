@@ -1,0 +1,1 @@
+Case a solución: definir numero como 1 → *repetir 10 veces* { definir resultado como numero × 7 → dicir «{resultado}» → mudar numero por 1 }

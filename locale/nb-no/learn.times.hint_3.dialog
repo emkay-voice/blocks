@@ -1,0 +1,1 @@
+Nesten fasit: sett tall til 1 → *gjenta 10 ganger* { sett resultat til tall × 7 → si «{resultat}» → endre tall ved 1 }

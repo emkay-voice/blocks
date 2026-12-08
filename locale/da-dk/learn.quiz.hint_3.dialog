@@ -1,1 +1,1 @@
-Næsten facit: sæt point til 0 → spørg “Hvad er 3 plus 4?” → hvis svar = “7”: ændr point med 1 → spørg “Hvor mange ben har en edderkop?” → hvis svar = “8”: ændr point med 1 → sig “Du fik {point} point.”
+Næsten facit: sæt point til 0 → spørg “Hvad er 3 plus 4?” → hvis svar = “7”: skift point med 1 → spørg “Hvor mange ben har en edderkop?” → hvis svar = “8”: skift point med 1 → sig “Du fik {point} point.”

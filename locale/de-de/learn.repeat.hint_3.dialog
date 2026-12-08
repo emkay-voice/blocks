@@ -1,0 +1,1 @@
+Fast die Lösung: setze zahl auf 5 → *wiederhole 5-mal* { sage „{zahl}“ → erhöhe zahl um -1 } → sage „Abflug!“

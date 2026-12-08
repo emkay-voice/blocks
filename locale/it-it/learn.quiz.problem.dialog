@@ -1,0 +1,1 @@
+Il quiz fa una domanda. Dagliene un'altra – *Quante zampe ha un ragno?* (8) – e conta i punti: la variabile *punti* parte da 0 e aumenta di 1 a ogni risposta giusta. Alla fine Emkay dice *Hai {punti} punti.*

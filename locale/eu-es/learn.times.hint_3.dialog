@@ -1,0 +1,1 @@
+Ia erantzuna: set zenbakia to 1 → *errepikatu 10 aldiz* { set emaitza to zenbakia × 7 → esan «{emaitza}» → aldatu zenbakia 1(e)ra }

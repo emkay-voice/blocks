@@ -1,0 +1,1 @@
+*zahl* fängt bei 1 an. In jeder Runde: *ergebnis* = *zahl* × 7, *sage* „{ergebnis}“, und *zahl* wird um 1 größer.

@@ -1,0 +1,1 @@
+*numero* comença a 1. A cada volta: *resultat* = *numero* × 7, *digues* «{resultat}», i *numero* puja 1.

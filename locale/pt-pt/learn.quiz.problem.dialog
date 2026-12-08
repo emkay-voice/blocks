@@ -1,0 +1,1 @@
+O quiz faz uma pergunta. Dá-lhe mais uma – *Quantas patas tem uma aranha?* (8) – e conta pontos: a variável *pontos* começa em 0 e aumenta 1 em cada resposta certa. No fim o Emkay diz *Tens {pontos} pontos.*

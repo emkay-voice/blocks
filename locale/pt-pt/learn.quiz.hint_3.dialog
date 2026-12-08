@@ -1,0 +1,1 @@
+Quase a solução: definir pontos para 0 → pergunta «Quanto é 3 mais 4?» → se resposta = «7»: alterar pontos por 1 → pergunta «Quantas patas tem uma aranha?» → se resposta = «8»: alterar pontos por 1 → diz «Tens {pontos} pontos.»

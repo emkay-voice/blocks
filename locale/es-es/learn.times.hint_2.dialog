@@ -1,0 +1,1 @@
+*numero* empieza en 1. En cada vuelta: *resultado* = *numero* × 7, *decir* «{resultado}», y *numero* sube 1.
