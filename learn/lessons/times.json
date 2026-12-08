@@ -1,0 +1,471 @@
+{
+ "learnLesson": 1,
+ "id": "times",
+ "icon": "✖️",
+ "langs": [
+  "da-DK",
+  "en-US"
+ ],
+ "toolbox": [
+  "when_said",
+  "sentence",
+  "say",
+  "controls_repeat_ext",
+  "math_number",
+  "math_arithmetic",
+  "category:variables"
+ ],
+ "start": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "emkay_when_said",
+     "x": 40,
+     "y": 40,
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "@heard"
+       }
+      },
+      "DO": {
+       "block": {
+        "type": "variables_set",
+        "fields": {
+         "VAR": {
+          "id": "v_1"
+         }
+        },
+        "inputs": {
+         "VALUE": {
+          "block": {
+           "type": "math_number",
+           "fields": {
+            "NUM": 1
+           }
+          }
+         }
+        },
+        "next": {
+         "block": {
+          "type": "variables_set",
+          "fields": {
+           "VAR": {
+            "id": "v_2"
+           }
+          },
+          "inputs": {
+           "VALUE": {
+            "block": {
+             "type": "math_arithmetic",
+             "fields": {
+              "OP": "MULTIPLY"
+             },
+             "inputs": {
+              "A": {
+               "block": {
+                "type": "variables_get",
+                "fields": {
+                 "VAR": {
+                  "id": "v_1"
+                 }
+                }
+               }
+              },
+              "B": {
+               "block": {
+                "type": "math_number",
+                "fields": {
+                 "NUM": 7
+                }
+               }
+              }
+             }
+            }
+           }
+          },
+          "next": {
+           "block": {
+            "type": "emkay_say",
+            "data": "@result"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  "variables": [
+   {
+    "name": "@var",
+    "id": "v_1"
+   },
+   {
+    "name": "@res",
+    "id": "v_2"
+   }
+  ]
+ },
+ "tests": [
+  {
+   "id": "code_loop",
+   "code": {
+    "file": "{module}/__init__.py",
+    "has": [
+     "^\\s*(for|while)\\b"
+    ]
+   },
+   "fail": "fail_loop"
+  },
+  {
+   "id": "loop",
+   "blocks": {
+    "uses": [
+     "controls_repeat_ext"
+    ]
+   },
+   "fail": "fail_loop"
+  },
+  {
+   "id": "table",
+   "say": "@heard",
+   "expect": {
+    "numbers": [
+     7,
+     14,
+     21,
+     28,
+     35,
+     42,
+     49,
+     56,
+     63,
+     70
+    ]
+   },
+   "fail": "fail_numbers",
+   "fail_nobody": "fail_nobody"
+  }
+ ],
+ "mistakes": [
+  {
+   "id": "many_says",
+   "blocks": {
+    "count": {
+     "block": "say",
+     "min": 4
+    },
+    "lacks": [
+     "controls_repeat_ext"
+    ]
+   },
+   "text": "mistake_many_says"
+  }
+ ],
+ "hints": [
+  "hint_1",
+  "hint_2",
+  "hint_3"
+ ],
+ "model": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "emkay_when_said",
+     "x": 40,
+     "y": 40,
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "@heard"
+       }
+      },
+      "DO": {
+       "block": {
+        "type": "variables_set",
+        "fields": {
+         "VAR": {
+          "id": "v_1"
+         }
+        },
+        "inputs": {
+         "VALUE": {
+          "block": {
+           "type": "math_number",
+           "fields": {
+            "NUM": 1
+           }
+          }
+         }
+        },
+        "next": {
+         "block": {
+          "type": "controls_repeat_ext",
+          "inputs": {
+           "TIMES": {
+            "block": {
+             "type": "math_number",
+             "fields": {
+              "NUM": 10
+             }
+            }
+           },
+           "DO": {
+            "block": {
+             "type": "variables_set",
+             "fields": {
+              "VAR": {
+               "id": "v_2"
+              }
+             },
+             "inputs": {
+              "VALUE": {
+               "block": {
+                "type": "math_arithmetic",
+                "fields": {
+                 "OP": "MULTIPLY"
+                },
+                "inputs": {
+                 "A": {
+                  "block": {
+                   "type": "variables_get",
+                   "fields": {
+                    "VAR": {
+                     "id": "v_1"
+                    }
+                   }
+                  }
+                 },
+                 "B": {
+                  "block": {
+                   "type": "math_number",
+                   "fields": {
+                    "NUM": 7
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             },
+             "next": {
+              "block": {
+               "type": "emkay_say",
+               "data": "@result",
+               "next": {
+                "block": {
+                 "type": "math_change",
+                 "fields": {
+                  "VAR": {
+                   "id": "v_1"
+                  }
+                 },
+                 "inputs": {
+                  "DELTA": {
+                   "block": {
+                    "type": "math_number",
+                    "fields": {
+                     "NUM": 1
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  "variables": [
+   {
+    "name": "@var",
+    "id": "v_1"
+   },
+   {
+    "name": "@res",
+    "id": "v_2"
+   }
+  ]
+ },
+ "wrong": [
+  {
+   "why": "a say for each number, no loop",
+   "feedback": "mistake_many_says",
+   "blocks": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "emkay_when_said",
+       "x": 40,
+       "y": 40,
+       "inputs": {
+        "SENTENCES": {
+         "block": {
+          "type": "emkay_sentence",
+          "data": "@heard"
+         }
+        },
+        "DO": {
+         "block": {
+          "type": "emkay_say",
+          "data": "@n7",
+          "next": {
+           "block": {
+            "type": "emkay_say",
+            "data": "@n14",
+            "next": {
+             "block": {
+              "type": "emkay_say",
+              "data": "@n21",
+              "next": {
+               "block": {
+                "type": "emkay_say",
+                "data": "@n28"
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "why": "the number never changes",
+   "feedback": "fail_numbers",
+   "blocks": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "emkay_when_said",
+       "x": 40,
+       "y": 40,
+       "inputs": {
+        "SENTENCES": {
+         "block": {
+          "type": "emkay_sentence",
+          "data": "@heard"
+         }
+        },
+        "DO": {
+         "block": {
+          "type": "variables_set",
+          "fields": {
+           "VAR": {
+            "id": "v_1"
+           }
+          },
+          "inputs": {
+           "VALUE": {
+            "block": {
+             "type": "math_number",
+             "fields": {
+              "NUM": 1
+             }
+            }
+           }
+          },
+          "next": {
+           "block": {
+            "type": "controls_repeat_ext",
+            "inputs": {
+             "TIMES": {
+              "block": {
+               "type": "math_number",
+               "fields": {
+                "NUM": 10
+               }
+              }
+             },
+             "DO": {
+              "block": {
+               "type": "variables_set",
+               "fields": {
+                "VAR": {
+                 "id": "v_2"
+                }
+               },
+               "inputs": {
+                "VALUE": {
+                 "block": {
+                  "type": "math_arithmetic",
+                  "fields": {
+                   "OP": "MULTIPLY"
+                  },
+                  "inputs": {
+                   "A": {
+                    "block": {
+                     "type": "variables_get",
+                     "fields": {
+                      "VAR": {
+                       "id": "v_1"
+                      }
+                     }
+                    }
+                   },
+                   "B": {
+                    "block": {
+                     "type": "math_number",
+                     "fields": {
+                      "NUM": 7
+                     }
+                    }
+                   }
+                  }
+                 }
+                }
+               },
+               "next": {
+                "block": {
+                 "type": "emkay_say",
+                 "data": "@result"
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     ]
+    },
+    "variables": [
+     {
+      "name": "@var",
+      "id": "v_1"
+     },
+     {
+      "name": "@res",
+      "id": "v_2"
+     }
+    ]
+   }
+  }
+ ]
+}

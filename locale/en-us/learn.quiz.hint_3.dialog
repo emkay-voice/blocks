@@ -1,0 +1,1 @@
+Almost the answer: set points to 0 → ask “What is 3 plus 4?” → if answer = “7”: change points by 1 → ask “How many legs does a spider have?” → if answer = “8”: change points by 1 → say “You got {points} points.”

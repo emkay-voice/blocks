@@ -60,6 +60,7 @@ first that fails is what Emkay says.
 | the same again and again | `{"say": "@roll", "repeat": 6, "expect": {"number": {"min": 1, "max": 6}}, "distinct": 2, "fail_same": "fail_same"}` |
 | a conversation | `{"conversation": [{"say": "@start", "expect": {"said": true}}, {"say": "@name", "expect": false}, {"say": "@who", "expect": {"contains": "@name"}}]}` |
 | time passing | `{"conversation": [{"say": "@start", "expect": {"said": true}}, {"wait": 65, "expect": {"contains": "@ready"}, "fail": "fail_later"}]}` |
+| the clock at a moment | `{"conversation": [{"at": {"time": "08:00", "date": "24-12"}, "expect": {"contains": "@xmas_word"}, "fail_silent": "fail_silent"}]}` |
 | the blocks | `{"blocks": {"inside": {"block": "say", "in": "when_said"}}, "fail": "fail_inside"}` |
 
 **What is listened for** (`expect`): `contains` (a text or a list of texts, whole words, without case and
@@ -67,7 +68,10 @@ punctuation – a pattern, not one exact answer), `all` (every one of them), `nu
 (exactly these numbers, in this order), `said` (something, or nothing), `not`.
 `expect: false` in a conversation is only said – an answer to the skill's question. A turn `{"wait": 65, "expect": …}`
 lets time pass instead (a timer: in CI the timers due by then go off at once). `fail_silent` on a turn is said when
-nothing was said there (the *else* of an *if* that isn't there).
+nothing was said there (the *else* of an *if* that isn't there). A turn `{"at": {"time": "07:00", "date": "24-12"}}`
+sets the clock to that moment (*every day at*, *on a date*): what the skill set for then goes off at once, and the skill's
+`now_local()` says it's that day – in Emkay through its python op (`clockPython()`), in CI in the small Emkay.
+`{"said": false}` expects nothing at all (not on the 23rd).
 
 When nobody answers, or another skill does, Emkay says so (`learn.ui.nobody`, `learn.ui.other`), followed by the
 test's `fail_nobody` when it has one ("Does your *When someone says* block say …?").

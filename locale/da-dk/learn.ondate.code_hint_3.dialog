@@ -1,0 +1,1 @@
+Næsten facit: *if (now_local().day, now_local().month) != (24, 12): return* – før *self.speak_dialog(…)*.

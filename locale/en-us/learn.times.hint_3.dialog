@@ -1,0 +1,1 @@
+Almost the answer: set number to 1 → *repeat 10 times* { set result to number × 7 → say “{result}” → change number by 1 }

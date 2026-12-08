@@ -1,0 +1,1 @@
+I answered “{said}” to the first question – but then no other question came. Do you ask again with *self.get_response(…)*?

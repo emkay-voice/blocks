@@ -1,0 +1,1 @@
+I *initialize(self)* kan skillen sætte noget i gang: *self.schedule_repeating_event(self.godmorgen, tidspunkt, 24 * 60 * 60)*.

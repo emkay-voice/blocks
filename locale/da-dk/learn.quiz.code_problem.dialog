@@ -1,0 +1,1 @@
+Quizzen stiller ét spørgsmål. Giv den et spørgsmål mere – *Hvor mange ben har en edderkop?* (8) – og tæl point i *self.point*: 0 fra start og 1 mere for hvert rigtigt svar. Til sidst siger Emkay *Du fik {point} point.*

@@ -64,7 +64,7 @@ function emkay(dir, lang) {
   return {
     ready,
     ask: async (text) => { const got = next(); p.stdin.write(JSON.stringify({ say: text, lang }) + "\n"); return got; },
-    wait: async (seconds) => { const got = next(); p.stdin.write(JSON.stringify({ wait: seconds }) + "\n"); return got; },
+    wait: async (what) => { const got = next(); p.stdin.write(JSON.stringify(what && what.at ? { ...what, lang } : { wait: what }) + "\n"); return got; },
     python: async (code) => { const got = next(); p.stdin.write(JSON.stringify({ python: code }) + "\n"); return (await got).value; },
     stop: () => p.stdin.end(),
   };
@@ -118,7 +118,9 @@ async function check(lesson, lang, text, ui, saved, name, variant = null) {
 
 (async () => {
   const index = JSON.parse(fs.readFileSync(path.join(root, "learn/index.json"), "utf8"));
-  for (const id of index) {
+  // LESSONS=quiz,times – only these (a quicker run while making a lesson)
+  const only = process.env.LESSONS ? process.env.LESSONS.split(",") : null;
+  for (const id of index.filter((i) => !only || only.includes(i))) {
     const lesson = JSON.parse(fs.readFileSync(path.join(root, `learn/lessons/${id}.json`), "utf8"));
     say(lesson.learnLesson === 1 && lesson.id === id, `${id}: a lesson, called ${id}`);
     const code = lesson.track === "code";   // a lesson only for Emkay Code: no blocks to check

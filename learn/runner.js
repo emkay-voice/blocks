@@ -349,16 +349,20 @@ _learn()`;
     const answers = new Set();
     for (let n = 0; n < times; n++) {
       for (const turn of turns) {
-        // a turn may be time passing instead: what Emkay says by itself meanwhile (a timer)
-        const said = turn.wait ? r.said : resolve(turn.say, text);
-        const got = turn.wait ? await wait(turn.wait) : await ask(said);
+        // a turn may be time passing instead: what Emkay says by itself meanwhile (a timer) – or the
+        // clock at a moment ({"at": {"time": "07:00", "date": "24-12"}}: every day at, on a date)
+        const later = turn.wait || turn.at;
+        const said = later ? r.said : resolve(turn.say, text);
+        const got = turn.at ? await wait({ at: turn.at }) : turn.wait ? await wait(turn.wait) : await ask(said);
         const spoken = got.spoken || [];
         Object.assign(r, { said, heard: spoken.join(" "), who: got.who || null });
         // expect: false – only said (an answer to a question), whatever comes back
         if (turn.expect === false) continue;
+        // nothing at all is what should happen (not on that day)
+        if (!spoken.length && turn.expect?.said === false) continue;
         // nobody answered, or another skill did
         // nothing said where something should be – e.g. the "else" of an if that isn't there
-        if (!spoken.length && (turn.fail_silent || turn.wait)) {
+        if (!spoken.length && (turn.fail_silent || later)) {
           r.key = turn.fail_silent || turn.fail || test.fail;
           r.feedback = t(r.key, { said, heard: "" });
           return;
@@ -437,7 +441,7 @@ _learn()`;
    * turn is over once Emkay really listens ("<skill>.get_response.waiting"): an answer said before
    * that is taken as a new sentence. Lines the page has Emkay say itself (tagged) aren't the skill's.
    */
-  function listener({ say, mine }) {
+  function listener({ say, mine, clock = null }) {
     const ENDED = new Set(["ovos.audio.output.ended", "recognizer_loop:audio_output_end"]);
     let listening = null;   // the turn going on: {spoken, yours, who, asking, waiting, pending, heardAt, timer, later(ms)}
     const nameOf = (id) => String(id || "").replace(/\.[^.]+$/, "").replace(/^(ovos|neon)-skill-/, "").replace(/[-_]/g, " ");
@@ -508,9 +512,52 @@ _learn()`;
       onBus, onHappened,
       // a sentence, as if someone said it – nothing at all for a long while: nobody answers
       ask: (text) => turn(false, 25000, 40000, () => say(text)),
-      // time passing: what Emkay says by itself meanwhile (a timer going off)
-      wait: (seconds) => turn(true, seconds * 1000 + 8000, seconds * 1000 + 30000, () => {}),
+      // time passing: what Emkay says by itself meanwhile (a timer going off) – or {at}: the clock
+      // at that moment, and what the skill set for it goes off (clock(at), e.g. clockPython in Emkay)
+      wait: (what) => (what && what.at
+        ? turn(true, 10000, 30000, () => (clock ? clock(what.at) : null))
+        : turn(true, what * 1000 + 8000, what * 1000 + 30000, () => {})),
     };
+  }
+
+  /**
+   * Python for Emkay's python op: it is {at: {time: "07:00", date: "24-12"}} for a skill. What the
+   * skill set to happen then goes off now – each day at that time (every day at, on a date), or once
+   * at that date and time – and while it runs, the skill's now_local() says it's that moment.
+   * Its value: how many went off.
+   */
+  function clockPython({ skillId, at, lang }) {
+    const [h, m] = String(at.time || "00:00").split(":").map(Number);
+    const date = at.date ? String(at.date).split("-").map(Number) : null;   // day, month
+    const mod = String(skillId).split(".")[0].replace(/-/g, "_");
+    return `import sys, asyncio, datetime as _dt
+from ovos_bus_client.message import Message
+from ovos_utils.time import to_local, now_local
+from emkay_mobile import boot as _boot
+_mod, _at, _date = ${JSON.stringify(mod)}, (${h}, ${m}), ${date ? `(${date[0]}, ${date[1]})` : "None"}
+_hits = []
+for _name, _list in _boot._manager.event_scheduler.events.items():
+    # "<skill id>:<name>" – or "<skill id>.<name>" as Emkay names them
+    if _name.split(":")[0].split(".")[0].replace("-", "_") != _mod:
+        continue
+    for _e in _list:
+        _when = to_local(_dt.datetime.fromtimestamp(_e[0], _dt.timezone.utc))
+        if (_when.hour, _when.minute) == _at and (_e[1] or _date is None or (_when.day, _when.month) == _date):
+            _hits.append((_name, _e[2] or {}))
+_now = now_local()
+_then = _now.replace(**({"month": _date[1], "day": _date[0]} if _date else {}), hour=_at[0], minute=_at[1], second=0, microsecond=0)
+# the skill's modules – as Emkay names a skill it loads too ("ovos-skill-x_blocks")
+_mods = [_m for _n, _m in list(sys.modules.items()) if _m and (_n.replace("-", "_") == _mod or _n.replace("-", "_").startswith((_mod + ".", _mod + "_")))]
+_old = {_m: _m.__dict__["now_local"] for _m in _mods if "now_local" in _m.__dict__}
+for _m in _old:
+    _m.now_local = lambda tz=None: _then
+for _name, _data in _hits:
+    _boot._bus.emit(Message(_name, _data, ${lang ? `{"lang": ${JSON.stringify(lang)}}` : "{}"}))
+def _back():
+    for _m, _f in _old.items():
+        _m.now_local = _f
+asyncio.get_event_loop().call_later(20, _back)
+str(len(_hits))`;
   }
 
   /** Whether a test is one this place can run: "blocks" (Emkay Blocks) or "code" (Emkay Code). */
@@ -519,5 +566,5 @@ _learn()`;
     return place === "blocks" ? !["code", "python", "pytest", "golden"].includes(k) : k !== "blocks";
   };
 
-  return { run, matches, flatten, blocksAre, workspace, norm, resolve, inToolbox, myBlocks, listener, kindOf, forPlace };
+  return { run, matches, flatten, blocksAre, workspace, norm, resolve, inToolbox, myBlocks, listener, kindOf, forPlace, clockPython };
 });

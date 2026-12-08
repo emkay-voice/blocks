@@ -1,0 +1,1 @@
+Tidspunktet er næste gang klokken er 7.00: *now_local().replace(hour=7, minute=0, second=0, microsecond=0)* – og er det allerede sket i dag, så i morgen (*+ timedelta(days=1)*).

@@ -1,0 +1,1 @@
+Emkay should count points: *change points by 1* in each *if*, and at the end *say* “You got {points} points.”

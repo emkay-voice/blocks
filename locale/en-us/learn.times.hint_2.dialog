@@ -1,0 +1,1 @@
+*number* starts at 1. Each time round: *result* = *number* × 7, *say* “{result}”, and *number* goes up by 1.

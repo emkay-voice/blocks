@@ -1,0 +1,1 @@
+Start with *points = 0* at the top of the handler. Each right answer: *points += 1*.
