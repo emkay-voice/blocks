@@ -265,15 +265,18 @@
    */
   function listener({ say, mine }) {
     const ENDED = new Set(["ovos.audio.output.ended", "recognizer_loop:audio_output_end"]);
-    let speaking = 0, listening = null;   // speaking: lines given to Emkay, not yet said out loud
+    let listening = null;   // the turn going on: {spoken, yours, who, asking, waiting, pending, heardAt, timer, later(ms)}
     const nameOf = (id) => String(id || "").replace(/\.[^.]+$/, "").replace(/^(ovos|neon)-skill-/, "").replace(/[-_]/g, " ");
 
     function onBus(msg) {
       const said = (msg.type === "speak" || msg.type === "ovos.utterance.speak") && !msg.context?.emkay_dev_tag;
-      if (said && msg.type === "ovos.utterance.speak") speaking++;
-      else if (ENDED.has(msg.type) && !msg.context?.emkay_dev_tag) speaking = Math.max(0, speaking - 1);
       const l = listening;
       if (!l) return;
+      // the lines of this turn given to Emkay and not yet said out loud – what was said before the
+      // turn doesn't count (Emkay's own hello may never say it has ended)
+      l.heardAt = Date.now();
+      if (said && msg.type === "ovos.utterance.speak") l.pending++;
+      else if (ENDED.has(msg.type) && !msg.context?.emkay_dev_tag) l.pending = Math.max(0, l.pending - 1);
       if (said) {
         // a line may come as both: once is what was said
         const line = String(msg.data?.utterance ?? "");
@@ -308,10 +311,11 @@
     /** A turn: resolves with {spoken, yours, who} when it's over (after `limit` ms at most). */
     function turn(waiting, first, limit, start) {
       return new Promise((resolve) => {
-        const l = { spoken: [], yours: null, who: null, timer: null, asking: false, waiting };
+        const l = { spoken: [], yours: null, who: null, timer: null, asking: false, waiting, pending: 0, heardAt: Date.now() };
         const end = (force = false) => {
           if (listening !== l) return;
-          if (speaking && !force) return l.later(400);   // still saying it: wait until it's said
+          // still saying it: wait until it's said – unless Emkay has been quiet on the bus for a while
+          if (l.pending && !force && Date.now() - l.heardAt < 8000) return l.later(400);
           listening = null;
           clearTimeout(l.timer);
           clearTimeout(cap);
