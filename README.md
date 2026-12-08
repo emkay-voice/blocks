@@ -187,6 +187,10 @@ and the issues here for the blocks to come.
   Ollama). The plan is written in English, and Emkay's own translation on
   the device makes the skill's language. A small model makes mistakes –
   that's why you see and can change every block it made.
+  `EmkayModel.nextWords(text, k)` asks the same model what it would write
+  next – its k best tokens and how likely each is, nothing sampled – for AI
+  Teacher's "a language model guesses the next word" (llama.cpp's
+  `logprobs`, in the browser and on a home server alike).
 - **The code** – the *The code* tab shows the skill's files as the tree
   they are in the repository, the Python first, as you snap blocks
   together. Want more? Take the skill to [Emkay Code](https://dev.emkay.ai/code);
