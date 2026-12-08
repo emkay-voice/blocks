@@ -115,6 +115,17 @@ def main(folder):
         q = json.loads(raw)
         spoken.clear()
         done.clear()
+        if "python" in q:
+            # Python where the skill runs (the lesson's hidden checks, the learner's pytest): its last line's value
+            body, _, last = q["python"].rstrip().rpartition("\n")
+            g = {"__name__": "__learn__"}
+            try:
+                exec(body, g)
+                value = str(eval(last, g))
+            except Exception as e:
+                value = f"error {type(e).__name__}: {e}"
+            print(json.dumps({"value": value}), flush=True)
+            continue
         if "wait" in q:
             # time passes: the timers due by then go off now, as the event scheduler would
             due = time.time() + float(q["wait"])

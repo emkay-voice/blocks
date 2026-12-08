@@ -1,0 +1,1 @@
+Emkay skal sige noget senere – det gør *self.schedule_event(metode, 60, name=…)*.

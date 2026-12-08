@@ -1,0 +1,1 @@
+Næsten facit: i *roll()* skal der stå *return random.randint(1, 6)*.

@@ -40,8 +40,10 @@ window.Learn = (() => {
   // --------------------------------------------------------- the lessons
   async function lessonsReady() {
     if (index) return;
-    index = await (await fetch(vurl("learn/index.json"))).json();
-    await Promise.all(index.map(async (id) => { lessons[id] = await (await fetch(vurl(`learn/lessons/${id}.json`))).json(); }));
+    const all = await (await fetch(vurl("learn/index.json"))).json();
+    await Promise.all(all.map(async (id) => { lessons[id] = await (await fetch(vurl(`learn/lessons/${id}.json`))).json(); }));
+    // the Python course's own lessons are for Emkay Code
+    index = all.filter((id) => lessons[id].track !== "code");
   }
 
   function renderList() {
@@ -115,7 +117,7 @@ window.Learn = (() => {
     // the tests, ✓ or ✗ when checked
     const rows = $("ln-tests");
     rows.innerHTML = "";
-    for (const test of lesson.tests) {
+    for (const test of lesson.tests.filter((x) => EmkayLearn.forPlace(x, "blocks"))) {
       const r = result?.results.find((x) => x.id === test.id);
       const li = document.createElement("li");
       li.dataset.id = test.id;

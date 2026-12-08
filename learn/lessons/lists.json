@@ -54,6 +54,17 @@
  },
  "tests": [
   {
+   "id": "code_list",
+   "code": {
+    "file": "{module}/__init__.py",
+    "has": [
+     "\\[[^\\]\\n]*,[^\\]\\n]*\\]",
+     "^\\s*for\\b"
+    ]
+   },
+   "fail": "fail_list"
+  },
+  {
    "id": "a_list",
    "blocks": {
     "uses": [

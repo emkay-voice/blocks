@@ -1,0 +1,1 @@
+When someone says *throw the die for me*, the skill always says *It's a 4.* The function *roll()* in *die.py* decides the number. Fix it so it gives a random number from 1 to 6.

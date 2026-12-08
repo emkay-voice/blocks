@@ -1,0 +1,134 @@
+{
+ "learnLesson": 1,
+ "id": "dict",
+ "track": "code",
+ "icon": "📖",
+ "langs": [
+  "da-DK",
+  "en-US"
+ ],
+ "toolbox": [],
+ "start": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "emkay_when_said",
+     "x": 40,
+     "y": 40,
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "@ask_anna"
+       }
+      },
+      "DO": {
+       "block": {
+        "type": "emkay_say",
+        "data": "@unknown"
+       }
+      }
+     }
+    }
+   ]
+  }
+ },
+ "codeFiles": {
+  "{module}/__init__.py": "from ovos_workshop.decorators import intent_handler\nfrom ovos_workshop.skills import OVOSSkill\n\n\nclass {class}(OVOSSkill):\n    @intent_handler(\"age.intent\")\n    def handle_age(self, message):\n        name = message.data.get(\"name\", \"\")\n        self.speak_dialog(\"unknown\", {\"name\": name})\n",
+  "{module}/locale/{lang}/age.intent": "@intent",
+  "{module}/locale/{lang}/age.dialog": "@age",
+  "{module}/locale/{lang}/unknown.dialog": "@unknown"
+ },
+ "tests": [
+  {
+   "id": "a_dict",
+   "code": {
+    "file": "{module}/__init__.py",
+    "has": [
+     "=\\s*\\{"
+    ]
+   },
+   "fail": "fail_dict"
+  },
+  {
+   "id": "anna",
+   "say": "@ask_anna",
+   "expect": {
+    "contains": "9"
+   },
+   "fail": "fail_anna",
+   "fail_nobody": "fail_nobody"
+  },
+  {
+   "id": "bo",
+   "say": "@ask_bo",
+   "expect": {
+    "contains": "12"
+   },
+   "fail": "fail_bo",
+   "fail_nobody": "fail_nobody"
+  },
+  {
+   "id": "dora",
+   "say": "@ask_dora",
+   "expect": {
+    "contains": "@unknown_word"
+   },
+   "fail": "fail_dora",
+   "fail_nobody": "fail_nobody"
+  }
+ ],
+ "mistakes": [],
+ "hints": [
+  "code_hint_1",
+  "code_hint_2",
+  "code_hint_3"
+ ],
+ "model": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "emkay_when_said",
+     "x": 40,
+     "y": 40,
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "@ask_anna"
+       }
+      },
+      "DO": {
+       "block": {
+        "type": "emkay_say",
+        "data": "@unknown"
+       }
+      }
+     }
+    }
+   ]
+  }
+ },
+ "codeModel": {
+  "{module}/__init__.py": "from ovos_workshop.decorators import intent_handler\nfrom ovos_workshop.skills import OVOSSkill\n\nAGES = {\"anna\": 9, \"bo\": 12, \"carl\": 7}\n\n\nclass {class}(OVOSSkill):\n    @intent_handler(\"age.intent\")\n    def handle_age(self, message):\n        name = message.data.get(\"name\", \"\")\n        age = AGES.get(name.lower())\n        if age is None:\n            self.speak_dialog(\"unknown\", {\"name\": name})\n        else:\n            self.speak_dialog(\"age\", {\"name\": name.capitalize(), \"age\": age})\n"
+ },
+ "wrong": [],
+ "codeWrong": [
+  {
+   "why": "if, elif, elif – no dictionary",
+   "feedback": "fail_dict",
+   "files": {
+    "{module}/__init__.py": "from ovos_workshop.decorators import intent_handler\nfrom ovos_workshop.skills import OVOSSkill\n\n\nclass {class}(OVOSSkill):\n    @intent_handler(\"age.intent\")\n    def handle_age(self, message):\n        name = message.data.get(\"name\", \"\")\n        if name == \"anna\":\n            self.speak_dialog(\"age\", {\"name\": \"Anna\", \"age\": 9})\n        elif name == \"bo\":\n            self.speak_dialog(\"age\", {\"name\": \"Bo\", \"age\": 12})\n        elif name == \"carl\":\n            self.speak_dialog(\"age\", {\"name\": \"Carl\", \"age\": 7})\n        else:\n            self.speak_dialog(\"unknown\", {\"name\": name})\n"
+   }
+  },
+  {
+   "why": "Anna's age wrong",
+   "feedback": "fail_anna",
+   "files": {
+    "{module}/__init__.py": "from ovos_workshop.decorators import intent_handler\nfrom ovos_workshop.skills import OVOSSkill\n\nAGES = {\"anna\": 8, \"bo\": 12, \"carl\": 7}\n\n\nclass {class}(OVOSSkill):\n    @intent_handler(\"age.intent\")\n    def handle_age(self, message):\n        name = message.data.get(\"name\", \"\")\n        age = AGES.get(name.lower())\n        if age is None:\n            self.speak_dialog(\"unknown\", {\"name\": name})\n        else:\n            self.speak_dialog(\"age\", {\"name\": name.capitalize(), \"age\": age})\n"
+   }
+  }
+ ]
+}

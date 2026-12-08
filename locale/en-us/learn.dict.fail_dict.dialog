@@ -1,0 +1,1 @@
+It may work – but use a dictionary: *AGES = {"anna": 9, …}*. Then you don't need an *if* for each name.

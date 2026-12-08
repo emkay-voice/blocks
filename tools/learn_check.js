@@ -65,6 +65,7 @@ function emkay(dir, lang) {
     ready,
     ask: async (text) => { const got = next(); p.stdin.write(JSON.stringify({ say: text, lang }) + "\n"); return got; },
     wait: async (seconds) => { const got = next(); p.stdin.write(JSON.stringify({ wait: seconds }) + "\n"); return got; },
+    python: async (code) => { const got = next(); p.stdin.write(JSON.stringify({ python: code }) + "\n"); return (await got).value; },
     stop: () => p.stdin.end(),
   };
 }
@@ -85,6 +86,25 @@ function skillOf(saved, lang, title, dir, myBlocks = []) {
   return s.problems.map((p) => p.key);
 }
 
+const { codeSkill } = require("./learn_lesson.js")({ Blockly, python, EB, G });
+
+/** Run a lesson as Emkay Code does: the skill in Python (which: "start", "model" or a codeWrong). */
+async function checkCode(lesson, lang, text, ui, which, name) {
+  const dir = path.join(out, `${lesson.id}.${lang}.${name}`);
+  const s = codeSkill(lesson, lang, text, which);
+  fs.rmSync(dir, { recursive: true, force: true });
+  for (const [p, t] of Object.entries(s.files)) {
+    fs.mkdirSync(path.dirname(path.join(dir, p)), { recursive: true });
+    fs.writeFileSync(path.join(dir, p), t);
+  }
+  fs.writeFileSync(path.join(dir, "skill_id"), s.skillId);
+  const files = s.files, module = s.module;
+  if (s.problems.length) return Learn.run(lesson, { text, ui, variant: "code", files, module, lang, broken: s.problems.join(", ") });
+  const e = emkay(dir, lang);
+  await e.ready;
+  try { return await Learn.run(lesson, { ask: e.ask, wait: e.wait, python: e.python, text, ui, variant: "code", files, module, lang }); } finally { e.stop(); }
+}
+
 /** Run a lesson against a workspace, as the page does. */
 async function check(lesson, lang, text, ui, saved, name, variant = null) {
   const dir = path.join(out, `${lesson.id}.${lang}.${name}`);
@@ -101,29 +121,36 @@ async function check(lesson, lang, text, ui, saved, name, variant = null) {
   for (const id of index) {
     const lesson = JSON.parse(fs.readFileSync(path.join(root, `learn/lessons/${id}.json`), "utf8"));
     say(lesson.learnLesson === 1 && lesson.id === id, `${id}: a lesson, called ${id}`);
+    const code = lesson.track === "code";   // a lesson only for Emkay Code: no blocks to check
     const categories = new Set(manifest.categories.map((c) => c.id));
     const unknown = (lesson.toolbox || []).filter((b) => b.startsWith("category:") ? !categories.has(b.slice(9)) : !known.has(b));
     say(!unknown.length, `${id}: its toolbox's blocks are blocks` + (unknown.length ? ` – not ${unknown.join(", ")}` : ""));
     // what Show me how builds can be built from the toolbox
     const used = [...new Set(Learn.flatten(lesson.model).map((b) => b.type))].filter((t) => !Learn.inToolbox(lesson, t));
-    say(!used.length, `${id}: the model solution uses only the toolbox's blocks` + (used.length ? ` – not ${used.join(", ")}` : ""));
+    if (!code) say(!used.length, `${id}: the model solution uses only the toolbox's blocks` + (used.length ? ` – not ${used.join(", ")}` : ""));
     for (const lang of lesson.langs) {
       const l = lang.toLowerCase();
       const missing = [...keysOf(lesson)].filter((k) => !TEXTS[l]?.[`learn.${id}.${k}`]);
       say(!missing.length, `${id} ${lang}: its texts` + (missing.length ? ` – missing ${missing.map((k) => `learn.${id}.${k}`).join(", ")}` : ""));
       const text = (k) => TEXTS[l]?.[`learn.${id}.${k}`] ?? k;
       const ui = (k) => TEXTS[l]?.[`learn.ui.${k}`] ?? en[`learn.ui.${k}`] ?? k;
-      const model = await check(lesson, lang, text, ui, Learn.workspace(lesson.model, lang, text), "model");
-      say(model.ok, `${id} ${lang}: the model solution passes – ${model.results.map((r) => `${r.ok ? "✓" : "✗"} ${r.id}${r.heard ? ` “${r.heard}”` : ""}`).join(", ")}` +
-        (model.ok ? "" : ` – ${model.feedback}`));
-      const start = await check(lesson, lang, text, ui, Learn.workspace(lesson.start, lang, text), "start");
-      say(!start.ok, `${id} ${lang}: the start blocks don't – ${start.feedback}`);
-      // in Emkay Code (no blocks to check, the code_ texts): the model passes, the start doesn't
-      const cm = await check(lesson, lang, text, ui, Learn.workspace(lesson.model, lang, text), "code-model", "code");
-      say(cm.ok, `${id} ${lang}: in Emkay Code, the model solution passes` + (cm.ok ? "" : ` – ${cm.feedback}`));
-      const cs = await check(lesson, lang, text, ui, Learn.workspace(lesson.codeStart || lesson.start, lang, text), "code-start", "code");
+      const summary = (r) => r.results.map((x) => `${x.skipped ? "–" : x.ok ? "✓" : "✗"} ${x.id}${x.heard ? ` “${x.heard}”` : ""}`).join(", ");
+      if (!code) {
+        const model = await check(lesson, lang, text, ui, Learn.workspace(lesson.model, lang, text), "model");
+        say(model.ok, `${id} ${lang}: the model solution passes – ${summary(model)}` + (model.ok ? "" : ` – ${model.feedback}`));
+        const start = await check(lesson, lang, text, ui, Learn.workspace(lesson.start, lang, text), "start");
+        say(!start.ok, `${id} ${lang}: the start blocks don't – ${start.feedback}`);
+      }
+      // in Emkay Code (the Python, the code_ texts): the model passes, the start doesn't, the wrong ones fail as they should
+      const cm = await checkCode(lesson, lang, text, ui, "model", "code-model");
+      say(cm.ok, `${id} ${lang}: in Emkay Code, the model solution passes – ${summary(cm)}` + (cm.ok ? "" : ` – ${cm.feedback}`));
+      const cs = await checkCode(lesson, lang, text, ui, "start", "code-start");
       say(!cs.ok, `${id} ${lang}: in Emkay Code, the start doesn't – ${cs.feedback}`);
-      for (const [n, w] of (lesson.wrong || []).entries()) {
+      for (const [n, w] of (lesson.codeWrong || []).entries()) {
+        const r = await checkCode(lesson, lang, text, ui, w, `code-wrong${n + 1}`);
+        say(!r.ok && r.feedbackKey === w.feedback, `${id} ${lang}: in Emkay Code, ${w.why} → ${r.feedbackKey}: ${r.feedback}`);
+      }
+      for (const [n, w] of (code ? [] : lesson.wrong || []).entries()) {
         const r = await check(lesson, lang, text, ui, Learn.workspace(w.blocks, lang, text), `wrong${n + 1}`);
         say(!r.ok && r.feedbackKey === w.feedback, `${id} ${lang}: ${w.why} → ${r.feedbackKey}: ${r.feedback}`);
       }

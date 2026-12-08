@@ -1,0 +1,1 @@
+I broke the die so it rolled 0 – and your test still passed. Does it check the number is at least 1?

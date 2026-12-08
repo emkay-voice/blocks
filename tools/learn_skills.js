@@ -9,7 +9,9 @@
 //   learn/texts.json   {lang: {key: text}} – learn.* only
 //
 // The start in code is the lesson's codeStart when it has one (lesson 1 starts from nothing in
-// Blocks, but from a skill that says something else in Python), else its start.
+// Blocks, but from a skill that says something else in Python), else its start – with the lesson's
+// own files on top (codeFiles, codeModel; tools/learn_lesson.js). Lessons only for Emkay Code
+// (track "code") are made of those.
 //
 //   npm i --no-save blockly@$(cat vendor/blockly/VERSION) && node tools/learn_skills.js _site/learn
 const fs = require("fs");
@@ -30,16 +32,8 @@ const TEXTS = texts();
 EB.allTexts = TEXTS;
 EB.define(Blockly, python, (k) => TEXTS["en-us"][k] ?? k, manifest);
 
-/** The skill a lesson's workspace makes in one language. */
-function skill(saved, lang, text, lesson) {
-  const myBlocks = Learn.myBlocks(lesson, text);
-  EB.defineMyBlocks(Blockly, python, myBlocks);
-  const w = new Blockly.Workspace();
-  Blockly.serialization.workspaces.load(Learn.workspace(saved, lang, text), w);
-  const s = G.skill(python, w, { title: text("title"), langs: [lang], author: "emkay-voice", lang, myBlocks, description: text("goal") });
-  w.dispose();
-  return { skillId: s.skillId, module: s.module, files: s.files };
-}
+const { codeSkill } = require("./learn_lesson.js")({ Blockly, python, EB, G });
+const slim = ({ skillId, module, files }) => ({ skillId, module, files });
 
 const index = JSON.parse(fs.readFileSync(path.join(root, "learn/index.json"), "utf8"));
 const skills = {};
@@ -48,7 +42,7 @@ for (const id of index) {
   skills[id] = {};
   for (const lang of lesson.langs) {
     const text = (k) => TEXTS[lang.toLowerCase()]?.[`learn.${id}.${k}`] ?? k;
-    skills[id][lang] = { start: skill(lesson.codeStart || lesson.start, lang, text, lesson), model: skill(lesson.model, lang, text, lesson) };
+    skills[id][lang] = { start: slim(codeSkill(lesson, lang, text, "start")), model: slim(codeSkill(lesson, lang, text, "model")) };
   }
 }
 const learnTexts = Object.fromEntries(Object.entries(TEXTS).map(([lang, d]) =>

@@ -1,0 +1,120 @@
+{
+ "learnLesson": 1,
+ "id": "function",
+ "track": "code",
+ "icon": "🎲",
+ "langs": [
+  "da-DK",
+  "en-US"
+ ],
+ "toolbox": [],
+ "start": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "emkay_when_said",
+     "x": 40,
+     "y": 40,
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "@heard"
+       }
+      },
+      "DO": {
+       "block": {
+        "type": "emkay_say",
+        "data": "@rolled"
+       }
+      }
+     }
+    }
+   ]
+  }
+ },
+ "codeFiles": {
+  "{module}/__init__.py": "from ovos_workshop.decorators import intent_handler\nfrom ovos_workshop.skills import OVOSSkill\n\nfrom .die import roll\n\n\nclass {class}(OVOSSkill):\n    @intent_handler(\"roll.intent\")\n    def handle_roll(self, message):\n        self.speak_dialog(\"rolled\", {\"n\": roll()})\n",
+  "{module}/die.py": "\"\"\"The die.\"\"\"\n\n\ndef roll():\n    \"\"\"One throw of the die: a number from 1 to 6.\"\"\"\n    return 4\n",
+  "{module}/locale/{lang}/roll.intent": "@heard",
+  "{module}/locale/{lang}/rolled.dialog": "@rolled"
+ },
+ "tests": [
+  {
+   "id": "roll_fn",
+   "python": "from {module}.die import roll\ndef check():\n    got = [roll() for _ in range(60)]\n    if any(not isinstance(x, int) for x in got):\n        return \"type \" + repr(got[0])\n    if any(x < 1 or x > 6 for x in got):\n        return \"out \" + \", \".join(str(x) for x in sorted(set(got)) if x < 1 or x > 6)\n    if len(set(got)) < 4:\n        return \"same \" + \", \".join(str(x) for x in sorted(set(got)))\n    return \"ok\"\n",
+   "fails": {
+    "type": "fail_type",
+    "out": "fail_out",
+    "same": "fail_same"
+   },
+   "fail": "fail_error"
+  },
+  {
+   "id": "says",
+   "say": "@heard",
+   "repeat": 4,
+   "expect": {
+    "number": {
+     "min": 1,
+     "max": 6
+    }
+   },
+   "fail": "fail_says",
+   "fail_nobody": "fail_nobody"
+  }
+ ],
+ "mistakes": [],
+ "hints": [
+  "code_hint_1",
+  "code_hint_2",
+  "code_hint_3"
+ ],
+ "model": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "emkay_when_said",
+     "x": 40,
+     "y": 40,
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "@heard"
+       }
+      },
+      "DO": {
+       "block": {
+        "type": "emkay_say",
+        "data": "@rolled"
+       }
+      }
+     }
+    }
+   ]
+  }
+ },
+ "codeModel": {
+  "{module}/die.py": "\"\"\"The die.\"\"\"\nimport random\n\n\ndef roll():\n    \"\"\"One throw of the die: a number from 1 to 6.\"\"\"\n    return random.randint(1, 6)\n"
+ },
+ "wrong": [],
+ "codeWrong": [
+  {
+   "why": "a seven",
+   "feedback": "fail_out",
+   "files": {
+    "{module}/die.py": "\"\"\"The die.\"\"\"\nimport random\n\n\ndef roll():\n    \"\"\"One throw of the die: a number from 1 to 6.\"\"\"\n    return random.randint(1, 7)\n"
+   }
+  },
+  {
+   "why": "a text, not a number",
+   "feedback": "fail_type",
+   "files": {
+    "{module}/die.py": "\"\"\"The die.\"\"\"\n\n\ndef roll():\n    \"\"\"One throw of the die: a number from 1 to 6.\"\"\"\n    return \"4\"\n"
+   }
+  }
+ ]
+}

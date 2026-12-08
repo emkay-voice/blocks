@@ -79,6 +79,17 @@
  },
  "tests": [
   {
+   "id": "code_used",
+   "code": {
+    "file": "{module}/__init__.py",
+    "count": {
+     "re": "my_blocks\\.\\w+\\(",
+     "min": 2
+    }
+   },
+   "fail": "fail_used"
+  },
+  {
    "id": "made",
    "blocks": {
     "has": {

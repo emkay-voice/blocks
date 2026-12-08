@@ -1,0 +1,130 @@
+{
+ "learnLesson": 1,
+ "id": "pytest",
+ "track": "code",
+ "icon": "✅",
+ "langs": [
+  "da-DK",
+  "en-US"
+ ],
+ "toolbox": [],
+ "start": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "emkay_when_said",
+     "x": 40,
+     "y": 40,
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "@heard"
+       }
+      },
+      "DO": {
+       "block": {
+        "type": "emkay_say",
+        "data": "@rolled"
+       }
+      }
+     }
+    }
+   ]
+  }
+ },
+ "codeFiles": {
+  "{module}/__init__.py": "from ovos_workshop.decorators import intent_handler\nfrom ovos_workshop.skills import OVOSSkill\n\nfrom .die import roll\n\n\nclass {class}(OVOSSkill):\n    @intent_handler(\"roll.intent\")\n    def handle_roll(self, message):\n        self.speak_dialog(\"rolled\", {\"n\": roll()})\n",
+  "{module}/die.py": "\"\"\"The die.\"\"\"\nimport random\n\n\ndef roll():\n    \"\"\"One throw of the die: a number from 1 to 6.\"\"\"\n    return random.randint(1, 6)\n",
+  "{module}/locale/{lang}/roll.intent": "@heard",
+  "{module}/locale/{lang}/rolled.dialog": "@rolled",
+  "test/test_die.py": "from {module}.die import roll\n\n\ndef test_roll():\n    pass  # your test here: what must always be true of a throw?\n"
+ },
+ "tests": [
+  {
+   "id": "catches_seven",
+   "pytest": {
+    "mutants": [
+     {
+      "file": "{module}/die.py",
+      "text": "def roll():\n    return 7\n"
+     }
+    ],
+    "fail_error": "fail_error",
+    "fail_none": "fail_none",
+    "fail_failed": "fail_failed",
+    "fail_mutant": "fail_seven"
+   },
+   "fail": "fail_none"
+  },
+  {
+   "id": "catches_zero",
+   "pytest": {
+    "mutants": [
+     {
+      "file": "{module}/die.py",
+      "text": "def roll():\n    return 0\n"
+     }
+    ],
+    "fail_error": "fail_error",
+    "fail_none": "fail_none",
+    "fail_failed": "fail_failed",
+    "fail_mutant": "fail_zero"
+   },
+   "fail": "fail_none"
+  }
+ ],
+ "mistakes": [],
+ "hints": [
+  "code_hint_1",
+  "code_hint_2",
+  "code_hint_3"
+ ],
+ "model": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "emkay_when_said",
+     "x": 40,
+     "y": 40,
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "@heard"
+       }
+      },
+      "DO": {
+       "block": {
+        "type": "emkay_say",
+        "data": "@rolled"
+       }
+      }
+     }
+    }
+   ]
+  }
+ },
+ "codeModel": {
+  "test/test_die.py": "from {module}.die import roll\n\n\ndef test_roll_is_a_die():\n    for _ in range(100):\n        assert 1 <= roll() <= 6\n"
+ },
+ "wrong": [],
+ "codeWrong": [
+  {
+   "why": "only the top is checked",
+   "feedback": "fail_zero",
+   "files": {
+    "test/test_die.py": "from {module}.die import roll\n\n\ndef test_roll_is_a_die():\n    for _ in range(100):\n        assert roll() <= 6\n"
+   }
+  },
+  {
+   "why": "a test that fails on a good die",
+   "feedback": "fail_failed",
+   "files": {
+    "test/test_die.py": "from {module}.die import roll\n\n\ndef test_roll_is_a_die():\n    for _ in range(100):\n        assert roll() == 6\n"
+   }
+  }
+ ]
+}
