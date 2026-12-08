@@ -1,0 +1,230 @@
+{
+ "learnLesson": 1,
+ "id": "project_morning",
+ "track": "blocks",
+ "icon": "🌅",
+ "langs": [
+  "da-DK",
+  "en-US"
+ ],
+ "toolbox": [
+  "when_said",
+  "sentence",
+  "say",
+  "say_one_of",
+  "every_day"
+ ],
+ "start": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "emkay_when_said",
+     "x": 40,
+     "y": 40,
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "@heard"
+       }
+      },
+      "DO": {
+       "block": {
+        "type": "emkay_say",
+        "data": "@m1"
+       }
+      }
+     }
+    }
+   ]
+  }
+ },
+ "tests": [
+  {
+   "id": "three",
+   "say": "@heard",
+   "expect": {
+    "lines": {
+     "min": 3
+    }
+   },
+   "fail": "fail_three",
+   "fail_nobody": "fail_nobody"
+  },
+  {
+   "id": "varies",
+   "say": "@heard",
+   "repeat": 5,
+   "expect": {
+    "said": true
+   },
+   "distinct": 2,
+   "fail": "fail_three",
+   "fail_same": "fail_same",
+   "fail_nobody": "fail_nobody"
+  }
+ ],
+ "mistakes": [],
+ "hints": [
+  "hint_1",
+  "hint_2",
+  "hint_3"
+ ],
+ "model": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "emkay_when_said",
+     "x": 40,
+     "y": 40,
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "@heard"
+       }
+      },
+      "DO": {
+       "block": {
+        "type": "emkay_say",
+        "data": "@m1",
+        "next": {
+         "block": {
+          "type": "emkay_say_one_of",
+          "inputs": {
+           "VARIANTS": {
+            "block": {
+             "type": "emkay_sentence",
+             "data": "@w1",
+             "next": {
+              "block": {
+               "type": "emkay_sentence",
+               "data": "@w2",
+               "next": {
+                "block": {
+                 "type": "emkay_sentence",
+                 "data": "@w3"
+                }
+               }
+              }
+             }
+            }
+           }
+          },
+          "next": {
+           "block": {
+            "type": "emkay_say",
+            "data": "@m3"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   ]
+  }
+ },
+ "wrong": [
+  {
+   "why": "two things only",
+   "feedback": "fail_three",
+   "blocks": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "emkay_when_said",
+       "x": 40,
+       "y": 40,
+       "inputs": {
+        "SENTENCES": {
+         "block": {
+          "type": "emkay_sentence",
+          "data": "@heard"
+         }
+        },
+        "DO": {
+         "block": {
+          "type": "emkay_say",
+          "data": "@m1",
+          "next": {
+           "block": {
+            "type": "emkay_say_one_of",
+            "inputs": {
+             "VARIANTS": {
+              "block": {
+               "type": "emkay_sentence",
+               "data": "@w1",
+               "next": {
+                "block": {
+                 "type": "emkay_sentence",
+                 "data": "@w2",
+                 "next": {
+                  "block": {
+                   "type": "emkay_sentence",
+                   "data": "@w3"
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "why": "the same every morning",
+   "feedback": "fail_same",
+   "blocks": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "emkay_when_said",
+       "x": 40,
+       "y": 40,
+       "inputs": {
+        "SENTENCES": {
+         "block": {
+          "type": "emkay_sentence",
+          "data": "@heard"
+         }
+        },
+        "DO": {
+         "block": {
+          "type": "emkay_say",
+          "data": "@m1",
+          "next": {
+           "block": {
+            "type": "emkay_say",
+            "data": "@w1",
+            "next": {
+             "block": {
+              "type": "emkay_say",
+              "data": "@m3"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

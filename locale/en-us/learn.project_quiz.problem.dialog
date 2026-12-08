@@ -1,0 +1,1 @@
+Make your own quiz about something you know a lot about – animals, football, your class … When someone says *start my big quiz*, Emkay should ask exactly three questions, count points and at the end say how many points you got. I try it by answering *don't know* to everything – that should give 0 points.

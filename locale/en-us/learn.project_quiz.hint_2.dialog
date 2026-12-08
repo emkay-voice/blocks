@@ -1,0 +1,1 @@
+Start with *set points to 0*. Then three times: *ask* your question, and an *if* answer = the right answer: *change points by 1*. At the end *say* “You got {points} points.”

@@ -65,7 +65,7 @@ first that fails is what Emkay says.
 
 **What is listened for** (`expect`): `contains` (a text or a list of texts, whole words, without case and
 punctuation – a pattern, not one exact answer), `all` (every one of them), `number` (`min`, `max`), `numbers`
-(exactly these numbers, in this order), `said` (something, or nothing), `not`.
+(exactly these numbers, in this order), `said` (something, or nothing), `lines` (`min`, `max` – how many things were said), `not`.
 `expect: false` in a conversation is only said – an answer to the skill's question. A turn `{"wait": 65, "expect": …}`
 lets time pass instead (a timer: in CI the timers due by then go off at once). `fail_silent` on a turn is said when
 nothing was said there (the *else* of an *if* that isn't there). A turn `{"at": {"time": "07:00", "date": "24-12"}}`
@@ -92,6 +92,9 @@ test's `fail_nobody` when it has one ("Does your *When someone says* block say �
 A lesson with `"track": "code"` is only in Emkay Code (functions, golden utterances, pytest, dictionaries): it has
 `codeFiles` (the start), `codeModel` and `codeWrong` instead of blocks; `{module}`, `{class}`, `{skill_id}` and
 `{lang}` in its files are filled in.
+
+A lesson with `"track": "blocks"` is only in Blocks: the projects (`project_*`), where the child decides what is said
+and the tests only check what the task asks for (at least three things, three questions, 0 points for *don't know*).
 
 **Known mistakes** (`mistakes`) are checks of the blocks that, when they hold, are what is said instead of the first
 failed test: `{"id": "say_outside", "blocks": {"outside": {"block": "say", "in": "when_said"}}, "text": "mistake_outside"}`.

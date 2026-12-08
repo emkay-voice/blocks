@@ -1,0 +1,1 @@
+Start med *sæt point til 0*. Så tre gange: *spørg* dit spørgsmål og et *hvis* svar = det rigtige svar: *skift point med 1*. Til sidst *sig* “Du fik {point} point.”
