@@ -380,6 +380,7 @@
       if (!py.includes(`"${name}"`)) continue;
       dialogs[name] = Object.fromEntries(langs.map((l) => [l, [String(ALL[l.toLowerCase()]?.[key] ?? en[key] ?? "").trim()].filter(Boolean)]));
     }
+    const examplesIn = {};   // skill.json's examples per language, for the golden utterances below
     for (const lang of langs) {
       for (const i of intents) if (i.lines[lang].length) pkg[`locale/${lang}/${i.name}.intent`] = i.lines[lang].join("\n") + "\n";
       for (const [name, d] of Object.entries(dialogs)) if (d[lang].length) pkg[`locale/${lang}/${name}.dialog`] = d[lang].join("\n") + "\n";
@@ -388,6 +389,7 @@
       const about = aboutIn(project, lang);
       const examples = about.examples.length ? about.examples
         : [...intents.map((i) => i.lines[lang][0]), ...parts.flatMap((p) => p.examples?.[lang] || [])].filter(Boolean);
+      examplesIn[lang] = examples;
       pkg[`locale/${lang}/skill.json`] = JSON.stringify({
         name: about.name || project.title || n.name, description: about.description || project.description || "", examples,
         icon: "icon.svg",
@@ -407,8 +409,15 @@
     files[".vscode/extensions.json"] = JSON.stringify({ recommendations: ["emkay-voice.emkay-code"] }, null, 2) + "\n";
     for (const lang of langs) {
       // golden utterances: the first two sentences of each; one with a {placeholder} can't be one
-      const rows = intents.flatMap((i) => i.lines[lang].filter((u) => !/[{}]/.test(u)).slice(0, 2).map((u) =>
+      let rows = intents.flatMap((i) => i.lines[lang].filter((u) => !/[{}]/.test(u)).slice(0, 2).map((u) =>
         JSON.stringify({ skill_id: n.skillId, utterance: u, lang, intent_label: `${i.name}.intent` })));
+      // a skill without intents (answers, a fallback, stories, radio): its
+      // examples, with no intent – the row passes when the skill takes it
+      // (emkay-voice/design guide/repo.md, emkay#212)
+      if (!rows.length) {
+        rows = (examplesIn[lang] || []).map((u) => String(u).trim().replace(/\.$/, "")).filter((u) => u && !/[{}]/.test(u))
+          .map((u) => JSON.stringify({ skill_id: n.skillId, utterance: u, lang }));
+      }
       if (rows.length) files[`test/end2end/golden_utterances_${lang}.jsonl`] = rows.join("\n") + "\n";
     }
     return { ...n, files, package: pkg, requirements, problems, readme: madeReadme, sections, place: place(workspace),
