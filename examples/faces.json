@@ -16,18 +16,18 @@
   "eu": "Aurpegiak eta irudiak"
  },
  "description": {
-  "en": "Say “be a robot” and Emkay gets a robot face; “be yourself” brings its own face back. “Show me a star” puts a star on the screen. “Take a picture of me” takes one with the camera and shows it.",
-  "da": "Sig “vær en robot”, så får Emkay et robotansigt; “vær dig selv” giver det eget ansigt tilbage. “Vis mig en stjerne” sætter en stjerne på skærmen. “Tag et billede af mig” tager et med kameraet og viser det.",
-  "de": "Sag „sei ein Roboter“ und Emkay bekommt ein Robotergesicht; „sei du selbst“ bringt sein eigenes zurück. „Zeig mir einen Stern“ zeigt einen Stern. „Mach ein Foto von mir“ macht eins mit der Kamera und zeigt es.",
-  "nl": "Zeg “wees een robot” en Emkay krijgt een robotgezicht; “wees jezelf” geeft het eigen gezicht terug. “Laat een ster zien” zet een ster op het scherm. “Maak een foto van mij” maakt er een met de camera en laat hem zien.",
-  "fr": "Dis « sois un robot » et Emkay prend un visage de robot ; « sois toi-même » lui rend le sien. « Montre-moi une étoile » affiche une étoile. « Prends une photo de moi » en prend une avec la caméra et la montre.",
-  "es": "Di «sé un robot» y Emkay pone cara de robot; «sé tú mismo» le devuelve la suya. «Enséñame una estrella» pone una estrella en la pantalla. «Hazme una foto» hace una con la cámara y la muestra.",
-  "it": "Di “sii un robot” ed Emkay prende una faccia da robot; “sii te stesso” gli ridà la sua. “Mostrami una stella” mette una stella sullo schermo. “Fammi una foto” ne scatta una con la fotocamera e la mostra.",
-  "pt-br": "Diga “seja um robô” e o Emkay ganha um rosto de robô; “seja você mesmo” devolve o dele. “Me mostre uma estrela” põe uma estrela na tela. “Tire uma foto minha” tira uma com a câmera e mostra.",
-  "pt": "Diz “sê um robô” e o Emkay fica com cara de robô; “sê tu próprio” devolve-lhe a dele. “Mostra-me uma estrela” põe uma estrela no ecrã. “Tira-me uma fotografia” tira uma com a câmara e mostra-a.",
-  "ca": "Digues «sigues un robot» i l'Emkay posa cara de robot; «sigues tu mateix» li torna la seva. «Mostra'm una estrella» posa una estrella a la pantalla. «Fes-me una foto» en fa una amb la càmera i la mostra.",
-  "gl": "Di «sé un robot» e o Emkay pon cara de robot; «sé ti mesmo» devólvelle a súa. «Amósame unha estrela» pon unha estrela na pantalla. «Sácame unha foto» saca unha coa cámara e amósaa.",
-  "eu": "Esan «izan robot bat» eta Emkayk robot-aurpegia jarriko du; «izan zu zeu» esanda bere aurpegia itzuliko zaio. «Erakutsi izar bat» pantailan izar bat jartzen du. «Atera iezadazu argazki bat» kamerarekin argazki bat atera eta erakusten du."
+  "en": "Say “be a robot” and Emkay gets a robot face; “be yourself” brings its own face back. “Show me a star” puts a star on the screen. “Take a picture of me” takes one with the camera and shows it. “Be a monster” builds a face from parts, in colours of its own, and “let me choose your face” shows them all.",
+  "da": "Sig “vær en robot”, så får Emkay et robotansigt; “vær dig selv” giver det eget ansigt tilbage. “Vis mig en stjerne” sætter en stjerne på skærmen. “Tag et billede af mig” tager et med kameraet og viser det. “Vær et monster” bygger et ansigt af dele i egne farver, og “lad mig vælge dit ansigt” viser dem alle.",
+  "de": "Sag „sei ein Roboter“ und Emkay bekommt ein Robotergesicht; „sei du selbst“ bringt sein eigenes zurück. „Zeig mir einen Stern“ zeigt einen Stern. „Mach ein Foto von mir“ macht eins mit der Kamera und zeigt es. „Sei ein Monster“ baut ein Gesicht aus Teilen in eigenen Farben, und „lass mich dein Gesicht wählen“ zeigt sie alle.",
+  "nl": "Zeg “wees een robot” en Emkay krijgt een robotgezicht; “wees jezelf” geeft het eigen gezicht terug. “Laat een ster zien” zet een ster op het scherm. “Maak een foto van mij” maakt er een met de camera en laat hem zien. “Wees een monster” bouwt een gezicht uit onderdelen in eigen kleuren, en “laat mij je gezicht kiezen” laat ze allemaal zien.",
+  "fr": "Dis « sois un robot » et Emkay prend un visage de robot ; « sois toi-même » lui rend le sien. « Montre-moi une étoile » affiche une étoile. « Prends une photo de moi » en prend une avec la caméra et la montre. « Sois un monstre » construit un visage pièce par pièce, avec ses propres couleurs, et « laisse-moi choisir ton visage » les montre tous.",
+  "es": "Di «sé un robot» y Emkay pone cara de robot; «sé tú mismo» le devuelve la suya. «Enséñame una estrella» pone una estrella en la pantalla. «Hazme una foto» hace una con la cámara y la muestra. «Sé un monstruo» construye una cara por piezas, con colores propios, y «déjame elegir tu cara» las muestra todas.",
+  "it": "Di “sii un robot” ed Emkay prende una faccia da robot; “sii te stesso” gli ridà la sua. “Mostrami una stella” mette una stella sullo schermo. “Fammi una foto” ne scatta una con la fotocamera e la mostra. «Sii un mostro» costruisce una faccia a pezzi, con colori suoi, e «fammi scegliere la tua faccia» le mostra tutte.",
+  "pt-br": "Diga “seja um robô” e o Emkay ganha um rosto de robô; “seja você mesmo” devolve o dele. “Me mostre uma estrela” põe uma estrela na tela. “Tire uma foto minha” tira uma com a câmera e mostra. “Seja um monstro” monta um rosto por partes, com cores próprias, e “me deixe escolher seu rosto” mostra todos.",
+  "pt": "Diz “sê um robô” e o Emkay fica com cara de robô; “sê tu próprio” devolve-lhe a dele. “Mostra-me uma estrela” põe uma estrela no ecrã. “Tira-me uma fotografia” tira uma com a câmara e mostra-a. «Sê um monstro» constrói uma cara por peças, com cores próprias, e «deixa-me escolher a tua cara» mostra-as todas.",
+  "ca": "Digues «sigues un robot» i l'Emkay posa cara de robot; «sigues tu mateix» li torna la seva. «Mostra'm una estrella» posa una estrella a la pantalla. «Fes-me una foto» en fa una amb la càmera i la mostra. «Sigues un monstre» construeix una cara per peces, amb colors propis, i «deixa'm triar la teva cara» les mostra totes.",
+  "gl": "Di «sé un robot» e o Emkay pon cara de robot; «sé ti mesmo» devólvelle a súa. «Amósame unha estrela» pon unha estrela na pantalla. «Sácame unha foto» saca unha coa cámara e amósaa. «Sé un monstro» constrúe unha cara por pezas, con cores propias, e «déixame escoller a túa cara» amósaas todas.",
+  "eu": "Esan «izan robot bat» eta Emkayk robot-aurpegia jarriko du; «izan zu zeu» esanda bere aurpegia itzuliko zaio. «Erakutsi izar bat» pantailan izar bat jartzen du. «Atera iezadazu argazki bat» kamerarekin argazki bat atera eta erakusten du. «Izan munstro bat» aurpegi bat zatika eraikitzen du, kolore propioekin, eta «utzi zure aurpegia aukeratzen» esaldiak guztiak erakusten ditu."
  },
  "langs": [
   "en-US",
@@ -213,6 +213,81 @@
             }
            }
           }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "type": "emkay_when_said",
+     "x": 930,
+     "y": 30,
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "{\"en-US\": \"be a monster\", \"da-DK\": \"vær et monster\", \"de-DE\": \"sei ein monster\", \"nl-NL\": \"wees een monster\", \"fr-FR\": \"sois un monstre\", \"es-ES\": \"sé un monstruo\", \"it-IT\": \"sii un mostro\", \"pt-BR\": \"seja um monstro\", \"pt-PT\": \"sê um monstro\", \"ca-ES\": \"sigues un monstre\", \"gl-ES\": \"sé un monstro\", \"eu-ES\": \"izan munstro bat\"}",
+        "fields": {
+         "TEXT": "be a monster"
+        }
+       }
+      },
+      "DO": {
+       "block": {
+        "type": "emkay_face_parts",
+        "fields": {
+         "EYES": "pixel",
+         "MOUTH": "bars",
+         "SIZE": "large",
+         "BACKDROP": "none"
+        },
+        "next": {
+         "block": {
+          "type": "emkay_face_colours",
+          "fields": {
+           "EYES": "green",
+           "MOUTH": "purple"
+          },
+          "next": {
+           "block": {
+            "type": "emkay_say",
+            "data": "{\"en-US\": \"Rawr! Big pixel eyes and a monster mouth.\", \"da-DK\": \"Rawr! Store pixeløjne og en monstermund.\", \"de-DE\": \"Raaah! Große Pixelaugen und ein Monstermaul.\", \"nl-NL\": \"Grrr! Grote pixelogen en een monsterbek.\", \"fr-FR\": \"Grrr ! De gros yeux en pixels et une bouche de monstre.\", \"es-ES\": \"¡Grrr! Ojos de píxeles y una boca de monstruo.\", \"it-IT\": \"Grrr! Occhi a pixel e una bocca da mostro.\", \"pt-BR\": \"Grrr! Olhos de pixel e uma boca de monstro.\", \"pt-PT\": \"Grrr! Olhos de píxeis e uma boca de monstro.\", \"ca-ES\": \"Grrr! Ulls de píxels i una boca de monstre.\", \"gl-ES\": \"Grrr! Ollos de píxeles e unha boca de monstro.\", \"eu-ES\": \"Grrr! Pixel-begiak eta munstro-ahoa.\"}",
+            "fields": {
+             "TEXT": "Rawr! Big pixel eyes and a monster mouth."
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "type": "emkay_when_said",
+     "x": 930,
+     "y": 300,
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "{\"en-US\": \"let me choose your face\", \"da-DK\": \"lad mig vælge dit ansigt\", \"de-DE\": \"lass mich dein gesicht wählen\", \"nl-NL\": \"laat mij je gezicht kiezen\", \"fr-FR\": \"laisse-moi choisir ton visage\", \"es-ES\": \"déjame elegir tu cara\", \"it-IT\": \"fammi scegliere la tua faccia\", \"pt-BR\": \"me deixe escolher seu rosto\", \"pt-PT\": \"deixa-me escolher a tua cara\", \"ca-ES\": \"deixa'm triar la teva cara\", \"gl-ES\": \"déixame escoller a túa cara\", \"eu-ES\": \"utzi zure aurpegia aukeratzen\"}",
+        "fields": {
+         "TEXT": "let me choose your face"
+        }
+       }
+      },
+      "DO": {
+       "block": {
+        "type": "emkay_say",
+        "data": "{\"en-US\": \"Here are all my faces. Pick the one you like best.\", \"da-DK\": \"Her er alle mine ansigter. Vælg det, du bedst kan lide.\", \"de-DE\": \"Hier sind alle meine Gesichter. Such dir das schönste aus.\", \"nl-NL\": \"Hier zijn al mijn gezichten. Kies het mooiste.\", \"fr-FR\": \"Voici tous mes visages. Choisis celui que tu préfères.\", \"es-ES\": \"Aquí están todas mis caras. Elige la que más te guste.\", \"it-IT\": \"Ecco tutte le mie facce. Scegli quella che ti piace di più.\", \"pt-BR\": \"Aqui estão todos os meus rostos. Escolha o que você mais gosta.\", \"pt-PT\": \"Aqui estão todas as minhas caras. Escolhe a de que mais gostas.\", \"ca-ES\": \"Aquí tens totes les meves cares. Tria la que més t'agradi.\", \"gl-ES\": \"Aquí tes todas as miñas caras. Escolle a que máis che guste.\", \"eu-ES\": \"Hona hemen nire aurpegi guztiak. Aukeratu gehien gustatzen zaizuna.\"}",
+        "fields": {
+         "TEXT": "Here are all my faces. Pick the one you like best."
+        },
+        "next": {
+         "block": {
+          "type": "emkay_face_picker"
          }
         }
        }

@@ -79,8 +79,12 @@
         "attention_clear",
         "clear_screen",
         "face",
+        "face_parts",
+        "face_colours",
         "own_face",
         "face_expression",
+        "face_picker",
+        "face_now",
         "keep_awake"
       ],
       "media": "picture"
