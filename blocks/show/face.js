@@ -17,11 +17,17 @@ EmkayBlocks.block({
     kind: "do",
     inputs: [{ key: "face", field: "FACE", type: "text" }, { key: "colourway", field: "COLOURS", type: "text" }],
     code: `"""Give Emkay another face (and colours) – Emkay's face, ovos-gui-visage. The face it had is kept for *own face*."""
+import time
 from ovos_bus_client.message import Message
 if not hasattr(skill, "_face_before"):
     state = skill.bus.wait_for_response(Message("visage.face.get"), "visage.face.state", timeout=2)
     current = state.data if state else {}
     skill._face_before = {k: current[k] for k in ("eyes", "mouth", "mouthSize", "backdrop", "colours") if current.get(k)}
+# Visage saves every change: at most two a second, so a loop can't wear out its config file
+wait = getattr(skill, "_face_at", 0) + 0.5 - time.monotonic()
+if wait > 0:
+    time.sleep(wait)
+skill._face_at = time.monotonic()
 change = {"preset": face}
 if colourway:
     change["colours"] = colourway
