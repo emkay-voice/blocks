@@ -27,6 +27,9 @@ and the issues here for the blocks to come.
 - **The screen, the face and sound** – a picture from a little gallery, a
   list, *back to the face*; *Emkay's face* gives Emkay another face – a robot,
   a Mark 1, LED eyes – and puts its own back after (Visage, `visage.face.set`).
+  *Emkay's eyes … mouth …* builds a face from parts, *colour Emkay's eyes*
+  gives it colours of your own, *let me choose Emkay's face* opens Visage's
+  face picker, and *Emkay's face now* says which face it has.
   ♪ notes on an instrument, 🥁 drums and 🔔 sounds play on Emkay's synth
   ([ovos-phal-plugin-midi](https://github.com/emkay-voice/ovos-phal-plugin-midi),
   `ovos.midi.events`), so a skill carries no sound files. 🎤 *sing* asks the
