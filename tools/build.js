@@ -19,11 +19,14 @@ function texts() {
   const dir = path.join(root, "locale");
   for (const lang of fs.readdirSync(dir).sort()) {
     if (!fs.statSync(path.join(dir, lang)).isDirectory()) continue;
-    out[lang] = {};
+    // the key lower case ("da-dk"), as the page looks a language up; the
+    // folder is spelled da-DK (emkay-voice/design#5)
+    const key = lang.toLowerCase();
+    out[key] = {};
     for (const f of fs.readdirSync(path.join(dir, lang)).sort()) {
       if (!f.endsWith(".dialog")) continue;
       const line = fs.readFileSync(path.join(dir, lang, f), "utf8").split(/\r?\n/).find((l) => l.trim() && !l.startsWith("#"));
-      if (line) out[lang][f.slice(0, -".dialog".length)] = line.trim();
+      if (line) out[key][f.slice(0, -".dialog".length)] = line.trim();
     }
   }
   return out;

@@ -315,7 +315,7 @@ Python → all the code, and back.
    hears sets `text: true` and uses `ctx.dialog(…)` – see `blocks/speak/say.js`.
    `ctx.need(key, code)` adds an import or a helper at the top of the skill.
 2. Add it to its category in `blocks/index.json`.
-3. Add its texts: `locale/en-us/blocks.wave.label.dialog` and
+3. Add its texts: `locale/en-US/blocks.wave.label.dialog` and
    `blocks.wave.tip.dialog`, and in the other languages you can – a missing
    one falls back to English.
 4. `node tools/check.js` – it checks every block has its file, its texts and
