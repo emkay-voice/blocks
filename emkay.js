@@ -25,12 +25,14 @@ const EmkayBridge = (() => {
   let frame = null, ready = false, lang = null, asked = null, nextId = 1, hello = null;
   const waiting = new Map(), readyWaiters = [], listeners = { bus: [], ready: [], activity: [], happened: [] };
 
-  /** Start Emkay in `box`, speaking `want` ("da-DK") if it can (?dev&lang=, emkay-voice/emkay#135). */
-  function start(box, want = null) {
+  /** Start Emkay in `box`, speaking `want` ("da-DK") if it can (?dev&lang=, emkay-voice/emkay#135),
+   * set up as one of emkay.ai's profiles (?dev&setup=, emkay-voice/code#35). */
+  function start(box, want = null, profile = null) {
     if (frame) return;
     const url = new URL(base);
     url.searchParams.set("dev", "");
     if (want) url.searchParams.set("lang", want);
+    if (profile) url.searchParams.set("setup", profile);
     asked = want;
     frame = document.createElement("iframe");
     frame.src = url.toString().replace("dev=", "dev");
@@ -67,7 +69,7 @@ const EmkayBridge = (() => {
   const whenReady = () => (ready ? Promise.resolve() : new Promise((r) => readyWaiters.push(r)));
 
   /** Start Emkay again in another language (its downloads are kept, so it's quicker). */
-  function restart(box, want) {
+  function restart(box, want, profile = null) {
     clearInterval(hello);
     for (const w of waiting.values()) w.reject(new Error("Emkay restarted"));
     waiting.clear();
@@ -75,7 +77,7 @@ const EmkayBridge = (() => {
     frame = null;
     ready = false;
     lang = null;
-    start(box, want);
+    start(box, want, profile);
   }
 
   async function op(name, args = {}) {
@@ -99,6 +101,8 @@ const EmkayBridge = (() => {
     start,
     restart,
     get started() { return !!frame; },
+    /** Where Emkay's ready-made profiles are listed (emkay.ai/profiles). */
+    profiles: new URL("setups/index.json", base).href,
     /** Whether this Blocks is served from an Emkay Home (and runs its Emkay). */
     fromHouse: FROM_HOUSE,
     /** The language Emkay was asked to speak (start / restart). */
