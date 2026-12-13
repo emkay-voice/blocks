@@ -52,7 +52,7 @@ function langWord(tag) {
 
 // ------------------------------------------------------------- the project
 /** {title, author, description, langs: ["da-DK", …], lang: the one being edited} */
-let project = { title: "", author: "", description: "", langs: ["en-US"], lang: "en-US", myBlocks: [] };
+let project = { title: "", author: "", description: "", langs: ["en-US"], lang: "en-US", myBlocks: [], profile: "" };
 let MANIFEST = null;
 let ws = null;
 
@@ -81,6 +81,7 @@ function projectFile(withMedia = true) {
            ...(project.icon?.symbol ? { icon: project.icon } : {}),
            ...(project.extraFiles && Object.keys(project.extraFiles).length ? { extraFiles: project.extraFiles } : {}),
            ...(project.skillId ? { skillId: project.skillId } : {}),
+           ...(project.profile ? { profile: project.profile } : {}),
            workspace: Blockly.serialization.workspaces.save(ws) };
 }
 
@@ -297,6 +298,8 @@ function load(p) {
     // the skill's icon (#70): {symbol, colour} chosen under About the skill – none: a stand-in
     icon: p.icon && typeof p.icon === "object" && p.icon.symbol ? { symbol: String(p.icon.symbol), colour: String(p.icon.colour || "") } : null,
     ...(p.skillId ? { skillId: p.skillId } : {}),
+    // the Emkay it is tried in: one of emkay.ai's profiles, by name (emkay-voice/code#35)
+    profile: typeof p.profile === "string" && /^[a-z0-9-]{1,41}$/.test(p.profile) ? p.profile : "",
   };
   // your own blocks first: the workspace may hold them
   EB.defineMyBlocks(Blockly, python, project.myBlocks);
@@ -348,6 +351,27 @@ function renderLangs() {
   const tr = $("translate");
   tr.hidden = sameLang(project.lang, "en-US") || !project.langs.some((l) => sameLang(l, "en-US"));
 }
+
+// Which Emkay the skill is tried in (emkay-voice/code#35): Emkay as it is, or
+// one of emkay.ai's profiles – a child of 8 for the teachers, Emkay Light, a
+// demo. Kept with the project; changing it starts Emkay again with it.
+let profiles = [];
+fetch(EmkayBridge.profiles, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : {}))
+  .then((d) => { profiles = (d.setups || []).filter((p) => p.group !== "kiosk"); showProfiles(); }).catch(() => {});
+function showProfiles() {
+  const sel = $("profile");
+  sel.innerHTML = "";
+  sel.append(new Option(t("ui.profile_none"), ""));
+  for (const p of profiles) sel.append(new Option(`${p.icon || ""} ${p.name}`.trim(), p.id));
+  if (project.profile && !profiles.some((p) => p.id === project.profile)) sel.append(new Option(project.profile, project.profile));
+  sel.value = project.profile || "";
+  sel.title = t("ui.profile_hint");
+  $("profile-row").hidden = !profiles.length;
+}
+$("profile").onchange = () => {
+  project.profile = $("profile").value;
+  if (EmkayBridge.started) startEmkay();
+};
 
 $("addlang").onchange = () => {
   const tag = $("addlang").value;
@@ -492,8 +516,8 @@ function status(html, kind = "") {
 function startEmkay() {
   $("startcard")?.remove();
   live = false;
-  if (EmkayBridge.started) EmkayBridge.restart($("emkay-box"), project.lang);
-  else EmkayBridge.start($("emkay-box"), project.lang);
+  if (EmkayBridge.started) EmkayBridge.restart($("emkay-box"), project.lang, project.profile);
+  else EmkayBridge.start($("emkay-box"), project.lang, project.profile);
   status(t("ui.starting"));
 }
 $("start").onclick = startEmkay;
