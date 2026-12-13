@@ -65,8 +65,8 @@ and the issues here for the blocks to come.
   it (↻ in the category fetches them again). From the house, the names come straight from it
   (signed in on the house page), and tried here the blocks reach the house's
   home too: the Emkay next to the blocks runs your skill in the browser, but
-  asks the house for the home – the lights really go on. (Its events, *when
-  a door opens*, only on the house itself so far.)
+  asks the house for the home – the lights really go on, and *when a door
+  opens* hears the house's door.
   The home can also be on another device – the house, or a Pi by the
   router – lent to an Emkay with
   [ovos-PHAL-plugin-peers](https://github.com/emkay-voice/ovos-PHAL-plugin-peers):
