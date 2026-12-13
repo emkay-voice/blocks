@@ -337,6 +337,10 @@ python3 -m http.server 8000
 and open <http://localhost:8000>. Emkay allows a page on `localhost` to
 drive it, so *Try it* works there too.
 
+## Questions and ideas
+
+Ask, share an idea or show what you made in [Emkay Dev](https://github.com/orgs/emkay-voice/discussions/categories/emkay-dev) in Emkay's discussions – reading needs no account. Something that doesn't work goes in this repo's [issues](https://github.com/emkay-voice/blocks/issues).
+
 ## License
 
 Apache-2.0. Blockly: Apache-2.0 (`vendor/blockly/LICENSE`).
