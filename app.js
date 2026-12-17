@@ -197,6 +197,7 @@ function inject() {
     move: { scrollbars: true, drag: true, wheel: true },
   });
   ws.addChangeListener(onChange);
+  window.FacePreview?.attach(ws);   // the face you build, as you build it (facepreview.js)
   ws.registerButtonCallback("house-fetch", () => fetchHouse());
   // from the house, its names are there at once – before Emkay has started
   if (EmkayBridge.fromHouse) fetchHouse();
