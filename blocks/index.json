@@ -78,16 +78,37 @@
         "when_attention_tapped",
         "attention_clear",
         "clear_screen",
+        "keep_awake"
+      ],
+      "media": "picture"
+    },
+    {
+      "id": "page",
+      "colour": "#4f9fd6",
+      "blocks": [
+        "page",
+        "page_heading",
+        "page_text",
+        "page_big",
+        "page_picture",
+        "page_list",
+        "page_button",
+        "page_row"
+      ]
+    },
+    {
+      "id": "face",
+      "colour": "#e86fa8",
+      "blocks": [
+        "face_expression",
+        "face_steps",
         "face",
         "face_parts",
         "face_colours",
         "own_face",
-        "face_expression",
         "face_picker",
-        "face_now",
-        "keep_awake"
-      ],
-      "media": "picture"
+        "face_now"
+      ]
     },
     {
       "id": "time",

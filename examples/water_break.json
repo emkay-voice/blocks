@@ -171,7 +171,25 @@
             "next": {
              "block": {
               "type": "emkay_say",
-              "data": "{\"en-US\": \"Well done! I'll remind you again in 45 minutes.\", \"da-DK\": \"Godt gået! Jeg minder dig om det igen om 45 minutter.\", \"de-DE\": \"Gut gemacht! Ich erinnere dich in 45 Minuten wieder.\", \"nl-NL\": \"Goed gedaan! Over 45 minuten herinner ik je weer.\", \"fr-FR\": \"Bravo ! Je te le rappelle dans 45 minutes.\", \"es-ES\": \"¡Bien hecho! Te lo recuerdo otra vez en 45 minutos.\", \"it-IT\": \"Ben fatto! Te lo ricordo di nuovo tra 45 minuti.\", \"pt-BR\": \"Muito bem! Eu te lembro de novo em 45 minutos.\", \"pt-PT\": \"Muito bem! Lembro-te outra vez daqui a 45 minutos.\", \"ca-ES\": \"Molt bé! T'ho recordo d'aquí a 45 minuts.\", \"gl-ES\": \"Moi ben! Volvo lembrarcho dentro de 45 minutos.\", \"eu-ES\": \"Oso ondo! 45 minutu barru gogoraraziko dizut berriro.\"}"
+              "data": "{\"en-US\": \"Well done! I'll remind you again in 45 minutes.\", \"da-DK\": \"Godt gået! Jeg minder dig om det igen om 45 minutter.\", \"de-DE\": \"Gut gemacht! Ich erinnere dich in 45 Minuten wieder.\", \"nl-NL\": \"Goed gedaan! Over 45 minuten herinner ik je weer.\", \"fr-FR\": \"Bravo ! Je te le rappelle dans 45 minutes.\", \"es-ES\": \"¡Bien hecho! Te lo recuerdo otra vez en 45 minutos.\", \"it-IT\": \"Ben fatto! Te lo ricordo di nuovo tra 45 minuti.\", \"pt-BR\": \"Muito bem! Eu te lembro de novo em 45 minutos.\", \"pt-PT\": \"Muito bem! Lembro-te outra vez daqui a 45 minutos.\", \"ca-ES\": \"Molt bé! T'ho recordo d'aquí a 45 minuts.\", \"gl-ES\": \"Moi ben! Volvo lembrarcho dentro de 45 minutos.\", \"eu-ES\": \"Oso ondo! 45 minutu barru gogoraraziko dizut berriro.\"}",
+              "next": {
+               "block": {
+                "type": "emkay_face_expression",
+                "fields": {
+                 "NAME": "proud"
+                },
+                "inputs": {
+                 "SECS": {
+                  "shadow": {
+                   "type": "math_number",
+                   "fields": {
+                    "NUM": 2
+                   }
+                  }
+                 }
+                }
+               }
+              }
              }
             }
            }
@@ -277,7 +295,25 @@
               "next": {
                "block": {
                 "type": "emkay_say",
-                "data": "{\"en-US\": \"Well done! I'll remind you again in 45 minutes.\", \"da-DK\": \"Godt gået! Jeg minder dig om det igen om 45 minutter.\", \"de-DE\": \"Gut gemacht! Ich erinnere dich in 45 Minuten wieder.\", \"nl-NL\": \"Goed gedaan! Over 45 minuten herinner ik je weer.\", \"fr-FR\": \"Bravo ! Je te le rappelle dans 45 minutes.\", \"es-ES\": \"¡Bien hecho! Te lo recuerdo otra vez en 45 minutos.\", \"it-IT\": \"Ben fatto! Te lo ricordo di nuovo tra 45 minuti.\", \"pt-BR\": \"Muito bem! Eu te lembro de novo em 45 minutos.\", \"pt-PT\": \"Muito bem! Lembro-te outra vez daqui a 45 minutos.\", \"ca-ES\": \"Molt bé! T'ho recordo d'aquí a 45 minuts.\", \"gl-ES\": \"Moi ben! Volvo lembrarcho dentro de 45 minutos.\", \"eu-ES\": \"Oso ondo! 45 minutu barru gogoraraziko dizut berriro.\"}"
+                "data": "{\"en-US\": \"Well done! I'll remind you again in 45 minutes.\", \"da-DK\": \"Godt gået! Jeg minder dig om det igen om 45 minutter.\", \"de-DE\": \"Gut gemacht! Ich erinnere dich in 45 Minuten wieder.\", \"nl-NL\": \"Goed gedaan! Over 45 minuten herinner ik je weer.\", \"fr-FR\": \"Bravo ! Je te le rappelle dans 45 minutes.\", \"es-ES\": \"¡Bien hecho! Te lo recuerdo otra vez en 45 minutos.\", \"it-IT\": \"Ben fatto! Te lo ricordo di nuovo tra 45 minuti.\", \"pt-BR\": \"Muito bem! Eu te lembro de novo em 45 minutos.\", \"pt-PT\": \"Muito bem! Lembro-te outra vez daqui a 45 minutos.\", \"ca-ES\": \"Molt bé! T'ho recordo d'aquí a 45 minuts.\", \"gl-ES\": \"Moi ben! Volvo lembrarcho dentro de 45 minutos.\", \"eu-ES\": \"Oso ondo! 45 minutu barru gogoraraziko dizut berriro.\"}",
+                "next": {
+                 "block": {
+                  "type": "emkay_face_expression",
+                  "fields": {
+                   "NAME": "proud"
+                  },
+                  "inputs": {
+                   "SECS": {
+                    "shadow": {
+                     "type": "math_number",
+                     "fields": {
+                      "NUM": 2
+                     }
+                    }
+                   }
+                  }
+                 }
+                }
                }
               }
              }

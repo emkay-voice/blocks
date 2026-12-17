@@ -64,10 +64,28 @@
       },
       "DO": {
        "block": {
-        "type": "emkay_say",
-        "data": "{\"da-DK\": \"Mente du: hvad er klokken?\", \"en-US\": \"Did you mean: what time is it?\", \"de-DE\": \"Meintest du: wie spät ist es?\", \"nl-NL\": \"Bedoelde je: hoe laat is het?\", \"fr-FR\": \"Vouliez-vous dire : quelle heure est-il ?\", \"es-ES\": \"¿Querías decir: qué hora es?\", \"it-IT\": \"Intendevi: che ore sono?\", \"pt-BR\": \"Você quis dizer: que horas são?\", \"pt-PT\": \"Queria dizer: que horas são?\", \"ca-ES\": \"Volies dir: quina hora és?\", \"gl-ES\": \"Querías dicir: que hora é?\", \"eu-ES\": \"Hau esan nahi zenuen: zer ordu da?\"}",
+        "type": "emkay_face_expression",
         "fields": {
-         "TEXT": "Did you mean: what time is it?"
+         "NAME": "pondering"
+        },
+        "inputs": {
+         "SECS": {
+          "shadow": {
+           "type": "math_number",
+           "fields": {
+            "NUM": 2
+           }
+          }
+         }
+        },
+        "next": {
+         "block": {
+          "type": "emkay_say",
+          "data": "{\"da-DK\": \"Mente du: hvad er klokken?\", \"en-US\": \"Did you mean: what time is it?\", \"de-DE\": \"Meintest du: wie spät ist es?\", \"nl-NL\": \"Bedoelde je: hoe laat is het?\", \"fr-FR\": \"Vouliez-vous dire : quelle heure est-il ?\", \"es-ES\": \"¿Querías decir: qué hora es?\", \"it-IT\": \"Intendevi: che ore sono?\", \"pt-BR\": \"Você quis dizer: que horas são?\", \"pt-PT\": \"Queria dizer: que horas são?\", \"ca-ES\": \"Volies dir: quina hora és?\", \"gl-ES\": \"Querías dicir: que hora é?\", \"eu-ES\": \"Hau esan nahi zenuen: zer ordu da?\"}",
+          "fields": {
+           "TEXT": "Did you mean: what time is it?"
+          }
+         }
         }
        }
       }
@@ -98,10 +116,28 @@
       },
       "DO": {
        "block": {
-        "type": "emkay_say",
-        "data": "{\"da-DK\": \"Mente du: hvordan er vejret?\", \"en-US\": \"Did you mean: what's the weather like?\", \"de-DE\": \"Meintest du: wie ist das Wetter?\", \"nl-NL\": \"Bedoelde je: wat voor weer is het?\", \"fr-FR\": \"Vouliez-vous dire : quel temps fait-il ?\", \"es-ES\": \"¿Querías decir: qué tiempo hace?\", \"it-IT\": \"Intendevi: che tempo fa?\", \"pt-BR\": \"Você quis dizer: como está o tempo?\", \"pt-PT\": \"Queria dizer: como está o tempo?\", \"ca-ES\": \"Volies dir: quin temps fa?\", \"gl-ES\": \"Querías dicir: que tempo fai?\", \"eu-ES\": \"Hau esan nahi zenuen: zer eguraldi dago?\"}",
+        "type": "emkay_face_expression",
         "fields": {
-         "TEXT": "Did you mean: what's the weather like?"
+         "NAME": "pondering"
+        },
+        "inputs": {
+         "SECS": {
+          "shadow": {
+           "type": "math_number",
+           "fields": {
+            "NUM": 2
+           }
+          }
+         }
+        },
+        "next": {
+         "block": {
+          "type": "emkay_say",
+          "data": "{\"da-DK\": \"Mente du: hvordan er vejret?\", \"en-US\": \"Did you mean: what's the weather like?\", \"de-DE\": \"Meintest du: wie ist das Wetter?\", \"nl-NL\": \"Bedoelde je: wat voor weer is het?\", \"fr-FR\": \"Vouliez-vous dire : quel temps fait-il ?\", \"es-ES\": \"¿Querías decir: qué tiempo hace?\", \"it-IT\": \"Intendevi: che tempo fa?\", \"pt-BR\": \"Você quis dizer: como está o tempo?\", \"pt-PT\": \"Queria dizer: como está o tempo?\", \"ca-ES\": \"Volies dir: quin temps fa?\", \"gl-ES\": \"Querías dicir: que tempo fai?\", \"eu-ES\": \"Hau esan nahi zenuen: zer eguraldi dago?\"}",
+          "fields": {
+           "TEXT": "Did you mean: what's the weather like?"
+          }
+         }
         }
        }
       }

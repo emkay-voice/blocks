@@ -319,6 +319,24 @@
                             "data": "{\"en-US\": \"Higher!\", \"da-DK\": \"Højere!\", \"de-DE\": \"Höher!\", \"nl-NL\": \"Hoger!\", \"fr-FR\": \"Plus haut !\", \"es-ES\": \"¡Más alto!\", \"it-IT\": \"Più alto!\", \"pt-BR\": \"Mais alto!\", \"pt-PT\": \"Mais alto!\", \"ca-ES\": \"Més alt!\", \"gl-ES\": \"Máis alto!\", \"eu-ES\": \"Handiagoa!\"}",
                             "fields": {
                              "TEXT": "Higher!"
+                            },
+                            "next": {
+                             "block": {
+                              "type": "emkay_face_expression",
+                              "fields": {
+                               "NAME": "look-up"
+                              },
+                              "inputs": {
+                               "SECS": {
+                                "shadow": {
+                                 "type": "math_number",
+                                 "fields": {
+                                  "NUM": 1
+                                 }
+                                }
+                               }
+                              }
+                             }
                             }
                            }
                           },
@@ -358,6 +376,24 @@
                             "data": "{\"en-US\": \"Lower!\", \"da-DK\": \"Lavere!\", \"de-DE\": \"Niedriger!\", \"nl-NL\": \"Lager!\", \"fr-FR\": \"Plus bas !\", \"es-ES\": \"¡Más bajo!\", \"it-IT\": \"Più basso!\", \"pt-BR\": \"Mais baixo!\", \"pt-PT\": \"Mais baixo!\", \"ca-ES\": \"Més baix!\", \"gl-ES\": \"Máis baixo!\", \"eu-ES\": \"Txikiagoa!\"}",
                             "fields": {
                              "TEXT": "Lower!"
+                            },
+                            "next": {
+                             "block": {
+                              "type": "emkay_face_expression",
+                              "fields": {
+                               "NAME": "look-down"
+                              },
+                              "inputs": {
+                               "SECS": {
+                                "shadow": {
+                                 "type": "math_number",
+                                 "fields": {
+                                  "NUM": 1
+                                 }
+                                }
+                               }
+                              }
+                             }
                             }
                            }
                           }
@@ -414,6 +450,24 @@
                      "data": "{\"en-US\": \"Yes! It was {number}. You used {tries} guesses.\", \"da-DK\": \"Ja! Det var {number}. Du brugte {tries} gæt.\", \"de-DE\": \"Ja! Es war {number}. Du hast {tries} Versuche gebraucht.\", \"nl-NL\": \"Ja! Het was {number}. Je had {tries} gokken nodig.\", \"fr-FR\": \"Oui ! C'était {number}. Tu as utilisé {tries} essais.\", \"es-ES\": \"¡Sí! Era el {number}. Has usado {tries} intentos.\", \"it-IT\": \"Sì! Era {number}. Hai usato {tries} tentativi.\", \"pt-BR\": \"Sim! Era {number}. Você usou {tries} palpites.\", \"pt-PT\": \"Sim! Era {number}. Usaste {tries} tentativas.\", \"ca-ES\": \"Sí! Era el {number}. Has fet servir {tries} intents.\", \"gl-ES\": \"Si! Era o {number}. Usaches {tries} intentos.\", \"eu-ES\": \"Bai! {number} zen. {tries} aukera erabili dituzu.\"}",
                      "fields": {
                       "TEXT": "Yes! It was {number}. You used {tries} guesses."
+                     },
+                     "next": {
+                      "block": {
+                       "type": "emkay_face_expression",
+                       "fields": {
+                        "NAME": "laughing"
+                       },
+                       "inputs": {
+                        "SECS": {
+                         "shadow": {
+                          "type": "math_number",
+                          "fields": {
+                           "NUM": 3
+                          }
+                         }
+                        }
+                       }
+                      }
                      }
                     }
                    },
@@ -423,6 +477,24 @@
                      "data": "{\"en-US\": \"It was {number}. Another time!\", \"da-DK\": \"Det var {number}. En anden gang!\", \"de-DE\": \"Es war {number}. Nächstes Mal!\", \"nl-NL\": \"Het was {number}. Een andere keer!\", \"fr-FR\": \"C'était {number}. Une autre fois !\", \"es-ES\": \"Era el {number}. ¡Otra vez será!\", \"it-IT\": \"Era {number}. Sarà per un'altra volta!\", \"pt-BR\": \"Era {number}. Fica para a próxima!\", \"pt-PT\": \"Era {number}. Fica para a próxima!\", \"ca-ES\": \"Era el {number}. Una altra vegada serà!\", \"gl-ES\": \"Era o {number}. Outra vez será!\", \"eu-ES\": \"{number} zen. Beste batean izango da!\"}",
                      "fields": {
                       "TEXT": "It was {number}. Another time!"
+                     },
+                     "next": {
+                      "block": {
+                       "type": "emkay_face_expression",
+                       "fields": {
+                        "NAME": "sad"
+                       },
+                       "inputs": {
+                        "SECS": {
+                         "shadow": {
+                          "type": "math_number",
+                          "fields": {
+                           "NUM": 2
+                          }
+                         }
+                        }
+                       }
+                      }
                      }
                     }
                    }

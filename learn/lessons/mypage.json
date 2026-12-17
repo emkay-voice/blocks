@@ -1,0 +1,274 @@
+{
+ "learnLesson": 1,
+ "id": "mypage",
+ "track": "blocks",
+ "icon": "🖼️",
+ "langs": [
+  "da-DK",
+  "en-US",
+  "de-DE",
+  "sv-SE",
+  "nb-NO",
+  "nl-NL",
+  "fr-FR",
+  "es-ES",
+  "it-IT",
+  "pt-PT",
+  "pt-BR",
+  "ca-ES",
+  "gl-ES",
+  "eu-ES"
+ ],
+ "toolbox": [
+  "when_said",
+  "sentence",
+  "say",
+  "page",
+  "page_heading",
+  "page_text",
+  "page_big",
+  "page_button"
+ ],
+ "start": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "emkay_when_said",
+     "x": 40,
+     "y": 40,
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "@show"
+       }
+      },
+      "DO": {
+       "block": {
+        "type": "emkay_say",
+        "data": "@shown"
+       }
+      }
+     }
+    }
+   ]
+  }
+ },
+ "tests": [
+  {
+   "id": "answers",
+   "say": "@show",
+   "expect": {
+    "contains": "@shown_word"
+   },
+   "fail": "fail_answers",
+   "fail_nobody": "fail_nobody"
+  },
+  {
+   "id": "page",
+   "blocks": {
+    "has": {
+     "block": "page",
+     "in": "when_said"
+    }
+   },
+   "fail": "fail_page"
+  },
+  {
+   "id": "heading",
+   "blocks": {
+    "has": {
+     "block": "page_heading",
+     "in": "page"
+    }
+   },
+   "fail": "fail_heading"
+  },
+  {
+   "id": "button",
+   "blocks": {
+    "has": {
+     "block": "page_button",
+     "in": "page"
+    }
+   },
+   "fail": "fail_button"
+  }
+ ],
+ "mistakes": [],
+ "hints": [
+  "hint_1",
+  "hint_2",
+  "hint_3"
+ ],
+ "model": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "emkay_when_said",
+     "x": 40,
+     "y": 40,
+     "inputs": {
+      "SENTENCES": {
+       "block": {
+        "type": "emkay_sentence",
+        "data": "@show"
+       }
+      },
+      "DO": {
+       "block": {
+        "type": "emkay_say",
+        "data": "@shown",
+        "next": {
+         "block": {
+          "type": "emkay_page",
+          "inputs": {
+           "PARTS": {
+            "block": {
+             "type": "emkay_page_heading",
+             "data": "@heading",
+             "next": {
+              "block": {
+               "type": "emkay_page_button",
+               "data": "@show"
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   ]
+  }
+ },
+ "wrong": [
+  {
+   "why": "no page",
+   "feedback": "fail_page",
+   "blocks": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "emkay_when_said",
+       "x": 40,
+       "y": 40,
+       "inputs": {
+        "SENTENCES": {
+         "block": {
+          "type": "emkay_sentence",
+          "data": "@show"
+         }
+        },
+        "DO": {
+         "block": {
+          "type": "emkay_say",
+          "data": "@shown"
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "why": "no button",
+   "feedback": "fail_button",
+   "blocks": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "emkay_when_said",
+       "x": 40,
+       "y": 40,
+       "inputs": {
+        "SENTENCES": {
+         "block": {
+          "type": "emkay_sentence",
+          "data": "@show"
+         }
+        },
+        "DO": {
+         "block": {
+          "type": "emkay_say",
+          "data": "@shown",
+          "next": {
+           "block": {
+            "type": "emkay_page",
+            "inputs": {
+             "PARTS": {
+              "block": {
+               "type": "emkay_page_heading",
+               "data": "@heading"
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "why": "the button is not on the page",
+   "feedback": "fail_button",
+   "blocks": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "emkay_when_said",
+       "x": 40,
+       "y": 40,
+       "inputs": {
+        "SENTENCES": {
+         "block": {
+          "type": "emkay_sentence",
+          "data": "@show"
+         }
+        },
+        "DO": {
+         "block": {
+          "type": "emkay_say",
+          "data": "@shown",
+          "next": {
+           "block": {
+            "type": "emkay_page",
+            "inputs": {
+             "PARTS": {
+              "block": {
+               "type": "emkay_page_heading",
+               "data": "@heading"
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      {
+       "type": "emkay_page_button",
+       "data": "@show",
+       "x": 400,
+       "y": 40
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

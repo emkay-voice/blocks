@@ -71,20 +71,72 @@
         "data": "{\"da-DK\": \"Okay, jeg siger til om fem minutter.\", \"en-US\": \"Okay, I'll tell you in five minutes.\", \"de-DE\": \"Okay, ich sage dir in fünf Minuten Bescheid.\", \"nl-NL\": \"Oké, ik zeg het je over vijf minuten.\", \"fr-FR\": \"D'accord, je te préviens dans cinq minutes.\", \"es-ES\": \"Vale, te aviso en cinco minutos.\", \"it-IT\": \"Va bene, ti avviso tra cinque minuti.\", \"pt-BR\": \"Certo, eu te aviso em cinco minutos.\", \"pt-PT\": \"Está bem, aviso-te daqui a cinco minutos.\", \"ca-ES\": \"D'acord, t'aviso d'aquí a cinc minuts.\", \"gl-ES\": \"Vale, aviso dentro de cinco minutos.\", \"eu-ES\": \"Ados, bost minutu barru abisatuko dizut.\"}",
         "next": {
          "block": {
-          "type": "emkay_in_minutes",
+          "type": "emkay_show_countdown",
+          "fields": {
+           "UNIT": "60"
+          },
           "inputs": {
-           "MINUTES": {
+           "AMOUNT": {
             "shadow": {
              "type": "math_number",
              "fields": {
               "NUM": 5
              }
             }
-           },
-           "DO": {
-            "block": {
-             "type": "emkay_say",
-             "data": "{\"da-DK\": \"Æggene er færdige!\", \"en-US\": \"The eggs are done!\", \"de-DE\": \"Die Eier sind fertig!\", \"nl-NL\": \"De eieren zijn klaar!\", \"fr-FR\": \"Les œufs sont prêts !\", \"es-ES\": \"¡Los huevos están listos!\", \"it-IT\": \"Le uova sono pronte!\", \"pt-BR\": \"Os ovos estão prontos!\", \"pt-PT\": \"Os ovos estão prontos!\", \"ca-ES\": \"Els ous ja estan fets!\", \"gl-ES\": \"Os ovos están feitos!\", \"eu-ES\": \"Arrautzak prest daude!\"}"
+           }
+          },
+          "next": {
+           "block": {
+            "type": "emkay_in_minutes",
+            "inputs": {
+             "MINUTES": {
+              "shadow": {
+               "type": "math_number",
+               "fields": {
+                "NUM": 5
+               }
+              }
+             },
+             "DO": {
+              "block": {
+               "type": "emkay_face_expression",
+               "fields": {
+                "NAME": "surprised"
+               },
+               "inputs": {
+                "SECS": {
+                 "shadow": {
+                  "type": "math_number",
+                  "fields": {
+                   "NUM": 2
+                  }
+                 }
+                }
+               },
+               "next": {
+                "block": {
+                 "type": "emkay_page",
+                 "inputs": {
+                  "PARTS": {
+                   "block": {
+                    "type": "emkay_page_heading",
+                    "data": "{\"da-DK\": \"Æggene er færdige! 🥚\", \"en-US\": \"The eggs are done! 🥚\", \"de-DE\": \"Die Eier sind fertig! 🥚\", \"nl-NL\": \"De eieren zijn klaar! 🥚\", \"fr-FR\": \"Les œufs sont prêts ! 🥚\", \"es-ES\": \"¡Los huevos están listos! 🥚\", \"it-IT\": \"Le uova sono pronte! 🥚\", \"pt-BR\": \"Os ovos estão prontos! 🥚\", \"pt-PT\": \"Os ovos estão prontos! 🥚\", \"ca-ES\": \"Els ous ja estan fets! 🥚\", \"gl-ES\": \"Os ovos están feitos! 🥚\", \"eu-ES\": \"Arrautzak prest daude! 🥚\"}",
+                    "fields": {
+                     "TEXT": "The eggs are done! 🥚"
+                    }
+                   }
+                  }
+                 },
+                 "next": {
+                  "block": {
+                   "type": "emkay_say",
+                   "data": "{\"da-DK\": \"Æggene er færdige!\", \"en-US\": \"The eggs are done!\", \"de-DE\": \"Die Eier sind fertig!\", \"nl-NL\": \"De eieren zijn klaar!\", \"fr-FR\": \"Les œufs sont prêts !\", \"es-ES\": \"¡Los huevos están listos!\", \"it-IT\": \"Le uova sono pronte!\", \"pt-BR\": \"Os ovos estão prontos!\", \"pt-PT\": \"Os ovos estão prontos!\", \"ca-ES\": \"Els ous ja estan fets!\", \"gl-ES\": \"Os ovos están feitos!\", \"eu-ES\": \"Arrautzak prest daude!\"}"
+                  }
+                 }
+                }
+               }
+              }
+             }
             }
            }
           }

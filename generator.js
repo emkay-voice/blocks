@@ -80,7 +80,9 @@
   const SCREEN = new Set(["show_text", "show_picture", "show_emoji", "own_picture", "show_list", "show_titled", "show_table",
     "show_done", "show_busy", "show_countdown", "show_clock", "attention", "when_attention_tapped", "attention_clear",
     "clear_screen", "face", "own_face", "camera_show", "when_sensor", "sensor", "volume_set", "volume_change", "volume",
-    "ask", "ask_choice", "when_emkay", "face_expression", "keep_awake", "when_note_played"].map((s) => `emkay_${s}`));
+    "ask", "ask_choice", "when_emkay", "face_expression", "keep_awake", "when_note_played", "face_parts", "face_colours",
+    "face_steps", "face_picker", "face_now", "page", "page_heading", "page_text", "page_big", "page_picture", "page_list",
+    "page_button", "page_row"].map((s) => `emkay_${s}`));
   const SPEAKS = new Set(["say", "say_one_of", "spelled", "pause", "sing", "note", "drum", "sound", "own_sound", "jam",
     "say_speed", "background_music", "teacher_start"]
     .map((s) => `emkay_${s}`));
