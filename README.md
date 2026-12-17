@@ -25,11 +25,22 @@ and the issues here for the blocks to come.
   "tell me a story", "read" and a title, pause and continue. They mix: one
   skill can have all of them.
 - **The screen, the face and sound** – a picture from a little gallery, a
-  list, *back to the face*; *Emkay's face* gives Emkay another face – a robot,
-  a Mark 1, LED eyes – and puts its own back after (Visage, `visage.face.set`).
-  *Emkay's eyes … mouth …* builds a face from parts, *colour Emkay's eyes*
-  gives it colours of your own, *let me choose Emkay's face* opens Visage's
-  face picker, and *Emkay's face now* says which face it has.
+  list, *back to the face*.
+  **Page** builds a screen of your own: *show a page with* a heading, a text,
+  something big, a picture, a list, buttons and parts side by side. It goes to
+  the screen as data ([ovos-page/1](https://github.com/emkay-voice/ovos-gui-web/blob/main/docs/PAGES.md),
+  `SYSTEM_page`), so no code runs there; a tap on a button is as if its words
+  were said, so a *When someone says* answers it. A screen that doesn't know
+  pages shows the heading and the texts.
+  **Face** has Emkay's expressions – *Emkay looks happy / laughs / winks /
+  sings / yawns … for … seconds*, every one the screen
+  ([ovos-gui-web](https://github.com/emkay-voice/ovos-gui-web)) draws – and
+  *Emkay does these expressions, one after the other* for an expression of
+  your own, made of steps (`ovos.face.expression`). *Emkay's face* gives Emkay
+  another face – a robot, a Mark 1, LED eyes – and puts its own back after
+  (`ovos.face.set`). *Emkay's eyes … mouth …* builds a face from parts,
+  *colour Emkay's eyes* gives it colours of your own, *let me choose Emkay's
+  face* opens the face picker, and *Emkay's face now* says which face it has.
   ♪ notes on an instrument, 🥁 drums and 🔔 sounds play on Emkay's synth
   ([ovos-phal-plugin-midi](https://github.com/emkay-voice/ovos-phal-plugin-midi),
   `ovos.midi.events`), so a skill carries no sound files. 🎤 *sing* asks the
@@ -141,8 +152,7 @@ and the issues here for the blocks to come.
   is played* on a MIDI keyboard. *What the house's assistant says to …*
   asks the house's language model (a persona lent with peers). *Say …
   slowly / fast* (SSML `<prosody>`, plain for a voice that can't),
-  *Emkay blinks / looks surprised / sleepy* (Visage) and *keep the screen
-  on*. [#72](https://github.com/emkay-voice/blocks/issues/72)
+  *keep the screen on*. [#72](https://github.com/emkay-voice/blocks/issues/72)
 - **Built on [Blockly](https://blockly.com)** (Apache-2.0, Raspberry Pi
   Foundation), vendored in `vendor/blockly/` – nothing is loaded from
   anyone else.
@@ -249,7 +259,7 @@ and the issues here for the blocks to come.
 
 **Examples** in all twelve of Emkay's languages – a counter, a dice, an egg
 timer, good morning, a quiz, guess the number, music, faces and pictures, your own answers, *Did you mean …?*,
-your own radio, bedtime stories, the house – and CI loads every one in ovos-workshop and makes it answer, in
+your own radio, bedtime stories, the house – most of them with a face and a page of their own – and CI loads every one in ovos-workshop and makes it answer, in
 every language, on every push.
 
 Emkay Blocks is one of the two ways of [Emkay Dev](https://dev.emkay.ai) –

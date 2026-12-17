@@ -70,17 +70,16 @@
         },
         "next": {
          "block": {
-          "type": "emkay_note",
+          "type": "emkay_face_expression",
           "fields": {
-           "NOTE": "60",
-           "INSTR": "10"
+           "NAME": "singing"
           },
           "inputs": {
            "SECS": {
-            "block": {
+            "shadow": {
              "type": "math_number",
              "fields": {
-              "NUM": 0.4
+              "NUM": 8
              }
             }
            }
@@ -106,7 +105,7 @@
              "block": {
               "type": "emkay_note",
               "fields": {
-               "NOTE": "67",
+               "NOTE": "60",
                "INSTR": "10"
               },
               "inputs": {
@@ -140,7 +139,7 @@
                  "block": {
                   "type": "emkay_note",
                   "fields": {
-                   "NOTE": "69",
+                   "NOTE": "67",
                    "INSTR": "10"
                   },
                   "inputs": {
@@ -174,7 +173,7 @@
                      "block": {
                       "type": "emkay_note",
                       "fields": {
-                       "NOTE": "67",
+                       "NOTE": "69",
                        "INSTR": "10"
                       },
                       "inputs": {
@@ -182,7 +181,7 @@
                         "block": {
                          "type": "math_number",
                          "fields": {
-                          "NUM": 0.8
+                          "NUM": 0.4
                          }
                         }
                        }
@@ -191,7 +190,7 @@
                        "block": {
                         "type": "emkay_note",
                         "fields": {
-                         "NOTE": "65",
+                         "NOTE": "67",
                          "INSTR": "10"
                         },
                         "inputs": {
@@ -199,7 +198,7 @@
                           "block": {
                            "type": "math_number",
                            "fields": {
-                            "NUM": 0.4
+                            "NUM": 0.8
                            }
                           }
                          }
@@ -225,7 +224,7 @@
                            "block": {
                             "type": "emkay_note",
                             "fields": {
-                             "NOTE": "64",
+                             "NOTE": "65",
                              "INSTR": "10"
                             },
                             "inputs": {
@@ -259,7 +258,7 @@
                                "block": {
                                 "type": "emkay_note",
                                 "fields": {
-                                 "NOTE": "62",
+                                 "NOTE": "64",
                                  "INSTR": "10"
                                 },
                                 "inputs": {
@@ -293,7 +292,7 @@
                                    "block": {
                                     "type": "emkay_note",
                                     "fields": {
-                                     "NOTE": "60",
+                                     "NOTE": "62",
                                      "INSTR": "10"
                                     },
                                     "inputs": {
@@ -301,7 +300,26 @@
                                       "block": {
                                        "type": "math_number",
                                        "fields": {
-                                        "NUM": 0.8
+                                        "NUM": 0.4
+                                       }
+                                      }
+                                     }
+                                    },
+                                    "next": {
+                                     "block": {
+                                      "type": "emkay_note",
+                                      "fields": {
+                                       "NOTE": "60",
+                                       "INSTR": "10"
+                                      },
+                                      "inputs": {
+                                       "SECS": {
+                                        "block": {
+                                         "type": "math_number",
+                                         "fields": {
+                                          "NUM": 0.8
+                                         }
+                                        }
                                        }
                                       }
                                      }
@@ -432,10 +450,28 @@
         },
         "next": {
          "block": {
-          "type": "emkay_say",
-          "data": "{\"en-US\": \"Hooray! Well done!\", \"da-DK\": \"Hurra! Godt gået!\", \"de-DE\": \"Hurra! Gut gemacht!\", \"nl-NL\": \"Hoera! Goed gedaan!\", \"fr-FR\": \"Hourra ! Bravo !\", \"es-ES\": \"¡Hurra! ¡Bien hecho!\", \"it-IT\": \"Evviva! Ben fatto!\", \"pt-BR\": \"Viva! Muito bem!\", \"pt-PT\": \"Viva! Muito bem!\", \"ca-ES\": \"Visca! Molt bé!\", \"gl-ES\": \"Viva! Moi ben!\", \"eu-ES\": \"Hurra! Oso ondo!\"}",
+          "type": "emkay_face_expression",
           "fields": {
-           "TEXT": "Hooray! Well done!"
+           "NAME": "laughing"
+          },
+          "inputs": {
+           "SECS": {
+            "shadow": {
+             "type": "math_number",
+             "fields": {
+              "NUM": 3
+             }
+            }
+           }
+          },
+          "next": {
+           "block": {
+            "type": "emkay_say",
+            "data": "{\"en-US\": \"Hooray! Well done!\", \"da-DK\": \"Hurra! Godt gået!\", \"de-DE\": \"Hurra! Gut gemacht!\", \"nl-NL\": \"Hoera! Goed gedaan!\", \"fr-FR\": \"Hourra ! Bravo !\", \"es-ES\": \"¡Hurra! ¡Bien hecho!\", \"it-IT\": \"Evviva! Ben fatto!\", \"pt-BR\": \"Viva! Muito bem!\", \"pt-PT\": \"Viva! Muito bem!\", \"ca-ES\": \"Visca! Molt bé!\", \"gl-ES\": \"Viva! Moi ben!\", \"eu-ES\": \"Hurra! Oso ondo!\"}",
+            "fields": {
+             "TEXT": "Hooray! Well done!"
+            }
+           }
           }
          }
         }
@@ -466,9 +502,27 @@
         },
         "next": {
          "block": {
-          "type": "emkay_jam",
+          "type": "emkay_face_expression",
           "fields": {
-           "JAM": ""
+           "NAME": "happy"
+          },
+          "inputs": {
+           "SECS": {
+            "shadow": {
+             "type": "math_number",
+             "fields": {
+              "NUM": 3
+             }
+            }
+           }
+          },
+          "next": {
+           "block": {
+            "type": "emkay_jam",
+            "fields": {
+             "JAM": ""
+            }
+           }
           }
          }
         }
@@ -495,10 +549,28 @@
         "type": "emkay_stop_music",
         "next": {
          "block": {
-          "type": "emkay_say",
-          "data": "{\"en-US\": \"All right, quiet now.\", \"da-DK\": \"Okay, nu er der stille.\", \"de-DE\": \"Gut, jetzt ist Ruhe.\", \"nl-NL\": \"Goed, nu is het stil.\", \"fr-FR\": \"D'accord, silence.\", \"es-ES\": \"Vale, ahora silencio.\", \"it-IT\": \"Va bene, silenzio.\", \"pt-BR\": \"Tá bom, silêncio.\", \"pt-PT\": \"Está bem, silêncio.\", \"ca-ES\": \"D'acord, silenci.\", \"gl-ES\": \"Vale, silencio.\", \"eu-ES\": \"Ados, isilik orain.\"}",
+          "type": "emkay_face_expression",
           "fields": {
-           "TEXT": "All right, quiet now."
+           "NAME": "tired"
+          },
+          "inputs": {
+           "SECS": {
+            "shadow": {
+             "type": "math_number",
+             "fields": {
+              "NUM": 3
+             }
+            }
+           }
+          },
+          "next": {
+           "block": {
+            "type": "emkay_say",
+            "data": "{\"en-US\": \"All right, quiet now.\", \"da-DK\": \"Okay, nu er der stille.\", \"de-DE\": \"Gut, jetzt ist Ruhe.\", \"nl-NL\": \"Goed, nu is het stil.\", \"fr-FR\": \"D'accord, silence.\", \"es-ES\": \"Vale, ahora silencio.\", \"it-IT\": \"Va bene, silenzio.\", \"pt-BR\": \"Tá bom, silêncio.\", \"pt-PT\": \"Está bem, silêncio.\", \"ca-ES\": \"D'acord, silenci.\", \"gl-ES\": \"Vale, silencio.\", \"eu-ES\": \"Ados, isilik orain.\"}",
+            "fields": {
+             "TEXT": "All right, quiet now."
+            }
+           }
           }
          }
         }

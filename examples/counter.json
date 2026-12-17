@@ -103,14 +103,31 @@
           "data": "{\"da-DK\": \"Nu er vi på {count}\", \"en-US\": \"Now we are at {count}\", \"de-DE\": \"Jetzt sind wir bei {count}\", \"nl-NL\": \"Nu zijn we bij {count}\", \"fr-FR\": \"Nous en sommes à {count}\", \"es-ES\": \"Ya vamos por {count}\", \"it-IT\": \"Ora siamo a {count}\", \"pt-BR\": \"Agora estamos em {count}\", \"pt-PT\": \"Agora vamos em {count}\", \"ca-ES\": \"Ara som a {count}\", \"gl-ES\": \"Agora imos en {count}\", \"eu-ES\": \"Orain: {count}\"}",
           "next": {
            "block": {
-            "type": "emkay_show_text",
+            "type": "emkay_page",
             "inputs": {
-             "VALUE": {
+             "PARTS": {
               "block": {
-               "type": "variables_get",
+               "type": "emkay_page_big",
+               "data": "{\"en-US\": \"{count}\", \"da-DK\": \"{count}\", \"de-DE\": \"{count}\", \"nl-NL\": \"{count}\", \"fr-FR\": \"{count}\", \"es-ES\": \"{count}\", \"it-IT\": \"{count}\", \"pt-BR\": \"{count}\", \"pt-PT\": \"{count}\", \"ca-ES\": \"{count}\", \"gl-ES\": \"{count}\", \"eu-ES\": \"{count}\"}",
                "fields": {
-                "VAR": {
-                 "id": "v_count"
+                "TEXT": "{count}"
+               },
+               "next": {
+                "block": {
+                 "type": "emkay_page_button",
+                 "data": "{\"da-DK\": \"En til\", \"en-US\": \"One more\", \"de-DE\": \"Noch eins\", \"nl-NL\": \"Nog een\", \"fr-FR\": \"Encore un\", \"es-ES\": \"Uno más\", \"it-IT\": \"Ancora uno\", \"pt-BR\": \"Mais um\", \"pt-PT\": \"Mais um\", \"ca-ES\": \"Un més\", \"gl-ES\": \"Un máis\", \"eu-ES\": \"Bat gehiago\"}",
+                 "fields": {
+                  "TEXT": "One more"
+                 },
+                 "next": {
+                  "block": {
+                   "type": "emkay_page_button",
+                   "data": "{\"da-DK\": \"Nulstil tælleren\", \"en-US\": \"Reset the counter\", \"de-DE\": \"Fang von vorne an\", \"nl-NL\": \"Begin opnieuw\", \"fr-FR\": \"Recommence\", \"es-ES\": \"Empieza de nuevo\", \"it-IT\": \"Ricomincia\", \"pt-BR\": \"Comece de novo\", \"pt-PT\": \"Começa de novo\", \"ca-ES\": \"Torna a començar\", \"gl-ES\": \"Comeza de novo\", \"eu-ES\": \"Hasi berriro\"}",
+                   "fields": {
+                    "TEXT": "Reset the counter"
+                   }
+                  }
+                 }
                 }
                }
               }
