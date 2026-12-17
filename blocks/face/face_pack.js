@@ -10,7 +10,7 @@
   const COLOURS = ["red", "orange", "yellow", "green", "turquoise", "blue", "purple", "pink", "white"];
   const HEX = { red: "#FF4040", orange: "#FF9A2E", yellow: "#FFE14A", green: "#4CDB6A", turquoise: "#2EE6D6",
     blue: "#4A9BFF", purple: "#A970FF", pink: "#FF6FC8", white: "#F2F2F2" };
-  const slug = (s) => String(s || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
+  const slug = (s) => String(s || "").toLowerCase().replace(/æ/g, "ae").replace(/ø/g, "oe").replace(/å/g, "aa").normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "my-face";
   const darker = (hex) => "#" + [1, 3, 5].map((i) => Math.floor(parseInt(hex.slice(i, i + 2), 16) * 2 / 5)
     .toString(16).padStart(2, "0")).join("").toUpperCase();
