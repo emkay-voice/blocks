@@ -89,6 +89,8 @@
         "page",
         "page_heading",
         "page_text",
+        "page_markdown",
+        "markdown_line",
         "page_big",
         "page_picture",
         "page_list",

@@ -27,7 +27,9 @@ and the issues here for the blocks to come.
 - **The screen, the face and sound** – a picture from a little gallery, a
   list, *back to the face*.
   **Page** builds a screen of your own: *show a page with* a heading, a text,
-  something big, a picture, a list, buttons and parts side by side. It goes to
+  something big, a picture, a list, buttons, parts side by side, and
+  **markdown** – a line a block: `#` for a heading, `-` for a list, `**bold**`,
+  `*italic*`, `|` for a table, drawn safely, never as HTML. It goes to
   the screen as data ([ovos-page/1](https://github.com/emkay-voice/ovos-gui-web/blob/main/docs/PAGES.md),
   `SYSTEM_page`), so no code runs there; a tap on a button is as if its words
   were said, so a *When someone says* answers it. A screen that doesn't know
