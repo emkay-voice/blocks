@@ -81,7 +81,7 @@
     "show_done", "show_busy", "show_countdown", "show_clock", "attention", "when_attention_tapped", "attention_clear",
     "clear_screen", "face", "own_face", "camera_show", "when_sensor", "sensor", "volume_set", "volume_change", "volume",
     "ask", "ask_choice", "when_emkay", "face_expression", "keep_awake", "when_note_played", "face_parts", "face_colours",
-    "face_steps", "face_picker", "face_now", "page", "page_heading", "page_text", "page_big", "page_picture", "page_list",
+    "face_steps", "face_picker", "face_now", "face_mine", "page", "page_heading", "page_text", "page_big", "page_picture", "page_list",
     "page_button", "page_row"].map((s) => `emkay_${s}`));
   const SPEAKS = new Set(["say", "say_one_of", "spelled", "pause", "sing", "note", "drum", "sound", "own_sound", "jam",
     "say_speed", "background_music", "teacher_start"]
@@ -328,6 +328,12 @@
         break;
       }
     }
+    // *give Emkay my face* names one of the skill's own faces (*my own face*), or it can't be found
+    const faces = new Set(workspace.getAllBlocks(false).filter((b) => b.type === "emkay_face_pack" && b.isEnabled())
+      .map((b) => EB.facePackSlug(b.getFieldValue("NAME"))));
+    if (workspace.getAllBlocks(false).some((b) => b.type === "emkay_face_mine" && b.isEnabled() && !faces.has(EB.facePackSlug(b.getFieldValue("NAME"))))) {
+      problems.push({ key: "ui.problem.face_missing" });
+    }
     // your own pictures and sounds (#2, #3): text, base64, so every way a skill travels keeps them
     for (const m of project.media || []) {
       if (m.data) pkg[`media/${m.name}.b64`] = String(m.data).replace(/(.{76})/g, "$1\n").replace(/\n?$/, "\n");
@@ -465,7 +471,7 @@ dependencies = [
 packages = ["${n.module}"]
 
 [tool.setuptools.package-data]
-${n.module} = ["locale/**/*"]
+${n.module} = ["locale/**/*", "media/*", "faces/*", "*.json"]
 `;
   }
 

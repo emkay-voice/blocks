@@ -103,6 +103,8 @@
         "face_expression",
         "face_steps",
         "face",
+        "face_pack",
+        "face_mine",
         "face_parts",
         "face_colours",
         "own_face",

@@ -36,7 +36,12 @@ and the issues here for the blocks to come.
   sings / yawns … for … seconds*, every one the screen
   ([ovos-gui-web](https://github.com/emkay-voice/ovos-gui-web)) draws – and
   *Emkay does these expressions, one after the other* for an expression of
-  your own, made of steps (`ovos.face.expression`). *Emkay's face* gives Emkay
+  your own, made of steps (`ovos.face.expression`). *My own face* makes a face of
+  your own – eyes, mouth and colours – kept in the skill as a face pack
+  (`faces/<name>.json`, [ovos-face/1](https://github.com/emkay-voice/ovos-gui-web/blob/main/docs/FACE_PACKS.md),
+  data, not code), and you see it over the blocks while you build it, drawn by
+  ovos-gui-web itself (`vendor/ovos-gui-web`, `tools/vendor_gui_web.sh`).
+  *Give Emkay my face* puts it on. *Emkay's face* gives Emkay
   another face – a robot, a Mark 1, LED eyes – and puts its own back after
   (`ovos.face.set`). *Emkay's eyes … mouth …* builds a face from parts,
   *colour Emkay's eyes* gives it colours of your own, *let me choose Emkay's
