@@ -415,6 +415,8 @@
     files[".gitignore"] = "__pycache__/\n*.egg-info/\nbuild/\ndist/\n";
     // VS Code (and vscode.dev) offers Emkay Code when the folder is opened
     files[".vscode/extensions.json"] = JSON.stringify({ recommendations: ["emkay-voice.emkay-code"] }, null, 2) + "\n";
+    const bus = busYaml(files);
+    if (bus) files["docs/bus.yaml"] = bus;
     for (const lang of langs) {
       // golden utterances: the first two sentences of each; one with a {placeholder} can't be one
       let rows = intents.flatMap((i) => i.lines[lang].filter((u) => !/[{}]/.test(u)).slice(0, 2).map((u) =>
@@ -430,6 +432,69 @@
     }
     return { ...n, files, package: pkg, requirements, problems, readme: madeReadme, sections, place: place(workspace),
              intents: intents.map((i) => ({ name: i.name, lines: i.lines })) };
+  }
+
+  /**
+   * docs/bus.yaml (emkay-voice/design guide/bus.md, blocks#105): the bus messages the skill's Python sends
+   * and hears, each said with the docstring of the function it is in – the blocks' own words ("""Set the
+   * volume, 0 to 100 percent."""). Read from the made Python, so a block of your own counts too; nothing
+   * when the skill doesn't use the bus. The technical manual checks it against the code every night.
+   */
+  const BUS_PROPER = /^(Emkay|OVOS|OpenVoiceOS|Home Assistant|Mycroft|Blocks|My Emkay|GitHub|HiveMind)\b/;
+  function busText(doc) {
+    let t = String(doc || "").trim().replace(/\.$/, "");
+    if (t && !BUS_PROPER.test(t) && !/^[A-Z][A-Z0-9]/.test(t)) t = t[0].toLowerCase() + t.slice(1);
+    return t;
+  }
+  function busYaml(files) {
+    const emits = {}, listens = {}, docs = {};
+    const pys = Object.entries(files).filter(([p]) => p.endsWith(".py") && !p.startsWith("test/"));
+    // every function's docstring, by name (the handlers add_event names)
+    for (const [, text] of pys) {
+      for (const m of text.matchAll(/def (\w+)\([^)]*\)[^:]*:\s*\n\s*(?:r?"""|''\')([^\n]*?)(?:"""|''\'|\n)/g)) docs[m[1]] = m[2];
+    }
+    for (const [, text] of pys) {
+      const stack = [];   // [indent, docstring] of the functions we are in
+      let last = null;    // the message last made, for a wait_for_response(asked, …) of it
+      const lines = text.split("\n");
+      lines.forEach((line, i) => {
+        const indent = line.search(/\S/);
+        if (indent < 0) return;
+        while (stack.length && indent <= stack[stack.length - 1][0]) stack.pop();
+        const def = line.match(/^\s*(?:async\s+)?def (\w+)\(/);
+        if (def) { stack.push([indent, docs[def[1]] || ""]); last = null; return; }
+        const where = busText([...stack].reverse().map(([, d]) => d).find(Boolean));
+        // sent: Message("x"), message.reply("x"), message.forward("x") – an f-string's {…} stays, as a pattern
+        for (const m of line.matchAll(/(?:\bMessage|\.reply|\.forward)\(\s*f?"([^"]+)"/g)) {
+          emits[m[1]] = emits[m[1]] || { when: where };
+          last = m[1];
+        }
+        // waited for: wait_for_response(<the message>, "y") – y, else <the message>.response
+        for (const m of line.matchAll(/wait_for_response\(\s*(?:Message\(\s*f?"([^"]+)"[^)]*\)|\w+)\s*(?:,\s*f?"([^"]+)")?/g)) {
+          const asked = m[1] || last;
+          const reply = m[2] || (asked && `${asked}.response`);
+          if (!reply) continue;
+          if (asked && emits[asked]) emits[asked].reply = reply;
+          listens[reply] = listens[reply] || { does: asked ? `the answer to ${asked}` : where };
+        }
+        for (const m of line.matchAll(/(?:add_event|bus\.on|bus\.once)\(\s*f?"([^"]+)"\s*,\s*(?:self\.)?(\w+)?/g)) {
+          // a "when …" block's handler has no docstring, but its add_event line says what it is about
+          const about = (line.match(/#\s*(.+)$/) || [])[1];
+          listens[m[1]] = listens[m[1]] || { does: busText(docs[m[2]]) || (about ? `the skill's "when …" blocks run – ${about.trim()}` : where) };
+        }
+      });
+    }
+    const names = [...Object.keys(emits), ...Object.keys(listens)];
+    if (!names.length) return null;
+    const q = (v) => JSON.stringify(v);
+    const side = (all, key, fallback) => Object.keys(all).sort().flatMap((m) => [
+      `  ${q(m)}:`, `    ${key}: ${q(all[m][key] || fallback)}`, ...(all[m].reply ? [`    reply: ${q(all[m].reply)}`] : [])]);
+    return ["# The bus messages this skill sends and hears – made by Emkay Blocks from the skill's blocks,",
+      "# read by the Emkay technical manual (emkay.ai/technical-manual).",
+      "# Format: github.com/emkay-voice/design/blob/main/guide/bus.md", "",
+      "emits:", ...(Object.keys(emits).length ? side(emits, "when", "a block in the skill sends it") : ["  {}"]), "",
+      "listens:", ...(Object.keys(listens).length ? side(listens, "does", "a block in the skill reacts to it") : ["  {}"]), ""]
+      .join("\n").replace("emits:\n  {}", "emits: {}").replace("listens:\n  {}", "listens: {}");
   }
 
   /** About the skill in one language: {name, description, examples: [lines]} (project.about). */
