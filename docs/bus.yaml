@@ -1,0 +1,59 @@
+# The bus messages this repo sends and hears – read by the Emkay technical manual
+# (emkay.ai/technical-manual), format: github.com/emkay-voice/design/blob/main/guide/bus.md
+
+emits:
+  ovos.alerts.cancel_alarm:
+    when: 'a button on the dev Emkay''s screen: cancel the alarm'
+  ovos.alerts.cancel_timer:
+    when: 'a button on the dev Emkay''s screen: cancel the timer'
+  ovos.alerts.snooze_alarm:
+    when: 'a button on the dev Emkay''s screen: snooze the alarm'
+  repeat.toggle:
+    when: 'a player button on the dev Emkay''s screen: repeat on/off'
+  shuffle.toggle:
+    when: 'a player button on the dev Emkay''s screen: shuffle on/off'
+  volume.set:
+    when: the volume slider on the dev Emkay's screen
+listens:
+  complete_intent_failure:
+    does: shows in the log of what happened that no skill understood the sentence
+  mycroft.events.triggered:
+    does: draws the dev Emkay's screen next to the editor (GUI protocol)
+  mycroft.gui.list.insert:
+    does: draws the dev Emkay's screen next to the editor (GUI protocol)
+  mycroft.gui.list.move:
+    does: draws the dev Emkay's screen next to the editor (GUI protocol)
+  mycroft.gui.list.remove:
+    does: draws the dev Emkay's screen next to the editor (GUI protocol)
+  mycroft.session.delete:
+    does: draws the dev Emkay's screen next to the editor (GUI protocol)
+  mycroft.session.list.insert:
+    does: draws the dev Emkay's screen next to the editor (GUI protocol)
+  mycroft.session.list.move:
+    does: draws the dev Emkay's screen next to the editor (GUI protocol)
+  mycroft.session.list.remove:
+    does: draws the dev Emkay's screen next to the editor (GUI protocol)
+  mycroft.session.list.update:
+    does: draws the dev Emkay's screen next to the editor (GUI protocol)
+  mycroft.session.set:
+    does: draws the dev Emkay's screen next to the editor (GUI protocol)
+  mycroft.skill.handler.error:
+    does: shows in the log of what happened that a skill's handler failed
+  ovos.intent.matched:
+    does: shows in the log of what happened which skill took the sentence
+  ovos.intent.unmatched:
+    does: shows in the log of what happened that no skill took the sentence
+  ovos.utterance.speak:
+    does: shows what Emkay said in the log of what happened
+  question:action:
+    does: shows the chosen common-query answer in the log of what happened
+  question:query.response:
+    does: shows the common-query answers in the log of what happened
+  recognizer_loop:utterance:
+    does: shows what was said in the log of what happened
+  set.meta:
+    does: draws the dev Emkay's screen next to the editor (GUI protocol)
+  speak:
+    does: shows what Emkay said in the log of what happened
+  stop:
+    does: shows "stop" in the log of what happened
