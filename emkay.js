@@ -3,6 +3,7 @@
 //
 //   to Emkay    {emkayDev: 1, op, id?, ...}   hello, load, say, speak, listen, translate, lang, python
 //   from Emkay  {emkayDev: 1, op, ...}        hello, result, bus, log,
+//                                            screen (speech bubbles come or go),
 //                                            activity (what happened, as it happens),
 //                                            happened (a question is done, in short)
 //
@@ -23,7 +24,9 @@ const EmkayBridge = (() => {
   const ORIGIN = new URL(base).origin;
 
   let frame = null, ready = false, lang = null, asked = null, nextId = 1, hello = null;
-  const waiting = new Map(), readyWaiters = [], listeners = { bus: [], ready: [], activity: [], happened: [] };
+  let bubbles = false, inView = false;   // what Emkay says shows in its speech bubble; Emkay is to be seen on the page
+  const waiting = new Map(), readyWaiters = [], listeners = { bus: [], ready: [], activity: [], happened: [], screen: [] };
+  const screenChanged = () => listeners.screen.forEach((f) => f());
 
   /** Start Emkay in `box`, speaking `want` ("da-DK") if it can (?dev&lang=, emkay-voice/emkay#135),
    * set up as one of emkay.ai's profiles (?dev&setup=, emkay-voice/code#35). */
@@ -39,8 +42,16 @@ const EmkayBridge = (() => {
     frame.allow = "autoplay; microphone; fullscreen; screen-wake-lock";
     frame.title = "Emkay";
     box.append(frame);
+    // another tab beside the blocks, or scrolled away on a phone: then its bubble isn't seen either
+    seen.disconnect();
+    seen.observe(frame);
     hello = setInterval(() => frame.contentWindow.postMessage({ emkayDev: 1, op: "hello" }, ORIGIN), 1000);
   }
+
+  const seen = new IntersectionObserver((entries) => {
+    inView = entries[entries.length - 1].intersectionRatio >= 0.5;
+    screenChanged();
+  }, { threshold: [0, 0.5] });
 
   addEventListener("message", (e) => {
     if (e.origin !== ORIGIN || !e.data || e.data.emkayDev !== 1) return;
@@ -48,9 +59,13 @@ const EmkayBridge = (() => {
     if (m.op === "hello" && m.ready && !ready) {
       ready = true;
       lang = m.lang;
+      bubbles = m.bubbles === true;   // an Emkay from before this says nothing: then the page writes it
       clearInterval(hello);
       readyWaiters.splice(0).forEach((r) => r());
       listeners.ready.forEach((f) => f(m));
+    } else if (m.op === "screen") {
+      bubbles = m.bubbles === true;
+      screenChanged();
     } else if (m.op === "result") {
       const w = waiting.get(m.id);
       waiting.delete(m.id);
@@ -77,6 +92,7 @@ const EmkayBridge = (() => {
     frame = null;
     ready = false;
     lang = null;
+    bubbles = inView = false;
     start(box, want, profile);
   }
 
@@ -109,6 +125,8 @@ const EmkayBridge = (() => {
     get asked() { return asked; },
     get ready() { return ready; },
     get lang() { return lang; },
+    /** Whether what Emkay says can be read in its own speech bubble now – on, and to be seen beside the blocks. */
+    get inBubble() { return ready && bubbles && inView; },
     on: (kind, f) => listeners[kind].push(f),
     /** (Re)load the skill: {path in package: text}. */
     load: (skillId, pkg, requirements = []) => op("load", {

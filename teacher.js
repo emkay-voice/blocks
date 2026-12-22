@@ -4,7 +4,8 @@
 // is put together – the block that starts it, what is inside it, then what
 // comes after – with the block being explained selected, and Emkay saying
 // what it does: in its own voice when it speaks the language being edited
-// (the bridge's speak op), and always on the card under the blocks. The code
+// (the bridge's speak op). Its words are in its speech bubble; where that isn't
+// to be seen, they are on the card under the blocks (inBubble). The code
 // tab follows along, so the Python grows with the blocks. Stop – or the end –
 // gives back the blocks exactly as they were.
 //
@@ -246,6 +247,16 @@ window.Teacher = (() => {
   /** Emkay explains in its voice when it is up and speaks the language being edited. */
   const canSpeak = () => !lesson.quiet && EmkayBridge.ready && sameLang(EmkayBridge.lang, project.lang);
 
+  /**
+   * The card without the words (and its small face) while they are in Emkay's own speech bubble. Not when it is
+   * silent or in another language, with the bubbles off, behind another tab – or paused: the bubble goes a little
+   * after Emkay is done, and paused is for reading.
+   */
+  function inBubble() {
+    $("lesson").classList.toggle("in-bubble", !!lesson && canSpeak() && EmkayBridge.inBubble && (lesson.talking || !lesson.paused));
+  }
+  EmkayBridge.on("screen", inBubble);
+
   // When a sentence starts playing, the next one is sent already, so Emkay
   // makes its speech while this one plays – not after, with a pause between
   // the blocks. Each carries a tag ("<run>:<step>", the dev bridge's speak
@@ -264,6 +275,7 @@ window.Teacher = (() => {
       // an Emkay from before the speak op: read on the card instead
       lesson.quiet = true;
       $("ls-quiet").hidden = false;
+      inBubble();
       if (lesson.waitEnd?.tag === tag) lesson.waitEnd.done();
     });
   }
@@ -274,6 +286,7 @@ window.Teacher = (() => {
     lesson.talking = true;
     $("lesson").classList.add("talking");
     $("ls-quiet").hidden = canSpeak() || lesson.silent;
+    inBubble();
     return new Promise((resolve) => {
       let over = false, timer = null;
       const done = () => {
@@ -281,6 +294,7 @@ window.Teacher = (() => {
         over = true;
         clearTimeout(timer);
         if (lesson) { lesson.talking = false; lesson.waitEnd = null; }
+        inBubble();
         $("lesson").classList.remove("talking");
         resolve();
       };
@@ -410,6 +424,7 @@ window.Teacher = (() => {
     lesson.paused = !lesson.paused;
     $("ls-pause").textContent = lesson.paused ? "▶" : "⏸";
     $("ls-pause").title = t(lesson.paused ? "ui.teach.play" : "ui.teach.pause");
+    inBubble();
     // on again, and nothing being said: the next block
     if (!lesson.paused && !lesson.talking) { lesson.at++; play(); }
   };
