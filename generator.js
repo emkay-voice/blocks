@@ -351,8 +351,11 @@
       if (!id) continue;
       const before = new Set(Object.keys(gen.definitions_ || {}));
       const body = gen.statementToCode(d, "DO").split("\n").map((l) => l.replace(/^ {4}/, "")).join("\n").replace(/\s+$/, "");
-      const imports = Object.entries(gen.definitions_ || {}).filter(([k, v]) => !before.has(k) && /^(import|from) /.test(String(v)))
-        .map(([, v]) => String(v));
+      // an import another block needed already is in the skill's Python, not in my_blocks.py: when the body uses it, it comes here too
+      const names = (v) => v.replace(/^from \S+ import |^import /, "").split(/,\s*/).map((n) => n.split(" as ").pop().trim());
+      const imports = Object.entries(gen.definitions_ || {}).map(([k, v]) => [k, String(v)])
+        .filter(([k, v]) => /^(import|from) /.test(v) && (!before.has(k) || names(v).some((n) => new RegExp(`(^|[^\\w.])${n}\\b`).test(body))))
+        .map(([, v]) => v);
       made[id] = ["self = skill   # the blocks inside write self.", ...imports, body || "pass"].join("\n");
       // Blocks' function blocks inside it (show, wait …) call a function at the top of the skill's Python:
       // my_blocks.py has its own copy (#44)

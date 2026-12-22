@@ -209,6 +209,22 @@ for (const lang of Object.keys(TEXTS)) {
   console.log(`${aok ? "✓" : "✗"} ${lang}: when someone asks, and when someone asks something → ${as.skillId}` + (ap.length ? ` – ${ap.join(", ")}` : ""));
   if (!aok) bad++;
   aw.dispose();
+  // a random number both in the skill and in a block of your own: my_blocks.py needs the import too
+  const rw = new Blockly.Workspace();
+  const roll = { id: "roll", name: "roll", kind: "do", inputs: [], packages: [], code: "pass", blocks: true };
+  const random = () => ({ VALUE: { block: { type: "math_random_int", inputs: { FROM: { block: { type: "math_number", fields: { NUM: 1 } } },
+    TO: { block: { type: "math_number", fields: { NUM: 6 } } } } } } });
+  EB.defineMyBlocks(Blockly, python, [roll]);
+  Blockly.serialization.workspaces.load({ variables: [{ name: "number", id: "n" }], blocks: { languageVersion: 0, blocks: [
+    { type: "emkay_when_said", x: 0, y: 0, inputs: { SENTENCES: { block: { type: "emkay_sentence", data: JSON.stringify({ "en-US": "roll twice" }) } },
+      DO: { block: { type: "variables_set", fields: { VAR: { id: "n" } }, inputs: random(), next: { block: { type: "emkay_my_roll", next: say("Rolled.") } } } } } },
+    { type: "emkay_define", x: 0, y: 200, data: JSON.stringify({ id: "roll" }), fields: { NAME: "roll" },
+      inputs: { DO: { block: { type: "variables_set", fields: { VAR: { id: "n" } }, inputs: random() } } } }] } }, rw);
+  const rs = G.skill(python, rw, { title: "Roll Twice", langs: ["en-US"], author: "emkay-voice", lang: "en-US", myBlocks: [roll] });
+  const rok = !rs.problems.length && /import random/.test(rs.package["__init__.py"]) && /import random/.test(rs.package["my_blocks.py"]);
+  console.log(`${rok ? "✓" : "✗"} ${lang}: what a block of your own needs imported, when the skill needs it too`);
+  if (!rok) bad++;
+  rw.dispose();
   // something to play found by the skill itself, what the media player shows, and a fallback that decides itself (#36)
   const mw = new Blockly.Workspace();
   const item = (title) => ({ block: { type: "emkay_media_item", fields: { KIND: "RADIO" }, inputs: {
@@ -350,4 +366,13 @@ for (const lang of Object.keys(TEXTS)) {
   if (!ok2) bad++;
   tw.dispose();
 }
-process.exit(bad ? 1 : 0);
+// a skill downloaded as a zip opens again with its own pictures and sounds (media/<name>.b64)
+const { makeZip, readZip } = require("vm").runInThisContext(
+  `(() => { ${fs.readFileSync(path.join(root, "zip.js"), "utf8")}\nreturn { makeZip, readZip }; })()`);
+(async () => {
+  const sound = "my-skill/my_skill/media/boing.mp3.b64";
+  const back = await readZip(new Uint8Array(await makeZip({ "my-skill/blocks.json": "{}", [sound]: "Ym9pbmc=" }).arrayBuffer()), {});
+  const zok = back["my_skill/media/boing.mp3.b64"] === "Ym9pbmc=";
+  console.log(`${zok ? "✓" : "✗"} a zip keeps the skill's own pictures and sounds`);
+  process.exit(bad || !zok ? 1 : 0);
+})();
