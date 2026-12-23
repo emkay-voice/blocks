@@ -20,3 +20,10 @@ listens:
     does: shows what was said in the log of what happened
   speak:
     does: shows what Emkay said in the log of what happened
+  emkay.dev.heard:
+    does: 'what Emkay heard while it lent Blocks its ears: what you answer in Talk'
+    data: '{lang, utterance}'
+  ovos.utterance.handled:
+    does: 'the lessons: the sentence is done, so what it did can be checked'
+  skill.converse.get_response.enable:
+    does: 'the lessons: the skill asked a question and waits, so the next sentence is its answer'
