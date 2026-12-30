@@ -1035,6 +1035,7 @@ function renderTexts() {
   document.querySelectorAll("[data-t-ph]").forEach((el) => { el.placeholder = t(el.dataset.tPh); });
   document.querySelectorAll("[data-t-title]").forEach((el) => { el.title = t(el.dataset.tTitle); });
   renderExamples();
+  showProfiles();   // the profiles may have come before the texts
 }
 
 /** Blockly's own texts (if, repeat, …) for a language: vendor/blockly/msg/<lang>.js */
